@@ -1,0 +1,67 @@
+---
+name: "wf-guideline"
+description: 指南生成工作流。
+allowed-tools: Agent
+user-invocable: true
+disable-model-invocation: true
+---
+
+## 規範
+
++ 降低幻覺規範 : `${CLAUDE_PLUGIN_ROOT}/rules/reduce-hallucination.md`
+
+## 輸入
+
+```text
+$ARGUMENTS
+```
+
++ 如果使用者輸入為空 → 停止進程 → 列印 `⛔ 對話輸入不能為空。`
++ 如果輸入不為空，在繼續操作之前，**必須** 考慮使用者輸入。
++ REQUIREMENT_FILE_PATH : {{ARGUMENTS}} 中指定的路徑。
+  - 若 {{REQUIREMENT_FILE_PATH}} 為空或檔案不存在 → 停止進程 → 列印 `⛔ 來源文件未被指定。`
+
+## 來源文件格式
+
++ 每個章節以一級標題 `# [章節名稱]` 開始，至下一個一級標題之前為止；一個章節生成一份指南文件。
++ 章節內以二級標題區分段落 ( 例如 `## 宣告`、`## 參考文件`、`## 詮釋指南` )，段落內容與 **指南生成** 技能的輸入格式相同。
++ 第一個一級標題之前的內容不屬於任何章節，不予執行。
+
+---
+
+## 宣告
+
++ 指南生成 : 技能 `agentic-engineering:workkit-generate-guideline`
+
+---
+
+## 任務
+
+### 1. 解析章節
+
++ 讀取 `{{REQUIREMENT_FILE_PATH}}`，依 **來源文件格式** 切分章節。
+  - 若未找到任何章節 → 停止進程 → 列印 `⛔ 來源文件未包含任何章節。`
++ 逐一確認各章節：
+  - OUTPUT_FILE_PATH : 章節中的 **輸出文件** 路徑。
+  - 若任一章節的 {{OUTPUT_FILE_PATH}} 為空 → 停止進程 → 列印 `⛔ 章節未指定輸出文件。`，並列出該章節名稱。
+
+### 2. 人工審閱
+
++ 列出執行計畫，每個章節一列：章節名稱、{{OUTPUT_FILE_PATH}}、動作 ( 檔案已存在為「覆寫」，否則為「新建」 )。
++ 詢問使用者是否依此計畫執行，並等待回覆。
+  - 若使用者未明確同意 → 停止進程 → 列印 `⛔ 使用者取消執行。`
+
+### 3. 逐章執行
+
++ 依序對各章節執行：
+  - REQUIREMENT_DESC : 章節內容，不含一級標題行。
+  - 啟動一個 Subagent，由 Subagent 以 Skill 工具叫用 **指南生成** 技能，並以 **REQUIREMENT_DESC** 為技能參數。
+    + Subagent 不可以讀檔方式載入技能內容，以確保技能內的路徑變數被正確替換。
+  - 待該 Subagent 回報後，才處理下一個章節。
+
+### 4. 總結
+
++ 列出各章節的 {{OUTPUT_FILE_PATH}} 與執行結果 ( 完成或失敗 )。
++ 列出各 Subagent 回報的待辦標記，供使用者後續補齊。
+
+---
