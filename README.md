@@ -1,4 +1,4 @@
-## 文書工作代理人
+## 程式碼工作代理人
 
 請用 Claude Plugin 使用代理人技能，以下安裝說明為 Claude Code Command-Line Interface 操作指令。
 
@@ -9,5 +9,6 @@
 
 + 安裝插件
 ```
-/plugin install codework-agent@codework-agent
+/plugin install codework-agent@software-design
+/plugin install codework-agent@agentic-engineering
 ```
