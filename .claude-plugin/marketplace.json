@@ -1,0 +1,22 @@
+{
+  "name": "codework-agent",
+  "owner": { "name": "jacky.eastmoon" },
+  "description": "程式碼工作代理人，提供軟體設計、代理工程與編程代理插件",
+  "plugins": [
+    {
+      "name": "software-design",
+      "source": "./plugins/software-design/",
+      "description": "軟體設計，技能著重在需求、規格文件產出"
+    },
+    {
+      "name": "agentic-engineering",
+      "source": "./plugins/agentic-engineering/",
+      "description": "代理工程，技能著重在建立符合代理人框架的專案結構與內容"
+    },
+    {
+      "name": "coding-agent",
+      "source": "./plugins/coding-agent/",
+      "description": "編程代理，基於框架與需求編寫、摘要程式碼"
+    }
+  ]
+}

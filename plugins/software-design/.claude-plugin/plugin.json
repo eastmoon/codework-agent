@@ -1,0 +1,11 @@
+{
+  "name": "software-design",
+  "description": "軟體設計，技能著重在需求、規格文件產出",
+  "version": "1.0.0",
+  "author": {
+    "name": "jacky.eastmoon"
+  },
+  "homepage": "https://github.com/eastmoon/codework-agent/tree/main/plugins/software-design",
+  "repository": "https://github.com/eastmoon/codework-agent",
+  "keywords": ["software-design", "requirements", "specification", "documentation"]
+}

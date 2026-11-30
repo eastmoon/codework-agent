@@ -1,0 +1,11 @@
+{
+  "name": "agentic-engineering",
+  "description": "代理工程，技能著重在建立符合代理人框架的專案結構與內容",
+  "version": "1.0.0",
+  "author": {
+    "name": "jacky.eastmoon"
+  },
+  "homepage": "https://github.com/eastmoon/codework-agent/tree/main/plugins/agentic-engineering",
+  "repository": "https://github.com/eastmoon/codework-agent",
+  "keywords": ["agentic-engineering", "harness-engineering", "project-structure", "scaffolding"]
+}

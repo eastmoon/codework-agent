@@ -1,0 +1,11 @@
+{
+  "name": "coding-agent",
+  "description": "編程代理，基於框架與需求編寫、摘要程式碼",
+  "version": "1.0.0",
+  "author": {
+    "name": "jacky.eastmoon"
+  },
+  "homepage": "https://github.com/eastmoon/codework-agent/tree/main/plugins/coding-agent",
+  "repository": "https://github.com/eastmoon/codework-agent",
+  "keywords": ["coding", "code-generation", "code-summary"]
+}

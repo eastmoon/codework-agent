@@ -9,6 +9,12 @@
 
 + 安裝插件
 ```
-/plugin install codework-agent@software-design
-/plugin install codework-agent@agentic-engineering
+/plugin install software-design@codework-agent
+/plugin install agentic-engineering@codework-agent
+/plugin install coding-agent@codework-agent
 ```
+
+## 插件版本管理
+
++ 各插件版本號僅設定於 `plugins/<插件名稱>/.claude-plugin/plugin.json` 的 `version` 欄位，市場清單 `.claude-plugin/marketplace.json` 不重複設定。
++ 插件設定版本號後，已安裝的使用者會固定在該版本；發佈更新時須遞增 `version`，使用者才會取得新內容。
