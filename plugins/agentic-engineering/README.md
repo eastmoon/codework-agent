@@ -8,7 +8,7 @@
 
 + **專案初始化** : [`workkit-init-project`](skills/workkit-init-project/README.md)，依建置清單檢查並初始化專案結構；說明見 [專案初始化](#專案初始化)。
 + **架構記憶** : [`workkit-generate-architecture`](skills/workkit-generate-architecture/README.md)，依專案狀態詢問或評估專案結構並生成架構記憶；說明見 [架構記憶](#架構記憶)。
-+ **檢查生成** : [`workkit-generate-checks`](skills/workkit-generate-checks/README.md)，依據規約的檢核清單生成可執行的檢查腳本與項目對照文件。
++ **檢查生成** : [`workkit-generate-checks`](skills/workkit-generate-checks/README.md)，依據規約的檢核清單生成可執行的檢查腳本與項目對照文件；說明見 [規約檢查](#規約檢查)。
 + **三層文獻** :
 
 | 文獻 | 生成工具 ( 單份文獻 ) | 生成工作流 ( 多份文獻 ) |
@@ -55,7 +55,7 @@
 ### 與三層文獻的關係
 
 + `memory` 建立的 `constitution/`、`guideline/`、`convention/` 目錄，可作為三層文獻來源文件中 **輸出文件** 的位置。
-+ 專案記憶 `.claude/memory/` 優先於插件內的基準記憶；專案未提供的記憶，使用插件基準。
++ 專案記憶 `.claude/memory/` 優先於插件內的基準記憶。本插件的基準記憶以預存提供，專案缺少記憶時技能不會自動讀取預存；專案所需的憲章與指南可由預存複製至專案，見 [預存記憶](#預存記憶)。
 
 ### 記憶定義
 
@@ -387,7 +387,7 @@ flowchart LR
 
 + **指南落實為範本** : 規約以指南為範本撰寫基礎，將指南條目落實為特定情境 ( 如框架版本、模組類型、程式規模 ) 下可直接套用的實行範本，不另行定義指南以外的規範。
 + **跨層引用但範本基礎不變** : 規約直接引用憲章，但實行範本仍以指南為撰寫基礎；憲章只調整指南條目的適用時機與強度，並提供調整的理由。
-+ **量化即可檢核** : 規約生成時會將鐵律拆解為 CHECKLIST 檢核項目，量化限制可直接轉為可判定通過或違反的項目，便於後續以腳本或掛勾 ( Hook ) 驗證。
++ **量化即可檢核** : 規約生成時會將鐵律拆解為 CHECKLIST 檢核項目，量化限制可直接轉為可判定通過或違反的項目，再由 `workkit-generate-checks` 生成檢查腳本驗證，見 [規約檢查](#規約檢查)。
 + **調整可追溯** : 規約中的每項調整皆可回溯到憲章的原則與理由，審閱者能判斷門檻是否合理，而非只看到一個數字。
 
 注意事項：
@@ -473,3 +473,41 @@ flowchart LR
 + 未指定來源文件時，工作流讀取 `.claude/memory/definition/` 下對應的定義範本，見 [記憶定義](#記憶定義)。
 + 每個工作流執行前會列出各章節的輸出文件與動作 ( 新建或覆寫 )，經確認後才開始生成。
 + 每一層文獻生成後須經開發者審閱，確認無誤再進行下一層；生成總結列出的待辦標記、未載入的參考文件與被忽略的舊版條目，應於審閱時一併確認。
++ 規約審閱後，可再以 `workkit-generate-checks` 生成檢查腳本，見 [規約檢查](#規約檢查)。
+
+## 規約檢查
+
+`workkit-generate-checks` 依規約的 **CHECKLIST** 生成可執行的檢查腳本與項目對照文件，使可由程式判定的檢核項目以腳本驗證；建議於規約生成並審閱後執行。
+
+```markdown
+/agentic-engineering:workkit-generate-checks
++ 規約文件 : [選填，規約文件路徑；未指定時讀取檢查定義]
++ 檢查範圍 : [選填，受檢檔案的路徑樣式，以 , 分隔]
++ 架構記憶 : [選填，預設為 .claude/memory/infrastructure/architecture.md]
++ 輸出目錄 : [選填，預設為 .claude/checks/<規約檔名>]
+```
+
++ 規約文件須包含 `**CHECKLIST**` 段落；未指定時讀取檢查定義 `.claude/memory/definition/checks.md`，見 [記憶定義](#記憶定義)。
++ 檢查範圍未提供時，依架構記憶中可寫入的原始碼、測試目錄與程式語言推導；無法推導時詢問。
++ 僅能由使用者以指令叫用，完整說明見 [技能說明](skills/workkit-generate-checks/README.md)。
+
+### 項目分類
+
+CHECKLIST 的每個項目編號為 `P<原則序號>-C<項目序號>`，並分為三類：
+
+| 分類 | 判定 | 產出 |
+|---|---|---|
+| 腳本檢查 | 以 bash 與 POSIX 工具可由單一檔案文字判定，且參數皆已寫明 | 檢查腳本 |
+| 模型檢查 | 需理解語意、跨檔案或執行程式才能判定 | 列於對照文件，供審查或掛勾使用 |
+| 待確認 | 可由程式判定，但規約缺少參數 | 列出缺少的資訊，不自行補值；建議回規約補齊後重新生成 |
+
++ 分類準則見 [`references/classification.md`](skills/workkit-generate-checks/references/classification.md)，檢查腳本的輸出與結束代碼見 [`references/check-interface.md`](skills/workkit-generate-checks/references/check-interface.md)。
+
+### 執行方式
+
++ **確認分類** : 分類表經使用者確認後才產生檢查腳本。
++ **容器驗證** : 每個檢查腳本以通過與違反樣本於 `bash:5.2` 容器驗證，通過後才輸出；需要 Docker，驗證時不連線網路。
++ **產出** : 輸出目錄包含 `checks/<項目編號>.sh` 檢查腳本、記錄檢查範圍與執行項目的 `manifest.txt`，以及項目對照、模型檢查、待確認與執行方式的 `checks.md`。
++ **執行器** : 檢查由插件腳本 [`shell/checks.sh`](shell/checks.sh) 執行，技能不產生執行器；`run` 依執行清單篩選檔案並執行檢查腳本，`verify` 執行驗證樣本。
++ **不註冊掛勾** : 技能只產生檢查腳本；接入掛勾或持續整合時，由呼叫端執行 `checks.sh run`。
++ **保留舊腳本** : 輸出目錄中不在本次清單的舊檢查腳本不會刪除，僅於總結列出；執行器只執行清單中的腳本。
