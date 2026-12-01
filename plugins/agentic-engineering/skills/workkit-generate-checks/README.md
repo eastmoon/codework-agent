@@ -4,7 +4,7 @@
 
 ```markdown
 /agentic-engineering:workkit-generate-checks
-+ 規約文件 : [規約文件路徑]
++ 規約文件 : [選填，規約文件路徑；未指定時讀取檢查定義]
 + 檢查範圍 : [選填，受檢檔案的路徑樣式，以 , 分隔]
 + 架構記憶 : [選填，預設為 .claude/memory/infrastructure/architecture.md]
 + 輸出目錄 : [選填，預設為 .claude/checks/<規約檔名>]
@@ -14,7 +14,9 @@
 
 + 檔案路徑以專案根目錄開始的相對路徑表示，例如 `.claude/memory/convention/python-readability.md`；`./` 開頭、`\` 分隔或專案內的絕對路徑，會自動正規化成同一格式。
 + 此技能僅能由使用者以指令叫用，模型不會自行觸發。
-+ **規約文件** 為必要資訊不可為空，且須包含 `**CHECKLIST**` 段落。
++ **規約文件** 須包含 `**CHECKLIST**` 段落。
+  - 未指定時讀取檢查定義 `.claude/memory/definition/checks.md`：每個一級標題為一份規約的檢查設定，欄位與呼叫範例相同；多個章節時詢問採用哪一個。
+  - 檢查定義由 `workkit-init-project` 建立，不存在或仍含待辦標記時停止並列出未填寫的位置。
 + **檢查範圍** 未提供時，依架構記憶中可寫入的原始碼、測試目錄與程式語言推導；無法推導時詢問。
 + 每個 CHECKLIST 項目編號為 `P<原則序號>-C<項目序號>`，並分類為：
   - 腳本檢查 : 以 bash 與 POSIX 工具可由單一檔案文字判定，且參數皆已寫明；產生檢查腳本。

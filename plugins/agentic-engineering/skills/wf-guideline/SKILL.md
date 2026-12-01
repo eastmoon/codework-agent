@@ -16,10 +16,13 @@ disable-model-invocation: true
 $ARGUMENTS
 ```
 
-+ 如果使用者輸入為空 → 停止進程 → 列印 `⛔ 對話輸入不能為空。`
 + 如果輸入不為空，在繼續操作之前，**必須** 考慮使用者輸入。
++ DEFINITION_FILE_PATH : `.claude/memory/definition/guideline.md`，指南定義
 + REQUIREMENT_FILE_PATH : {{ARGUMENTS}} 中指定的路徑。
-  - 若 {{REQUIREMENT_FILE_PATH}} 為空或檔案不存在 → 停止進程 → 列印 `⛔ 來源文件未被指定。`
+  - 若 {{ARGUMENTS}} 為空 → {{REQUIREMENT_FILE_PATH}} 為 {{DEFINITION_FILE_PATH}}
+    + 若 {{DEFINITION_FILE_PATH}} 檔案不存在 → 停止進程 → 列印 `⛔ 指南定義不存在，請執行 workkit-init-project 建立範本，或於對話中指定來源文件。`
+    + 若 {{DEFINITION_FILE_PATH}} 的內容含 `TODO(` 待辦標記 → 停止進程 → 列印 `⛔ 指南定義尚未完成。`，並逐一列出待辦標記所在的行號與內容。
+  - 若 {{ARGUMENTS}} 不為空，且 {{REQUIREMENT_FILE_PATH}} 為空或檔案不存在 → 停止進程 → 列印 `⛔ 來源文件未被指定。`
 
 ## 來源文件格式
 

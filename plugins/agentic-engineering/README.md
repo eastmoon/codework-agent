@@ -8,6 +8,7 @@
 
 + **專案初始化** : [`workkit-init-project`](skills/workkit-init-project/README.md)，依建置清單檢查並初始化專案結構；說明見 [專案初始化](#專案初始化)。
 + **架構記憶** : [`workkit-generate-architecture`](skills/workkit-generate-architecture/README.md)，依專案狀態詢問或評估專案結構並生成架構記憶；說明見 [架構記憶](#架構記憶)。
++ **檢查生成** : [`workkit-generate-checks`](skills/workkit-generate-checks/README.md)，依據規約的檢核清單生成可執行的檢查腳本與項目對照文件。
 + **三層文獻** :
 
 | 文獻 | 生成工具 ( 單份文獻 ) | 生成工作流 ( 多份文獻 ) |
@@ -38,6 +39,7 @@
 | `cache` | `.gitignore` 的 `cache/`、`.claude/cache/` 規則 | 補齊缺少的規則 |
 | `readme` | `README.md` 最低限度文件，詢問專案名稱與簡介 | 略過 |
 | `memory` | `.claude/memory/` 及 `infrastructure/`、`constitution/`、`guideline/`、`convention/` 子目錄 | 補齊缺少的子目錄 |
+| `definition` | `.claude/memory/definition/` 的記憶定義範本，見 [記憶定義](#記憶定義) | 補齊缺少的範本 |
 | `agents` | `AGENTS.md` 預設骨架，含專案簡介、專案架構、記憶位置與覆寫順序 | 詢問保留或覆寫 |
 | `claude` | `CLAUDE.md`，以 `@AGENTS.md` 引用代理人說明 | 補齊引用 |
 
@@ -53,6 +55,24 @@
 
 + `memory` 建立的 `constitution/`、`guideline/`、`convention/` 目錄，可作為三層文獻來源文件中 **輸出文件** 的位置。
 + 專案記憶 `.claude/memory/` 優先於插件內的基準記憶；專案未提供的記憶，使用插件基準。
+
+### 記憶定義
+
+`definition` 於 `.claude/memory/definition/` 建立各技能所需的描述範本，每個技能一個檔案，格式與該技能的輸入相同：
+
+| 範本 | 讀取的技能 | 內容 |
+|---|---|---|
+| `architecture.md` | `workkit-generate-architecture` | 專案類型勾選與架構描述 |
+| `constitution.md` | `wf-constitution` | 憲章來源文件，每個一級標題為一份憲章 |
+| `guideline.md` | `wf-guideline` | 指南來源文件，每個一級標題為一份指南 |
+| `convention.md` | `wf-convention` | 規約來源文件，每個一級標題為一份規約 |
+| `checks.md` | `workkit-generate-checks` | 每個一級標題為一份規約的檢查設定 |
+
++ **取得順序** : 對話中已提供內容時，技能採用對話內容，不讀取範本；未提供時讀取範本。
++ **不齊全即停止** : 範本不存在，或仍含待辦標記 `TODO(…)` 時，技能停止並列出未填寫的位置；填寫完成並移除所有待辦標記後再執行。
++ **定義不是記憶** : 定義是生成記憶的依據，與生成的記憶一同納入版本控制；其他技能參考記憶時以明確路徑讀取各類記憶，不讀取此目錄。
++ **不影響空專案判定** : 範本位於 `.claude/` 下，架構記憶判定專案是否為空時排除，初始化後仍以詢問模式生成架構。
++ 單份文獻的生成工具 ( `workkit-generate-constitution` 等 ) 由工作流帶入章節內容叫用，不讀取範本。
 
 ## 架構記憶
 
@@ -70,6 +90,7 @@
 
 + 選項群組以 `[x]` 勾選，完整的勾選範本見 [技能說明](skills/workkit-generate-architecture/README.md)。
 + 架構描述中逐字寫出的 `.md`、`.txt` 檔案路徑，視同描述文件讀取。
++ 未勾選專案類型、且架構描述與描述文件皆未提供時，讀取架構定義 `.claude/memory/definition/architecture.md`，見 [記憶定義](#記憶定義)。
 
 ### 專案分類
 
@@ -347,5 +368,6 @@ flowchart LR
 /agentic-engineering:wf-convention [規約來源文件]
 ```
 
++ 未指定來源文件時，工作流讀取 `.claude/memory/definition/` 下對應的定義範本，見 [記憶定義](#記憶定義)。
 + 每個工作流執行前會列出各章節的輸出文件與動作 ( 新建或覆寫 )，經確認後才開始生成。
 + 每一層文獻生成後須經開發者審閱，確認無誤再進行下一層；生成總結列出的待辦標記、未載入的參考文件與被忽略的舊版條目，應於審閱時一併確認。

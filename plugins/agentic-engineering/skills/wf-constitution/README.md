@@ -3,13 +3,13 @@
 使用 `/agentic-engineering:wf-constitution` 技能，將指定文件內容逐一生成憲章文件。
 
 ```markdown
-/agentic-engineering:wf-constitution [來源文件]
+/agentic-engineering:wf-constitution [選填，來源文件]
 ```
 
 技能使用注意事項：
 
 + 技能路徑需為根目錄開始的完整路徑。
-+ **來源文件** 是憲章生成描述檔案位置，此為必要資訊不可為空。
++ **來源文件** 是憲章生成描述檔案位置，為選填；未指定時讀取憲章定義 `.claude/memory/definition/constitution.md`，定義不存在或仍含待辦標記時停止並列出未填寫的位置。
 + 此工作流僅能由使用者以指令叫用，模型不會自行觸發。
 + 執行前會列出各章節的輸出文件與動作 ( 新建或覆寫 )，經使用者確認後才開始生成。
 

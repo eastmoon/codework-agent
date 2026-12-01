@@ -24,15 +24,22 @@ $ARGUMENTS
   - 去除前後空白，以及包住路徑的反引號或引號
   - 路徑分隔符號統一為 `/`，並去除開頭的 `./` 與結尾的 `/`
   - 若為 `${CLAUDE_PROJECT_DIR}` 內的絕對路徑 → 轉為相對於該目錄的路徑
-+ CHECKS_CONVENTION_PATH : 為 {{ARGUMENTS}} 中的 **規約文件** 路徑，依路徑正規化處理
++ CHECKS_DEFINITION_PATH : `.claude/memory/definition/checks.md`，檢查定義
++ CHECKS_INPUT : 規約文件、檢查範圍、架構記憶、輸出目錄的來源
+  - 若 {{ARGUMENTS}} 中的 **規約文件** 不為空 → 為 {{ARGUMENTS}}
+  - 否則 → 為 {{CHECKS_DEFINITION_PATH}} 中於步驟 0 選定的章節；以下欄位於步驟 0 選定章節後取值
+    + 若 {{CHECKS_DEFINITION_PATH}} 檔案不存在 → 停止進程 → 列印 `⛔ 檢查定義不存在，請執行 workkit-init-project 建立範本，或於對話中指定規約文件。`
+    + 若 {{CHECKS_DEFINITION_PATH}} 的內容含 `TODO(` 待辦標記 → 停止進程 → 列印 `⛔ 檢查定義尚未完成。`，並逐一列出待辦標記所在的行號與內容。
+    + 若 {{CHECKS_DEFINITION_PATH}} 未包含任何一級標題章節 → 停止進程 → 列印 `⛔ 檢查定義未包含任何章節。`
++ CHECKS_CONVENTION_PATH : 為 {{CHECKS_INPUT}} 中的 **規約文件** 路徑，依路徑正規化處理
   - 若 {{CHECKS_CONVENTION_PATH}} 為空 → 停止進程 → 列印 `⛔ 規約文件未被指定。`
   - 若 {{CHECKS_CONVENTION_PATH}} 檔案不存在 → 停止進程 → 列印 `⛔ 規約文件不存在。`
   - CHECKS_CONVENTION_NAME : {{CHECKS_CONVENTION_PATH}} 的檔名，不含副檔名
-+ CHECKS_SCOPE : 為 {{ARGUMENTS}} 中的 **檢查範圍**，以 `,` 分隔的路徑樣式
++ CHECKS_SCOPE : 為 {{CHECKS_INPUT}} 中的 **檢查範圍**，以 `,` 分隔的路徑樣式
   - 若 {{CHECKS_SCOPE}} 為空 → 於步驟 2 推導
-+ CHECKS_ARCHITECTURE_PATH : 為 {{ARGUMENTS}} 中的 **架構記憶** 路徑，依路徑正規化處理
++ CHECKS_ARCHITECTURE_PATH : 為 {{CHECKS_INPUT}} 中的 **架構記憶** 路徑，依路徑正規化處理
   - 若 {{CHECKS_ARCHITECTURE_PATH}} 為空 → 為 `.claude/memory/infrastructure/architecture.md`
-+ CHECKS_OUTPUT_DIR : 為 {{ARGUMENTS}} 中的 **輸出目錄** 路徑，依路徑正規化處理
++ CHECKS_OUTPUT_DIR : 為 {{CHECKS_INPUT}} 中的 **輸出目錄** 路徑，依路徑正規化處理
   - 若 {{CHECKS_OUTPUT_DIR}} 為空 → 為 `.claude/checks/{{CHECKS_CONVENTION_NAME}}`
 + CHECKS_CLASSIFICATION_PATH : `${CLAUDE_SKILL_DIR}/references/classification.md`，分類準則
 + CHECKS_INTERFACE_PATH : `${CLAUDE_SKILL_DIR}/references/check-interface.md`，檢查腳本介面
@@ -83,6 +90,15 @@ $ARGUMENTS
 ---
 
 ## 步驟
+
+### 0. 選擇檢查定義 ( 僅於 {{CHECKS_INPUT}} 來自 {{CHECKS_DEFINITION_PATH}} 時執行 )
+
++ 讀取檢查定義 `{{CHECKS_DEFINITION_PATH}}`，列出所有一級標題章節的名稱。
+  - 僅一個章節 → 採用該章節。
+  - 多個章節 → 詢問使用者採用哪一個章節；章節超過 4 個時，以其他選項輸入章節名稱。
++ 選定章節中的 **規約文件**、**檢查範圍**、**架構記憶**、**輸出目錄** 作為 {{CHECKS_INPUT}}；留空的欄位依 **輸入** 的預設處理。
+
+---
 
 ### 1. 讀取規約
 

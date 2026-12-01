@@ -24,18 +24,24 @@ $ARGUMENTS
   - 去除前後空白，以及包住路徑的反引號或引號
   - 路徑分隔符號統一為 `/`，並去除開頭的 `./`
   - 若為 `${CLAUDE_PROJECT_DIR}` 內的絕對路徑 → 轉為相對於該目錄的路徑
++ ARCH_DEFINITION_PATH : `.claude/memory/definition/architecture.md`，架構定義
++ ARCH_INPUT : 專案類型、架構描述與描述文件的來源
+  - 若 {{ARGUMENTS}} 中有勾選的選項群組，或 **架構描述**、**描述文件** 任一不為空 → 為 {{ARGUMENTS}}
+  - 否則 → 為 {{ARCH_DEFINITION_PATH}} 的內容
+    + 若 {{ARCH_DEFINITION_PATH}} 檔案不存在 → 停止進程 → 列印 `⛔ 架構定義不存在，請執行 workkit-init-project 建立範本，或於對話中提供專案類型或架構描述。`
+    + 若 {{ARCH_DEFINITION_PATH}} 的內容含 `TODO(` 待辦標記 → 停止進程 → 列印 `⛔ 架構定義尚未完成。`，並逐一列出待辦標記所在的行號與內容。
 + 選項群組 : **專案類型**、**子專案類型**、**函式庫方向** 以勾選方式指定，`[x]` 或 `[X]` 為勾選，`[ ]` 為未勾選。
   - 若任一選項群組勾選多於一項 → 停止進程 → 列印 `⛔ <選項群組名稱>僅能勾選一項。`，選項群組名稱為 **專案類型**、**子專案類型** 或 **函式庫方向**。
-+ ARCH_TYPE : 為 {{ARGUMENTS}} 中 **專案類型** 選項群組的勾選項目，可為前端、後端、應用程式、函式庫、網路應用程式、多專案方案
++ ARCH_TYPE : 為 {{ARCH_INPUT}} 中 **專案類型** 選項群組的勾選項目，可為前端、後端、應用程式、函式庫、網路應用程式、多專案方案
   - 若 {{ARCH_TYPE}} 為空 → 於步驟 3 判定，{{ARCH_SUB_TYPE}} 與 {{ARCH_LIB_DIRECTION}} 不採用
-+ ARCH_SUB_TYPE : 為 {{ARGUMENTS}} 中 **子專案類型** 選項群組的勾選項目，可為前端、後端、應用程式、函式庫
++ ARCH_SUB_TYPE : 為 {{ARCH_INPUT}} 中 **子專案類型** 選項群組的勾選項目，可為前端、後端、應用程式、函式庫
   - 僅於 {{ARCH_TYPE}} 為多專案方案時採用，其餘情況不採用
-+ ARCH_LIB_DIRECTION : 為 {{ARGUMENTS}} 中 **函式庫方向** 選項群組的勾選項目，可為前端、後端、應用程式
++ ARCH_LIB_DIRECTION : 為 {{ARCH_INPUT}} 中 **函式庫方向** 選項群組的勾選項目，可為前端、後端、應用程式
   - 僅於 {{ARCH_TYPE}} 或 {{ARCH_SUB_TYPE}} 為函式庫時採用，其餘情況不採用
 + 需要的 {{ARCH_SUB_TYPE}} 或 {{ARCH_LIB_DIRECTION}} 為空 → 於步驟 3 僅詢問缺少的部分
-+ ARCH_DESC_FILE : 為 {{ARGUMENTS}} 中的 **描述文件** 路徑，依路徑正規化處理
++ ARCH_DESC_FILE : 為 {{ARCH_INPUT}} 中的 **描述文件** 路徑，依路徑正規化處理
   - 若 {{ARCH_DESC_FILE}} 不為空且檔案不存在 → 停止進程 → 列印 `⛔ 描述文件不存在。`
-+ ARCH_DESC_REQ : 為 {{ARGUMENTS}} 中的 **架構描述**
++ ARCH_DESC_REQ : 為 {{ARCH_INPUT}} 中的 **架構描述**
 + ARCH_DESC_REFS : {{ARCH_DESC_REQ}} 中逐字列出、副檔名為 `.md` 或 `.txt` 的檔案路徑，依出現順序排列
   - 不論以「參考」或其他文字引用，皆視同描述文件讀取
   - 路徑以專案根目錄為基準，依路徑正規化處理；與 {{ARCH_DESC_FILE}} 或其他引用相同的路徑只讀取一次

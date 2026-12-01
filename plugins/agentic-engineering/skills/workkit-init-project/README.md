@@ -31,8 +31,24 @@
 | `cache` | 快取目錄忽略 | `.gitignore` 補齊 `cache/`、`.claude/cache/` 規則 |
 | `readme` | 專案說明 | `README.md`，不存在時建立最低限度文件 |
 | `memory` | 專案記憶目錄 | `.claude/memory/` 及 `infrastructure/`、`constitution/`、`guideline/`、`convention/` |
+| `definition` | 記憶定義範本 | `.claude/memory/definition/` 的 5 份範本，補齊缺少的範本 |
 | `agents` | 代理人說明 | `AGENTS.md` 預設骨架 |
 | `claude` | Claude 入口 | `CLAUDE.md`，含 `@AGENTS.md` 引用 |
+
+## 記憶定義範本
+
+`definition` 建立代理工程技能所需的描述範本；填寫完成並移除所有待辦標記後，相應技能在對話未提供內容時讀取範本：
+
+| 範本 | 讀取的技能 | 內容 |
+|---|---|---|
+| `architecture.md` | `workkit-generate-architecture` | 專案類型勾選與架構描述 |
+| `constitution.md` | `wf-constitution` | 憲章來源文件，每個一級標題為一份憲章 |
+| `guideline.md` | `wf-guideline` | 指南來源文件，每個一級標題為一份指南 |
+| `convention.md` | `wf-convention` | 規約來源文件，每個一級標題為一份規約 |
+| `checks.md` | `workkit-generate-checks` | 每個一級標題為一份規約的檢查設定 |
+
++ 範本含待辦標記時，相應技能停止並列出未填寫的位置；對話中已提供內容時，技能採用對話內容，不讀取範本。
++ 定義是生成記憶的依據，不屬於記憶內容；其他技能參考記憶時不讀取此目錄。
 
 ## 範例
 
