@@ -37,16 +37,17 @@
 
 ## 記憶定義範本
 
-`definition` 建立代理工程技能所需的描述範本；填寫完成並移除所有待辦標記後，相應技能在對話未提供內容時讀取範本：
+`definition` 自插件內各技能目錄的 `definition.md` 複製代理工程技能所需的描述範本，並更名為下表的正式名稱；填寫完成並移除所有待辦標記後，相應技能在對話未提供內容時讀取範本：
 
-| 範本 | 讀取的技能 | 內容 |
-|---|---|---|
-| `architecture.md` | `workkit-generate-architecture` | 專案類型勾選與架構描述 |
-| `constitution.md` | `wf-constitution` | 憲章來源文件，每個一級標題為一份憲章 |
-| `guideline.md` | `wf-guideline` | 指南來源文件，每個一級標題為一份指南 |
-| `convention.md` | `wf-convention` | 規約來源文件，每個一級標題為一份規約 |
-| `checks.md` | `workkit-generate-checks` | 每個一級標題為一份規約的檢查設定 |
+| 範本 | 來源 | 讀取的技能 | 內容 |
+|---|---|---|---|
+| `architecture.md` | `skills/workkit-generate-architecture/definition.md` | `workkit-generate-architecture` | 專案類型勾選與架構描述 |
+| `constitution.md` | `skills/wf-constitution/definition.md` | `wf-constitution` | 憲章來源文件，每個一級標題為一份憲章 |
+| `guideline.md` | `skills/wf-guideline/definition.md` | `wf-guideline` | 指南來源文件，每個一級標題為一份指南 |
+| `convention.md` | `skills/wf-convention/definition.md` | `wf-convention` | 規約來源文件，每個一級標題為一份規約 |
+| `checks.md` | `skills/workkit-generate-checks/definition.md` | `workkit-generate-checks` | 每個一級標題為一份規約的檢查設定 |
 
++ 調整範本內容時修改技能目錄的 `definition.md`；已複製至專案的範本不會被覆寫，除非於覆寫確認中選擇覆寫。
 + 範本含待辦標記時，相應技能停止並列出未填寫的位置；對話中已提供內容時，技能採用對話內容，不讀取範本。
 + 定義是生成記憶的依據，不屬於記憶內容；其他技能參考記憶時不讀取此目錄。
 

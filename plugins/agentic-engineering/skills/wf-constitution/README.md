@@ -43,3 +43,8 @@
 
 + 核心原則 : 依據 **Clean Code** 的命名、函式與註解規範展開為子章節，並詳細詮釋各條目內容。
 ```
+
+## 定義範本
+
++ 本技能目錄的 `definition.md` 為定義範本，由 `workkit-init-project` 複製為 `.claude/memory/definition/constitution.md`。
++ 調整範本格式時修改 `definition.md`，並與本技能的輸入格式保持一致。

@@ -58,7 +58,7 @@
 
 ### 記憶定義
 
-`definition` 於 `.claude/memory/definition/` 建立各技能所需的描述範本，每個技能一個檔案，格式與該技能的輸入相同：
+`definition` 將各技能目錄的 `definition.md` 複製至 `.claude/memory/definition/`，並更名為下表的正式名稱；每個技能一個檔案，格式與該技能的輸入相同，調整範本時修改技能目錄的 `definition.md`：
 
 | 範本 | 讀取的技能 | 內容 |
 |---|---|---|

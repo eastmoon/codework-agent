@@ -9,6 +9,8 @@
 #   --name    : 專案名稱 ( readme )，預設為專案目錄名稱
 #   --summary : 專案簡介 ( readme )，預設為待辦標記
 #
+# definition 的範本來源為插件內各技能目錄的 definition.md，複製時更名為正式名稱
+#
 # 結束代碼 : 0 成功；1 執行失敗；2 參數錯誤
 # 本腳本不讀取標準輸入、不互動詢問，所需資訊一律以參數傳入。
 
@@ -18,6 +20,13 @@ readonly ITEMS="gitattributes gitignore cache readme memory definition agents cl
 readonly MEMORY_DIRS="infrastructure constitution guideline convention"
 readonly SUMMARY_TODO="TODO(PROJECT_SUMMARY): 專案簡介待補充。"
 readonly USAGE='用法 : init-project.sh <項目代號> <check|apply> "<專案目錄>" [--force] [--name "<值>"] [--summary "<值>"]'
+
+# 插件根目錄 : 本腳本位於 <插件>/shell/，須於切換至專案目錄前解析
+PLUGIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || {
+  printf 'init-project: 無法解析插件目錄。\n' >&2
+  exit 1
+}
+readonly PLUGIN_DIR
 
 fail() {
   printf 'init-project: %s\n' "$1" >&2
@@ -240,13 +249,14 @@ apply_memory() {
 # ---------------------------------------------------------------------------
 
 readonly DEFINITION_DIR=".claude/memory/definition"
-readonly DEFINITION_FILES="architecture.md constitution.md guideline.md convention.md checks.md"
+# 正式名稱:技能目錄 ; 範本來源為插件內該技能目錄的 definition.md
+readonly DEFINITION_MAP="architecture.md:workkit-generate-architecture constitution.md:wf-constitution guideline.md:wf-guideline convention.md:wf-convention checks.md:workkit-generate-checks"
 
 check_definition() {
-  local file found=0 total=0
-  for file in $DEFINITION_FILES; do
+  local entry found=0 total=0
+  for entry in $DEFINITION_MAP; do
     total=$((total + 1))
-    [ -e "$DEFINITION_DIR/$file" ] && found=$((found + 1))
+    [ -e "$DEFINITION_DIR/${entry%%:*}" ] && found=$((found + 1))
   done
   if [ "$found" -eq "$total" ]; then
     echo exists
@@ -257,102 +267,36 @@ check_definition() {
   fi
 }
 
-# 範本內容 : 說明以 HTML 註解撰寫且不含待辦標記語法，待填寫處以待辦標記表示
-definition_content() {
-  case "$1" in
-    architecture.md) printf '%s' '<!-- 架構定義 : workkit-generate-architecture 未於對話中取得專案類型、架構描述或描述文件時，讀取本文件 -->
-<!-- 勾選專案類型 ( 將 [ ] 改為 [x] ) 並填寫架構描述；架構描述可刪除待辦標記後留空，改由技能詢問或評估 -->
-<!-- 本文件不得殘留待辦標記，否則技能停止 -->
-
-+ 專案類型 : ( 勾選一項 )
-  - [ ] 前端
-  - [ ] 後端
-  - [ ] 應用程式
-  - [ ] 函式庫
-  - [ ] 網路應用程式
-  - [ ] 多專案方案
-+ 子專案類型 : ( 專案類型為多專案方案時勾選一項 )
-  - [ ] 前端
-  - [ ] 後端
-  - [ ] 應用程式
-  - [ ] 函式庫
-+ 函式庫方向 : ( 專案類型或子專案類型為函式庫時勾選一項 )
-  - [ ] 前端
-  - [ ] 後端
-  - [ ] 應用程式
-+ 架構描述 : TODO(ARCHITECTURE_DESC): 程式語言與版本、框架、目錄配置等描述' ;;
-    constitution.md) printf '%s' '<!-- 憲章定義 : wf-constitution 未於對話中指定來源文件時，讀取本文件 -->
-<!-- 每個一級標題為一份憲章，複製範例章節以新增憲章；本文件不得殘留待辦標記，否則工作流停止 -->
-
-# TODO(CONSTITUTION_NAME): 憲章名稱
-
-## 宣告
-
-+ 輸出文件 : `.claude/memory/constitution/TODO(CONSTITUTION_FILE): 檔名.md`
-
-## 原則
-
-+ 核心原則 : TODO(CONSTITUTION_PRINCIPLE): 依據哪些原則展開為子章節，並詳細詮釋各條目內容' ;;
-    guideline.md) printf '%s' '<!-- 指南定義 : wf-guideline 未於對話中指定來源文件時，讀取本文件 -->
-<!-- 每個一級標題為一份指南，複製範例章節以新增指南；詮釋指南中指名的名稱須與參考文件段落一致 -->
-<!-- 本文件不得殘留待辦標記，否則工作流停止 -->
-
-# TODO(GUIDELINE_NAME): 指南名稱
-
-## 宣告
-
-+ 輸出文件 : `.claude/memory/guideline/TODO(GUIDELINE_FILE): 檔名.md`
-+ PROGRAM_LANGUAGE : TODO(PROGRAM_LANGUAGE): 程式語言
-
-## 參考文件
-
-+ TODO(CONSTITUTION_NAME): 憲章名稱 : `.claude/memory/constitution/TODO(CONSTITUTION_FILE): 檔名.md`
-  - 若參考的憲章檔案不存在 -> 停止進程 -> 列印 `⛔ 參考的憲章尚未建立。`
-
-## 詮釋指南
-
-+ 遵守 **TODO(CONSTITUTION_NAME): 憲章名稱** 內容為條目。
-+ 基於 **{{PROGRAM_LANGUAGE}} 程式語言** 增加條目內容的細節，使其符合程式語言的撰寫風格。' ;;
-    convention.md) printf '%s' '<!-- 規約定義 : wf-convention 未於對話中指定來源文件時，讀取本文件 -->
-<!-- 每個一級標題為一份規約，複製範例章節以新增規約；詮釋規約中指名的名稱須與參考文件段落一致 -->
-<!-- 本文件不得殘留待辦標記，否則工作流停止 -->
-
-# TODO(CONVENTION_NAME): 規約名稱
-
-## 宣告
-
-+ 輸出文件 : `.claude/memory/convention/TODO(CONVENTION_FILE): 檔名.md`
-
-## 參考文件
-
-+ TODO(GUIDELINE_NAME): 指南名稱 : `.claude/memory/guideline/TODO(GUIDELINE_FILE): 檔名.md`
-  - 若參考的指南檔案不存在 -> 停止進程 -> 列印 `⛔ 參考的指南尚未建立。`
-
-## 詮釋規約
-
-+ 以 **TODO(GUIDELINE_NAME): 指南名稱** 為範本撰寫基礎，逐項將指南條目詮釋為具體的實行範本。' ;;
-    checks.md) printf '%s' '<!-- 檢查定義 : workkit-generate-checks 未於對話中指定規約文件時，讀取本文件 -->
-<!-- 每個一級標題為一份規約的檢查；多個章節時，技能詢問採用哪一個 -->
-<!-- 檢查範圍、輸出目錄可留空 : 檢查範圍依架構記憶推導，輸出目錄為 .claude/checks/ 下的規約檔名目錄 -->
-<!-- 本文件不得殘留待辦標記，否則技能停止 -->
-
-# TODO(CONVENTION_NAME): 規約名稱
-
-+ 規約文件 : `.claude/memory/convention/TODO(CONVENTION_FILE): 檔名.md`
-+ 檢查範圍 :
-+ 輸出目錄 :' ;;
-  esac
-}
-
-# 目錄不存在時建立；逐一建立缺少的範本，既有範本僅於 --force 覆寫
+# 自各技能目錄複製 definition.md 並更名為正式名稱；既有範本僅於 --force 覆寫
 apply_definition() {
-  local file
+  local entry name skill source path verb
+
+  # 先確認所有範本來源存在，避免只建立部分範本
+  for entry in $DEFINITION_MAP; do
+    source="$PLUGIN_DIR/skills/${entry#*:}/definition.md"
+    [ -f "$source" ] || fail "找不到範本來源：$source"
+  done
+
   if [ ! -d "$DEFINITION_DIR" ]; then
     mkdir -p "$DEFINITION_DIR" || fail "無法建立目錄：$DEFINITION_DIR"
     printf 'created: %s/\n' "$DEFINITION_DIR"
   fi
-  for file in $DEFINITION_FILES; do
-    write_file "$DEFINITION_DIR/$file" "$(definition_content "$file")"
+
+  for entry in $DEFINITION_MAP; do
+    name="${entry%%:*}"
+    skill="${entry#*:}"
+    source="$PLUGIN_DIR/skills/$skill/definition.md"
+    path="$DEFINITION_DIR/$name"
+    verb="created"
+    if [ -e "$path" ]; then
+      if [ "$force" -ne 1 ]; then
+        printf 'skipped: %s\n' "$path"
+        continue
+      fi
+      verb="overwritten"
+    fi
+    cp "$source" "$path" || fail "無法複製範本：$source"
+    printf '%s: %s ( 來源 : skills/%s/definition.md )\n' "$verb" "$path" "$skill"
   done
 }
 

@@ -68,3 +68,8 @@
 /agentic-engineering:workkit-generate-architecture
 + 架構描述 : 參考 doc/architecture-desc.md 檔案
 ```
+
+## 定義範本
+
++ 本技能目錄的 `definition.md` 為定義範本，由 `workkit-init-project` 複製為 `.claude/memory/definition/architecture.md`。
++ 調整範本格式時修改 `definition.md`，並與本技能的輸入格式保持一致。
