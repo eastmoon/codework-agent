@@ -101,8 +101,9 @@ has_line() {
   [ -f "$file" ] || return 1
   while IFS= read -r line || [ -n "$line" ]; do
     line="${line%$'\r'}"
-    line="${line#"${line%%[![:space:]]*}"}"
-    line="${line%"${line##*[![:space:]]}"}"
+    # 僅去除前後的空白與 Tab；[:space:] 在部分環境會將 UTF-8 字元的位元組 0xA0 視為空白
+    while :; do case "$line" in ' '*|$'\t'*) line="${line#?}" ;; *) break ;; esac; done
+    while :; do case "$line" in *' '|*$'\t') line="${line%?}" ;; *) break ;; esac; done
     for candidate in "$@"; do
       [ "$line" = "$candidate" ] && return 0
     done
@@ -269,7 +270,7 @@ check_definition() {
 
 # 自各技能目錄複製 definition.md 並更名為正式名稱；既有範本僅於 --force 覆寫
 apply_definition() {
-  local entry name skill source path verb
+  local entry name skill source path verb list
 
   # 先確認所有範本來源存在，避免只建立部分範本
   for entry in $DEFINITION_MAP; do
@@ -295,7 +296,17 @@ apply_definition() {
       fi
       verb="overwritten"
     fi
-    cp "$source" "$path" || fail "無法複製範本：$source"
+    case "$name" in
+      constitution.md|guideline.md)
+        # 以插件預存目錄產生勾選清單，取代範本中的「<!-- 預存清單 -->」標記行
+        list="$(bash "$PLUGIN_DIR/shell/memory.sh" checkboxes "${name%.md}")" || fail "無法讀取預存目錄。"
+        awk -v list="$list" '{ sub(/\r$/, "") } $0 == "<!-- 預存清單 -->" { if (list != "") print list; next } { print }' \
+          "$source" > "$path" || fail "無法複製範本：$source"
+        ;;
+      *)
+        cp "$source" "$path" || fail "無法複製範本：$source"
+        ;;
+    esac
     printf '%s: %s ( 來源 : skills/%s/definition.md )\n' "$verb" "$path" "$skill"
   done
 }

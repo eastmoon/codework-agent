@@ -73,8 +73,9 @@ line_no=0
 while IFS= read -r line || [ -n "$line" ]; do
   line_no=$((line_no + 1))
   line="${line%$'\r'}"
-  line="${line#"${line%%[![:space:]]*}"}"
-  line="${line%"${line##*[![:space:]]}"}"
+  # 僅去除前後的空白與 Tab；[:space:] 在部分環境會將 UTF-8 字元的位元組 0xA0 視為空白
+  while :; do case "$line" in ' '*|$'\t'*) line="${line#?}" ;; *) break ;; esac; done
+  while :; do case "$line" in *' '|*$'\t') line="${line%?}" ;; *) break ;; esac; done
   case "$line" in
     ''|'#'*) continue ;;
     '[scope]') section=scope; continue ;;

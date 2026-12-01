@@ -48,3 +48,29 @@
 
 + 本技能目錄的 `definition.md` 為定義範本，由 `workkit-init-project` 複製為 `.claude/memory/definition/constitution.md`。
 + 調整範本格式時修改 `definition.md`，並與本技能的輸入格式保持一致。
+
+## 預存憲章
+
+插件於 `memory/` 提供預存憲章 ( 清單見插件 `memory/catalog.md` )，有兩種用法：
+
++ **原樣複製** : 於來源文件第一個一級標題之前的 `+ 預存憲章 :` 區塊勾選項目，工作流連同其依賴複製至 `.claude/memory/constitution/`；已存在的檔案略過。
++ **以預存為基礎改寫** : 於章節的宣告加入 `+ 基礎 : 預存 <代號>`，並於原則描述要修正或補充的細節；工作流先將預存複製為該章節的輸出文件，再由憲章生成技能以其為舊版基礎改寫，並於治理段落記錄基礎與版本。
+
+```markdown
++ 預存憲章 : ( 勾選需要的項目 )
+  - [x] 單一職責原則憲章 ( single-responsibility )
+
+# 專案單一職責原則憲章
+
+## 宣告
+
++ 輸出文件 : `.claude/memory/constitution/project-srp.md`
++ 基礎 : 預存 single-responsibility
+
+## 原則
+
++ 核心原則 : 補充前端元件的職責界定方式。
+```
+
++ 只使用預存憲章時，可刪除所有章節，僅保留勾選區塊。
++ 預存的複製與改寫基礎由插件腳本 `shell/memory.sh` 處理，執行前列於執行計畫，經確認後才執行。

@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/scripts/preset.sh\" hook",
+            "timeout": 30,
+            "statusMessage": "檢查預存格式"
+          }
+        ]
+      }
+    ]
+  }
+}

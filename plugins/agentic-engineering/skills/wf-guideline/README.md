@@ -62,3 +62,30 @@
 
 + 本技能目錄的 `definition.md` 為定義範本，由 `workkit-init-project` 複製為 `.claude/memory/definition/guideline.md`。
 + 調整範本格式時修改 `definition.md`，並與本技能的輸入格式保持一致。
+
+## 預存指南
+
+插件於 `memory/` 提供預存指南 ( 清單見插件 `memory/catalog.md` )，有兩種用法：
+
++ **原樣複製** : 於來源文件第一個一級標題之前的 `+ 預存指南 :` 區塊勾選項目，工作流連同其依賴的憲章複製至 `.claude/memory/`；已存在的檔案略過。
++ **以預存為基礎改寫** : 於章節的宣告加入 `+ 基礎 : 預存 <代號>`，並於詮釋指南描述要修正的細節；工作流將預存指南加入參考文件並指名為條目來源，依詮釋修正細節，並於治理段落記錄基礎與版本。基礎的依賴憲章一併複製至專案記憶。
+
+```markdown
++ 預存指南 : ( 勾選需要的項目 )
+  - [ ] Python 程式指南 ( python )
+
+# Python 3.10 程式指南
+
+## 宣告
+
++ 輸出文件 : `.claude/memory/guideline/python.md`
++ 基礎 : 預存 python
++ PROGRAM_LANGUAGE : Python 3.10
+
+## 詮釋指南
+
++ 依據 **{{PROGRAM_LANGUAGE}}** 修正語法與標準函式庫的細節，例如型別提示使用 `X | Y` 聯集語法。
+```
+
++ 只使用預存指南時，可刪除所有章節，僅保留勾選區塊。
++ 預存的複製由插件腳本 `shell/memory.sh` 處理，執行前列於執行計畫，經確認後才執行。
