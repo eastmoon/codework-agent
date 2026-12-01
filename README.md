@@ -19,7 +19,7 @@
 + 各插件版本號僅設定於 `plugins/<插件名稱>/.claude-plugin/plugin.json` 的 `version` 欄位，市場清單 `.claude-plugin/marketplace.json` 不重複設定。
 + 插件設定版本號後，已安裝的使用者會固定在該版本；發佈更新時須遞增 `version`，使用者才會取得新內容。
 
-## 代理工程
+## 代理應用框架
 
 本專案實踐 **代理工程 ( Agentic Engineering )** 的代理應用框架 ( Agentic Application Framework )。
 
