@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# wf-init 記憶定義狀態腳本
+# 記憶定義狀態腳本 ( wf-init 與讀取定義的技能使用 )
 #
 # 用法 : definition.sh status "<專案目錄>" [<定義名稱>...]
 #

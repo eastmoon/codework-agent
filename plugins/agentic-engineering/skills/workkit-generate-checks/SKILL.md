@@ -1,7 +1,7 @@
 ---
 name: "workkit-generate-checks"
 description: 依據規約的檢核清單生成可執行的檢查腳本與項目對照文件
-allowed-tools: Read, Write, Glob, Bash(docker run *), AskUserQuestion
+allowed-tools: Read, Write, Glob, Bash(docker run *), Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/definition.sh" *), AskUserQuestion
 user-invocable: true
 disable-model-invocation: true
 ---
@@ -25,11 +25,14 @@ $ARGUMENTS
   - 路徑分隔符號統一為 `/`，並去除開頭的 `./` 與結尾的 `/`
   - 若為 `${CLAUDE_PROJECT_DIR}` 內的絕對路徑 → 轉為相對於該目錄的路徑
 + CHECKS_DEFINITION_PATH : `.claude/memory/definition/checks.md`，檢查定義
++ CHECKS_DEFINITION_SHELL_PATH : `${CLAUDE_PLUGIN_ROOT}/shell/definition.sh`，記憶定義狀態腳本
 + CHECKS_INPUT : 規約文件、檢查範圍、架構記憶、輸出目錄的來源
   - 若 {{ARGUMENTS}} 中的 **規約文件** 不為空 → 為 {{ARGUMENTS}}
-  - 否則 → 為 {{CHECKS_DEFINITION_PATH}} 中於步驟 0 選定的章節；以下欄位於步驟 0 選定章節後取值
-    + 若 {{CHECKS_DEFINITION_PATH}} 檔案不存在 → 停止進程 → 列印 `⛔ 檢查定義不存在，請執行 workkit-init-project 建立範本，或於對話中指定規約文件。`
-    + 若 {{CHECKS_DEFINITION_PATH}} 的內容含 `TODO(` 待辦標記 → 停止進程 → 列印 `⛔ 檢查定義尚未完成。`，並逐一列出待辦標記所在的行號與內容。
+  - 否則 → 為 {{CHECKS_DEFINITION_PATH}} 中於步驟 0 選定的章節；以下欄位於步驟 0 選定章節後取值；讀取前執行 `bash "{{CHECKS_DEFINITION_SHELL_PATH}}" status "${CLAUDE_PROJECT_DIR}" checks` 取得定義狀態
+    + 若結束代碼非 0 → 停止進程 → 列印 `⛔ 檢查定義狀態檢查失敗。`，並列出標準錯誤的內容。
+    + 若狀態為 `missing` → 停止進程 → 列印 `⛔ 檢查定義不存在，請執行 workkit-init-project 建立範本，或於對話中指定規約文件。`
+    + 若狀態為 `todo` → 停止進程 → 列印 `⛔ 檢查定義尚未完成。`，並依輸出的行號逐一列出所在的行號與內容。
+    + 若狀態為 `residual` → 停止進程 → 列印 `⛔ 檢查定義仍有範本提示文字。`，並依輸出的行號逐一列出所在的行號與內容；提示填寫時須連同提示文字一併取代。
     + 若 {{CHECKS_DEFINITION_PATH}} 未包含任何一級標題章節 → 停止進程 → 列印 `⛔ 檢查定義未包含任何章節。`
 + CHECKS_CONVENTION_PATH : 為 {{CHECKS_INPUT}} 中的 **規約文件** 路徑，依路徑正規化處理
   - 若 {{CHECKS_CONVENTION_PATH}} 為空 → 停止進程 → 列印 `⛔ 規約文件未被指定。`

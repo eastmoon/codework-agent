@@ -1,7 +1,7 @@
 ---
 name: "wf-convention"
 description: 規約生成工作流。
-allowed-tools: Agent
+allowed-tools: Agent, Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/definition.sh" *)
 user-invocable: true
 disable-model-invocation: true
 ---
@@ -18,10 +18,13 @@ $ARGUMENTS
 
 + 如果輸入不為空，在繼續操作之前，**必須**考慮使用者輸入。
 + DEFINITION_FILE_PATH : `.claude/memory/definition/convention.md`，規約定義
++ DEFINITION_SHELL_PATH : `${CLAUDE_PLUGIN_ROOT}/shell/definition.sh`，記憶定義狀態腳本
 + REQUIREMENT_FILE_PATH : {{ARGUMENTS}} 中指定的路徑。
-  - 若 {{ARGUMENTS}} 為空 → {{REQUIREMENT_FILE_PATH}} 為 {{DEFINITION_FILE_PATH}}
-    + 若 {{DEFINITION_FILE_PATH}} 檔案不存在 → 停止進程 → 列印 `⛔ 規約定義不存在，請執行 workkit-init-project 建立範本，或於對話中指定來源文件。`
-    + 若 {{DEFINITION_FILE_PATH}} 的內容含 `TODO(` 待辦標記 → 停止進程 → 列印 `⛔ 規約定義尚未完成。`，並逐一列出待辦標記所在的行號與內容。
+  - 若 {{ARGUMENTS}} 為空 → {{REQUIREMENT_FILE_PATH}} 為 {{DEFINITION_FILE_PATH}}，並執行 `bash "{{DEFINITION_SHELL_PATH}}" status "${CLAUDE_PROJECT_DIR}" convention` 取得定義狀態
+    + 若結束代碼非 0 → 停止進程 → 列印 `⛔ 規約定義狀態檢查失敗。`，並列出標準錯誤的內容。
+    + 若狀態為 `missing` → 停止進程 → 列印 `⛔ 規約定義不存在，請執行 workkit-init-project 建立範本，或於對話中指定來源文件。`
+    + 若狀態為 `todo` → 停止進程 → 列印 `⛔ 規約定義尚未完成。`，並依輸出的行號逐一列出所在的行號與內容。
+    + 若狀態為 `residual` → 停止進程 → 列印 `⛔ 規約定義仍有範本提示文字。`，並依輸出的行號逐一列出所在的行號與內容；提示填寫時須連同提示文字一併取代。
   - 若 {{ARGUMENTS}} 不為空，且 {{REQUIREMENT_FILE_PATH}} 為空或檔案不存在 → 停止進程 → 列印 `⛔ 來源文件未被指定。`
 
 ## 來源文件格式

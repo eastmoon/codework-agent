@@ -1,7 +1,7 @@
 ---
 name: "workkit-generate-architecture"
 description: 依據專案狀態詢問或評估專案結構並生成架構記憶
-allowed-tools: Read, Write, Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/architecture.sh" *), AskUserQuestion
+allowed-tools: Read, Write, Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/architecture.sh" *), Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/definition.sh" *), AskUserQuestion
 user-invocable: true
 disable-model-invocation: false
 ---
@@ -25,11 +25,14 @@ $ARGUMENTS
   - 路徑分隔符號統一為 `/`，並去除開頭的 `./`
   - 若為 `${CLAUDE_PROJECT_DIR}` 內的絕對路徑 → 轉為相對於該目錄的路徑
 + ARCH_DEFINITION_PATH : `.claude/memory/definition/architecture.md`，架構定義
++ ARCH_DEFINITION_SHELL_PATH : `${CLAUDE_PLUGIN_ROOT}/shell/definition.sh`，記憶定義狀態腳本
 + ARCH_INPUT : 專案類型、架構描述與描述文件的來源
   - 若 {{ARGUMENTS}} 中有勾選的選項群組，或 **架構描述**、**描述文件** 任一不為空 → 為 {{ARGUMENTS}}
-  - 否則 → 為 {{ARCH_DEFINITION_PATH}} 的內容
-    + 若 {{ARCH_DEFINITION_PATH}} 檔案不存在 → 停止進程 → 列印 `⛔ 架構定義不存在，請執行 workkit-init-project 建立範本，或於對話中提供專案類型或架構描述。`
-    + 若 {{ARCH_DEFINITION_PATH}} 的內容含 `TODO(` 待辦標記 → 停止進程 → 列印 `⛔ 架構定義尚未完成。`，並逐一列出待辦標記所在的行號與內容。
+  - 否則 → 為 {{ARCH_DEFINITION_PATH}} 的內容；讀取前執行 `bash "{{ARCH_DEFINITION_SHELL_PATH}}" status "${CLAUDE_PROJECT_DIR}" architecture` 取得定義狀態
+    + 若結束代碼非 0 → 停止進程 → 列印 `⛔ 架構定義狀態檢查失敗。`，並列出標準錯誤的內容。
+    + 若狀態為 `missing` → 停止進程 → 列印 `⛔ 架構定義不存在，請執行 workkit-init-project 建立範本，或於對話中提供專案類型或架構描述。`
+    + 若狀態為 `todo` → 停止進程 → 列印 `⛔ 架構定義尚未完成。`，並依輸出的行號逐一列出所在的行號與內容。
+    + 若狀態為 `residual` → 停止進程 → 列印 `⛔ 架構定義仍有範本提示文字。`，並依輸出的行號逐一列出所在的行號與內容；提示填寫時須連同提示文字一併取代，或刪除提示文字留空。
 + 選項群組 : **專案類型**、**子專案類型**、**函式庫方向** 以勾選方式指定，`[x]` 或 `[X]` 為勾選，`[ ]` 為未勾選。
   - 若任一選項群組勾選多於一項 → 停止進程 → 列印 `⛔ <選項群組名稱>僅能勾選一項。`，選項群組名稱為 **專案類型**、**子專案類型** 或 **函式庫方向**。
 + ARCH_TYPE : 為 {{ARCH_INPUT}} 中 **專案類型** 選項群組的勾選項目，可為前端、後端、應用程式、函式庫、網路應用程式、多專案方案
