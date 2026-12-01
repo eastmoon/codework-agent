@@ -6,6 +6,7 @@
 
 ### 技能一覽
 
++ **建置導覽** : [`wf-init`](skills/wf-init/README.md)，依專案狀態檢查各建置階段與記憶定義，提示下一步；說明見 [建置導覽](#建置導覽)。
 + **專案初始化** : [`workkit-init-project`](skills/workkit-init-project/README.md)，依建置清單檢查並初始化專案結構；說明見 [專案初始化](#專案初始化)。
 + **架構記憶** : [`workkit-generate-architecture`](skills/workkit-generate-architecture/README.md)，依專案狀態詢問或評估專案結構並生成架構記憶；說明見 [架構記憶](#架構記憶)。
 + **檢查生成** : [`workkit-generate-checks`](skills/workkit-generate-checks/README.md)，依據規約的檢核清單生成可執行的檢查腳本與項目對照文件；說明見 [規約檢查](#規約檢查)。
@@ -22,9 +23,33 @@
 + **預存記憶** : 插件提供預存憲章與指南，憲章與指南工作流可依定義勾選複製，或以其為基礎改寫；說明見 [預存記憶](#預存記憶)。
 + 所有技能皆遵守 [防範幻覺規範](rules/reduce-hallucination.md)；指南與規約僅以詮釋段落中 **被指名** 的參考文件作為條目來源。
 
+## 建置導覽
+
+`wf-init` 依建議順序檢查專案的建置階段與記憶定義，列出各階段的狀態與下一步的叫用指令；不確定下一步時執行。
+
+```markdown
+/agentic-engineering:wf-init
++ 略過階段 : [選填，不適用於本專案的階段名稱，以 , 分隔]
+```
+
+| 順序 | 階段 | 叫用指令 | 讀取的定義 |
+|---|---|---|---|
+| 1 | 專案初始化 | `/agentic-engineering:workkit-init-project` | — |
+| 2 | 架構記憶 | `/agentic-engineering:workkit-generate-architecture` | `architecture.md` |
+| 3 | 憲章 | `/agentic-engineering:wf-constitution` | `constitution.md` |
+| 4 | 指南 | `/agentic-engineering:wf-guideline` | `guideline.md` |
+| 5 | 規約 | `/agentic-engineering:wf-convention` | `convention.md` |
+| 6 | 規約檢查 | `/agentic-engineering:workkit-generate-checks` | `checks.md` |
+
++ **只導覽不執行** : 不叫用各階段的技能，也不寫入任何檔案；下一步以叫用指令列出，由使用者執行，保留各階段的執行計畫確認與產出審閱。各階段的技能僅能由使用者以指令叫用，工作流無法代為叫用。
++ **階段狀態** : 已完成、已完成 ( 定義未記錄 )、可執行、待填寫、等待前置、略過；產出存在即視為已完成，不判斷內容是否過期。
++ **定義檢查** : 由插件腳本 [`shell/definition.sh`](shell/definition.sh) 判定定義為不存在、待辦標記、殘留提示或已填寫，未填寫時列出所在行號；殘留提示見 [記憶定義](#記憶定義)。
++ **略過階段** : 專案初始化不可略過；略過的階段視為已滿足後續階段的前置。
++ 階段清單位於技能的 [`references/stages.md`](skills/wf-init/references/stages.md)，新增階段時修改此檔案。
+
 ## 專案初始化
 
-`workkit-init-project` 依建置清單檢查專案，經使用者確認後以插件腳本建立代理應用框架所需的專案結構；建議於新專案或既有專案導入框架時優先執行，再生成架構記憶與三層文獻。
+`workkit-init-project` 依建置清單檢查專案，經使用者確認後以插件腳本建立代理應用框架所需的專案結構；建議於新專案或既有專案導入框架時優先執行，再生成架構記憶與三層文獻，各階段的進度可由 [建置導覽](#建置導覽) 確認。
 
 ```markdown
 /agentic-engineering:workkit-init-project
@@ -71,6 +96,7 @@
 
 + **取得順序** : 對話中已提供內容時，技能採用對話內容，不讀取範本；未提供時讀取範本。
 + **不齊全即停止** : 範本不存在，或仍含待辦標記 `TODO(…)` 時，技能停止並列出未填寫的位置；填寫完成並移除所有待辦標記後再執行。
++ **殘留提示** : 只刪除 `TODO(<代號>): ` 前綴、保留範本提示文字的行 ( 例如 `# 憲章名稱`、`` `.claude/memory/constitution/檔名.md` `` ) 不含待辦標記，技能不會停止，並以提示文字生成記憶；填寫時須連同提示文字一併取代。`wf-init` 會檢出殘留提示並列出行號。
 + **定義不是記憶** : 定義是生成記憶的依據，與生成的記憶一同納入版本控制；其他技能參考記憶時以明確路徑讀取各類記憶，不讀取此目錄。
 + **不影響空專案判定** : 範本位於 `.claude/` 下，架構記憶判定專案是否為空時排除，初始化後仍以詢問模式生成架構。
 + 單份文獻的生成工具 ( `workkit-generate-constitution` 等 ) 由工作流帶入章節內容叫用，不讀取範本。
