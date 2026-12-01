@@ -100,12 +100,13 @@ $ARGUMENTS
 + 讀取範圍 : 評估專案結構時，僅讀取 `scan` 列出的設定檔；不讀取環境變數檔與憑證檔 ( 例如 `.env`、`*.pem`、`*.key` )。
 + 環境範圍 : 環境章節僅記錄開發與測試所需的環境；是否發佈、封裝由 coding-agent 決定，架構記憶不記錄。
 + 目錄地圖格式固定 : 目錄地圖以樣板的固定欄位表格呈現，供掛勾腳本解析可寫入目錄。
-+ 僅寫入輸出文件 : 除 {{ARCH_DOCUMENT_PATH}} 外，不建立或修改任何專案檔案。
-+ 腳本介面 : `bash "{{ARCH_SHELL_PATH}}" <status|scan> "{{ARCH_PROJECT_DIR}}"`
++ 僅寫入輸出文件與架構記憶位置 : 除 {{ARCH_DOCUMENT_PATH}}，以及經由腳本 `agents` 更新 `AGENTS.md` 的架構記憶位置外，不建立或修改任何專案檔案。
++ 腳本介面 : `bash "{{ARCH_SHELL_PATH}}" <status|scan> "{{ARCH_PROJECT_DIR}}"`、`bash "{{ARCH_SHELL_PATH}}" agents "{{ARCH_PROJECT_DIR}}" "{{ARCH_DOCUMENT_PATH}}"`
   - `status` : 於標準輸出列印 `empty` 或 `non-empty`，結束代碼為 0。
   - `scan` : 於標準輸出列印 `[directories]` 與 `[manifests]` 兩個區段，結束代碼為 0。
     + `[directories]` : 專案內深度 3 層以內的目錄，每行一個相對路徑。
     + `[manifests]` : 可判斷語言、框架、容器、持續整合與專案庫命令介面的設定檔，每行一個相對路徑。
+  - `agents` : 於 `AGENTS.md` 的 **專案架構** 章節寫入架構記憶位置，僅修改該行或附加該章節；`AGENTS.md` 不存在時略過且不建立；於標準輸出列印 `updated`、`appended` 或 `skipped` 的結果，結束代碼為 0。
   - 失敗時結束代碼非 0，並於標準錯誤列印失敗原因。
   - 腳本不讀取標準輸入、不互動詢問。
 
@@ -197,8 +198,17 @@ $ARGUMENTS
 
 ---
 
-### 8. 總結
+### 8. 更新 AGENTS.md
+
++ 執行 `bash "{{ARCH_SHELL_PATH}}" agents "{{ARCH_PROJECT_DIR}}" "{{ARCH_DOCUMENT_PATH}}"`，於 `AGENTS.md` 記錄架構記憶位置。
+  - `AGENTS.md` 不存在時，腳本略過且不建立。
+  - 若結束代碼非 0 → 不停止進程，於總結列出 `AGENTS.md` 未更新與標準錯誤的內容。
+
+---
+
+### 9. 總結
 
 + 列出專案類型、{{ARCH_MODE}} 與 `{{ARCH_DOCUMENT_PATH}}`。
++ 列出 `AGENTS.md` 的更新結果。
 + 逐一列出待確認項目。
 + 輸出 `✅ 執行完畢`

@@ -250,7 +250,7 @@ ${SUMMARY_TODO}
 
 ## 專案架構
 
-+ 專案架構與執行環境記錄於 \`.claude/memory/infrastructure/\` 的架構記憶。
++ 架構記憶 : TODO(ARCHITECTURE): 尚未生成架構記憶，預設位置為 \`.claude/memory/infrastructure/architecture.md\`。
 
 ## 記憶
 
