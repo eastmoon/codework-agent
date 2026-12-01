@@ -2,7 +2,12 @@
 
 本插件實踐 **語意編程 ( Semantic Programming )** 的三層文獻治理，提供 **憲章 ( Constitution )**、**指南 ( Guideline )**、**規約 ( Convention )** 的生成技能與工作流。生成的文獻作為專案 **記憶 ( Memory )** 的知識庫，供後續需求、虛擬碼、程式碼與測試碼的生成作為依據。
 
+此外提供 **專案初始化** 技能，依建置清單建立符合代理應用框架的專案結構，包括 Git 設定、專案說明、專案記憶目錄與代理人說明。
+
 ### 技能一覽
+
++ **專案初始化** : [`workkit-init-project`](skills/workkit-init-project/README.md)，依建置清單檢查並初始化專案結構；說明見 [專案初始化](#專案初始化)。
++ **三層文獻** :
 
 | 文獻 | 生成工具 ( 單份文獻 ) | 生成工作流 ( 多份文獻 ) |
 |---|---|---|
@@ -13,6 +18,40 @@
 + **生成工具** : 依輸入的描述生成一份文獻，可由使用者或模型叫用。
 + **生成工作流** : 讀取來源文件並以一級標題切分章節，經人工審閱確認後，逐章派發子代理人 ( Subagent ) 叫用生成工具；僅能由使用者以指令叫用。
 + 所有技能皆遵守 [防範幻覺規範](rules/reduce-hallucination.md)；指南與規約僅以詮釋段落中 **被指名** 的參考文件作為條目來源。
+
+## 專案初始化
+
+`workkit-init-project` 依建置清單檢查專案，經使用者確認後以插件腳本建立代理應用框架所需的專案結構；建議於新專案或既有專案導入框架時優先執行，再生成三層文獻。
+
+```markdown
+/agentic-engineering:workkit-init-project
++ 建置項目 : [選填，僅執行的項目代號，以 , 分隔]
+```
+
+### 建置清單
+
+| 代號 | 建置內容 | 已存在時 |
+|---|---|---|
+| `gitattributes` | `.gitattributes`，換行規則以 LF 為主 | 略過 |
+| `gitignore` | `.gitignore`，忽略作業系統產生檔與編輯器設定 | 略過 |
+| `cache` | `.gitignore` 的 `cache/`、`.claude/cache/` 規則 | 補齊缺少的規則 |
+| `readme` | `README.md` 最低限度文件，詢問專案名稱與簡介 | 略過 |
+| `memory` | `.claude/memory/` 及 `infrastructure/`、`constitution/`、`guideline/`、`convention/` 子目錄 | 補齊缺少的子目錄 |
+| `agents` | `AGENTS.md` 預設骨架，含專案簡介、專案架構、記憶位置與覆寫順序 | 詢問保留或覆寫 |
+| `claude` | `CLAUDE.md`，以 `@AGENTS.md` 引用代理人說明 | 補齊引用 |
+
+### 執行方式
+
++ **檢查與確認** : 逐項檢查狀態 ( 已存在、部分存在、缺少 )，列出執行計畫，經使用者確認後才開始建置。
++ **詢問時機** : 清單項目皆為必要內容，缺少者直接建置，不逐項詢問是否建立；僅於執行計畫確認、建置參數 ( 如專案名稱 )、覆寫確認時詢問。
++ **不覆寫既有內容** : 除非於覆寫確認中選擇覆寫；補齊僅新增缺少的內容，不改動既有內容。
++ **腳本建置** : 建置一律由插件腳本 [`shell/init-project.sh`](shell/init-project.sh) 執行，技能不直接寫入專案檔案；腳本不互動詢問，所需資訊由技能詢問後以參數傳入。
++ **擴充清單** : 於技能的 [`references/init-items.md`](skills/workkit-init-project/references/init-items.md) 新增項目，並於腳本實作對應的 `check`、`apply`。
+
+### 與三層文獻的關係
+
++ `memory` 建立的 `constitution/`、`guideline/`、`convention/` 目錄，可作為三層文獻來源文件中 **輸出文件** 的位置。
++ 專案記憶 `.claude/memory/` 優先於插件內的基準記憶；專案未提供的記憶，使用插件基準。
 
 ## 三層文獻結構
 

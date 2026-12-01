@@ -1,0 +1,50 @@
+## 專案初始化
+
+使用 `/agentic-engineering:workkit-init-project`，依據建置清單檢查並初始化代理應用框架的專案結構
+
+```markdown
+/agentic-engineering:workkit-init-project
++ 建置項目 : [選填，僅執行的項目代號，以 , 分隔]
+```
+
+技能使用注意事項：
+
++ 此技能僅能由使用者以指令叫用，模型不會自行觸發。
++ 建置位置固定為專案根目錄。
++ **建置項目** 為選填；為空時執行建置清單的所有項目。
++ 執行前會列出各項目的狀態與動作 ( 建立、補齊、略過、待確認 )，經使用者確認後才開始建置。
++ 詢問僅發生於以下情形：
+  - 執行計畫確認。
+  - 建置參數，例如 `README.md` 的專案名稱與簡介。
+  - 覆寫確認，例如 `AGENTS.md` 已存在時詢問保留或覆寫。
++ 既有內容不會被覆寫，除非於覆寫確認中選擇覆寫；補齊僅新增缺少的內容。
++ 建置一律由插件腳本 `shell/init-project.sh` 執行；腳本由插件另行提供，不由本技能產生。
++ 參考內容位於技能目錄：
+  - `references/init-items.md`：建置清單，含項目格式與內附清單；新增項目時於此加列，並於插件 `shell/` 目錄撰寫對應腳本。
+
+## 建置清單
+
+| 代號 | 名稱 | 建置內容 |
+|---|---|---|
+| `gitattributes` | Git 屬性 | `.gitattributes`，不存在時建立 |
+| `gitignore` | Git 忽略規則 | `.gitignore`，不存在時建立 |
+| `cache` | 快取目錄忽略 | `.gitignore` 補齊 `cache/`、`.claude/cache/` 規則 |
+| `readme` | 專案說明 | `README.md`，不存在時建立最低限度文件 |
+| `memory` | 專案記憶目錄 | `.claude/memory/` 及 `infrastructure/`、`constitution/`、`guideline/`、`convention/` |
+| `agents` | 代理人說明 | `AGENTS.md` 預設骨架 |
+| `claude` | Claude 入口 | `CLAUDE.md`，含 `@AGENTS.md` 引用 |
+
+## 範例
+
+執行建置清單的所有項目：
+
+```
+/agentic-engineering:workkit-init-project
+```
+
+僅檢查 Git 忽略規則與快取目錄忽略：
+
+```
+/agentic-engineering:workkit-init-project
++ 建置項目 : gitignore, cache
+```
