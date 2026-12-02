@@ -2,7 +2,7 @@
 
 本專案維護代理工程插件預存用的本地技能，不隨插件發佈；僅於本 repo 工作時可用。
 
-使用 `/wf-preset-agentic-engineering-memory`，以三層文獻生成技能產出憲章或指南，直接寫入插件的預存目錄，並重新彙整預存目錄清單。
+使用 `/wf-preset-agentic-engineering-memory`，依據來源文件逐章生成代理工程插件的預存憲章或指南，並重新彙整預存目錄；於本 repo 新增或更新預存時使用。
 
 ```markdown
 /wf-preset-agentic-engineering-memory

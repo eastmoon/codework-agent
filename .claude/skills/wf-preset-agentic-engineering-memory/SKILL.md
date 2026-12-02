@@ -1,6 +1,6 @@
 ---
 name: "wf-preset-agentic-engineering-memory"
-description: 預存憲章與指南生成工作流 ( 本專案維護代理工程插件預存用，不隨插件發佈 )。
+description: 依據來源文件逐章生成代理工程插件的預存憲章或指南，並重新彙整預存目錄；於本 repo 新增或更新預存時使用；需指定種類與來源文件，並已安裝與本 repo 版本一致的 agentic-engineering 插件；寫入插件 memory/ 下的預存文獻與 catalog.md；於專案中生成憲章或指南時改用 wf-constitution 或 wf-guideline。
 allowed-tools: Read, Agent, Bash(bash ".claude/scripts/preset.sh" *)
 user-invocable: true
 disable-model-invocation: true

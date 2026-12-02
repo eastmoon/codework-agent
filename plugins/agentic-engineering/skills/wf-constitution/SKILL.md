@@ -1,6 +1,6 @@
 ---
 name: "wf-constitution"
-description: 憲章生成工作流。
+description: 依據憲章定義或指定的來源文件逐章生成多份憲章，並可勾選複製或改寫預存憲章；於專案建立或更新憲章時使用；需已填寫憲章定義或指定來源文件；寫入各章節的輸出文件與複製的預存憲章；只生成單份且已有描述時改用 workkit-generate-constitution。
 allowed-tools: Agent, Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/memory.sh" *), Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/definition.sh" *)
 user-invocable: true
 disable-model-invocation: true

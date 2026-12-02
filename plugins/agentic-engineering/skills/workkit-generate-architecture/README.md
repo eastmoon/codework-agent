@@ -1,6 +1,6 @@
 ## 架構記憶生成
 
-使用 `/agentic-engineering:workkit-generate-architecture`，依據專案狀態詢問或評估專案結構並生成架構記憶
+使用 `/agentic-engineering:workkit-generate-architecture`，依據專案狀態詢問或評估專案結構，生成記錄專案類型、目錄地圖與執行環境的架構記憶；於專案初始化後，或專案結構、執行環境變更時使用。
 
 ```markdown
 /agentic-engineering:workkit-generate-architecture

@@ -1,6 +1,6 @@
 ---
 name: "workkit-generate-architecture"
-description: 依據專案狀態詢問或評估專案結構並生成架構記憶
+description: 依據專案狀態詢問或評估專案結構，生成記錄專案類型、目錄地圖與執行環境的架構記憶；於專案初始化後，或專案結構、執行環境變更時使用；需已填寫架構定義，或於輸入提供專案類型或架構描述；寫入架構記憶，預設為 .claude/memory/infrastructure/architecture.md，並更新 AGENTS.md 的架構記憶位置。
 allowed-tools: Read, Write, Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/architecture.sh" *), Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/definition.sh" *), AskUserQuestion
 user-invocable: true
 disable-model-invocation: true

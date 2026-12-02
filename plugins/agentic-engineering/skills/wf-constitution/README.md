@@ -1,6 +1,6 @@
 ## 憲章生成工作流
 
-使用 `/agentic-engineering:wf-constitution` 技能，將指定文件內容逐一生成憲章文件。
+使用 `/agentic-engineering:wf-constitution`，依據憲章定義或指定的來源文件逐章生成多份憲章，並可勾選複製或改寫預存憲章；於專案建立或更新憲章時使用。
 
 ```markdown
 /agentic-engineering:wf-constitution [選填，來源文件]

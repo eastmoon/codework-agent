@@ -1,6 +1,6 @@
 ---
 name: "workkit-init-project"
-description: 依據建置清單檢查並初始化代理應用框架的專案結構
+description: 依據建置清單檢查專案，並以插件腳本建立代理應用框架的專案結構；於新專案或既有專案導入代理應用框架時使用；寫入 Git 設定、README.md、AGENTS.md、CLAUDE.md 與 .claude/memory/ 下的目錄及記憶定義範本，既有內容僅補齊或經確認後覆寫；只確認建置進度時改用 workkit-inspect-project。
 allowed-tools: Read, Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/init-project.sh" *), AskUserQuestion
 user-invocable: true
 disable-model-invocation: true

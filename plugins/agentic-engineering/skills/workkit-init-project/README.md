@@ -1,6 +1,6 @@
 ## 專案初始化
 
-使用 `/agentic-engineering:workkit-init-project`，依據建置清單檢查並初始化代理應用框架的專案結構
+使用 `/agentic-engineering:workkit-init-project`，依據建置清單檢查專案，並以插件腳本建立代理應用框架的專案結構；於新專案或既有專案導入代理應用框架時使用。
 
 ```markdown
 /agentic-engineering:workkit-init-project

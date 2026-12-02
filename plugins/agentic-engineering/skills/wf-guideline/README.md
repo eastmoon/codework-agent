@@ -1,6 +1,6 @@
 ## 指南生成工作流
 
-使用 `/agentic-engineering:wf-guideline` 技能，將指定文件內容逐一生成指南文件。
+使用 `/agentic-engineering:wf-guideline`，依據指南定義或指定的來源文件逐章生成多份指南，並可勾選複製或改寫預存指南；於專案建立或更新指南時使用。
 
 ```markdown
 /agentic-engineering:wf-guideline [選填，來源文件]

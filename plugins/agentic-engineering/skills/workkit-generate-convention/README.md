@@ -1,6 +1,6 @@
 ## 規約生成工具
 
-使用 `/agentic-engineering:workkit-generate-convention` 技能，依據指定格式來生成規約文件
+使用 `/agentic-engineering:workkit-generate-convention`，依據提供的規約描述與被指名的參考文件生成或改寫一份規約文件；於使用者要求撰寫或修訂單一規約，或由規約工作流逐章叫用時使用。
 
 ```markdown
 /agentic-engineering:workkit-generate-convention

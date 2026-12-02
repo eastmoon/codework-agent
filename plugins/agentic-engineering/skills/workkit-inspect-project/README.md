@@ -1,6 +1,6 @@
 ## 專案建置檢視
 
-使用 `/agentic-engineering:workkit-inspect-project`，依檢核清單檢視專案的建置階段與記憶定義，產出檢核結果與建議動作。
+使用 `/agentic-engineering:workkit-inspect-project`，依據檢核清單檢視專案初始化、記憶定義與各建置階段的產出，列出檢核結果與依階段排列的建議動作；於使用者要求檢查專案狀態、詢問下一步，或完成某個建置階段時使用。
 
 ```markdown
 /agentic-engineering:workkit-inspect-project

@@ -1,6 +1,6 @@
 ## 規約生成工作流
 
-使用 `/agentic-engineering:wf-convention` 技能，將指定文件內容逐一生成規約文件。
+使用 `/agentic-engineering:wf-convention`，依據規約定義或指定的來源文件逐章生成多份規約；於專案建立或更新規約時使用。
 
 ```markdown
 /agentic-engineering:wf-convention [選填，來源文件]

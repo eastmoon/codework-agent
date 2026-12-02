@@ -1,6 +1,6 @@
 ---
 name: "workkit-generate-constitution"
-description: 依據輸入內容生成指定的憲章文件
+description: 依據提供的憲章描述生成或改寫一份憲章文件；於使用者要求撰寫或修訂單一憲章，或由憲章工作流逐章叫用時使用；寫入描述指定的輸出文件，已存在時以舊版為基礎覆寫；依定義生成多份憲章時改用 wf-constitution。
 user-invocable: true
 disable-model-invocation: false
 ---

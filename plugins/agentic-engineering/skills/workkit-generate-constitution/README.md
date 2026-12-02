@@ -1,6 +1,6 @@
 ## 憲章生成工具
 
-使用 `/agentic-engineering:workkit-generate-constitution` 技能，依據指定格式來生成憲章文件
+使用 `/agentic-engineering:workkit-generate-constitution`，依據提供的憲章描述生成或改寫一份憲章文件；於使用者要求撰寫或修訂單一憲章，或由憲章工作流逐章叫用時使用。
 
 ```markdown
 /agentic-engineering:workkit-generate-constitution

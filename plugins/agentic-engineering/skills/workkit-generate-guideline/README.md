@@ -1,6 +1,6 @@
 ## 指南生成工具
 
-使用 `/agentic-engineering:workkit-generate-guideline` 技能，依據指定格式來生成指南文件
+使用 `/agentic-engineering:workkit-generate-guideline`，依據提供的指南描述與被指名的參考文件生成或改寫一份指南文件；於使用者要求撰寫或修訂單一指南，或由指南工作流逐章叫用時使用。
 
 ```markdown
 /agentic-engineering:workkit-generate-guideline

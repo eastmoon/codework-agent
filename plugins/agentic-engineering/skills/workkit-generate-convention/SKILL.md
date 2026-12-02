@@ -1,6 +1,6 @@
 ---
 name: "workkit-generate-convention"
-description: 依據輸入內容生成指定的規約文件
+description: 依據提供的規約描述與被指名的參考文件生成或改寫一份規約文件；於使用者要求撰寫或修訂單一規約，或由規約工作流逐章叫用時使用；需作為範本撰寫基礎的指南已存在；寫入描述指定的輸出文件，已存在時以舊版為基礎覆寫；依定義生成多份規約時改用 wf-convention。
 user-invocable: true
 disable-model-invocation: false
 ---

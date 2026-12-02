@@ -1,6 +1,6 @@
 ---
 name: "workkit-generate-checks"
-description: 依據規約的檢核清單生成可執行的檢查腳本與項目對照文件
+description: 依據規約的檢核清單生成可執行的檢查腳本與項目對照文件；於規約生成並審閱後，要以腳本驗證規約時使用；需指定規約文件或已填寫檢查定義，規約須含 CHECKLIST，並需 Docker 驗證腳本；寫入輸出目錄，預設為 .claude/checks/<規約檔名>，以及快取目錄。
 allowed-tools: Read, Write, Glob, Bash(docker run *), Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/definition.sh" *), AskUserQuestion
 user-invocable: true
 disable-model-invocation: true

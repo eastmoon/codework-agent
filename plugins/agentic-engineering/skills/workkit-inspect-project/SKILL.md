@@ -1,6 +1,6 @@
 ---
 name: "workkit-inspect-project"
-description: 依據專案狀態檢視代理工程的建置階段與記憶定義，產出檢核結果與建議動作
+description: 依據檢核清單檢視專案初始化、記憶定義與各建置階段的產出，列出檢核結果與依階段排列的建議動作；於使用者要求檢查專案狀態、詢問下一步，或完成某個建置階段時使用；僅寫入快取；建立或補齊專案結構時改用 workkit-init-project。
 allowed-tools: Read, Glob, Write, Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/init-project.sh" *), Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/definition.sh" *), Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/memory.sh" *)
 user-invocable: true
 disable-model-invocation: false

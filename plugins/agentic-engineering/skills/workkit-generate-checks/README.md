@@ -1,6 +1,6 @@
 ## 檢查腳本生成
 
-使用 `/agentic-engineering:workkit-generate-checks`，依據規約的檢核清單生成可執行的檢查腳本與項目對照文件
+使用 `/agentic-engineering:workkit-generate-checks`，依據規約的檢核清單生成可執行的檢查腳本與項目對照文件；於規約生成並審閱後，要以腳本驗證規約時使用。
 
 ```markdown
 /agentic-engineering:workkit-generate-checks
