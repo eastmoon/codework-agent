@@ -3,7 +3,7 @@ name: "workkit-generate-architecture"
 description: 依據專案狀態詢問或評估專案結構並生成架構記憶
 allowed-tools: Read, Write, Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/architecture.sh" *), Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/definition.sh" *), AskUserQuestion
 user-invocable: true
-disable-model-invocation: false
+disable-model-invocation: true
 ---
 
 ## 規範

@@ -121,6 +121,7 @@
 + 選項群組以 `[x]` 勾選，完整的勾選範本見 [技能說明](skills/workkit-generate-architecture/README.md)。
 + 架構描述中逐字寫出的 `.md`、`.txt` 檔案路徑，視同描述文件讀取。
 + 未勾選專案類型、且架構描述與描述文件皆未提供時，讀取架構定義 `.claude/memory/definition/architecture.md`，見 [記憶定義](#記憶定義)。
++ 僅能由使用者以指令叫用，模型不會自行觸發；技能會覆寫架構記憶並更新 `AGENTS.md`。
 
 ### 專案分類
 
