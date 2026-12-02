@@ -34,7 +34,7 @@
 
 | 順序 | 階段 | 叫用指令 | 讀取的定義 | 檢核項目 |
 |---|---|---|---|---|
-| 1 | 專案初始化 | `/agentic-engineering:workkit-init-project` | — | C1.1 |
+| 1 | 專案初始化 | `/agentic-engineering:workkit-init-project` | — | C1.1、C1.2 |
 | 2 | 架構記憶 | `/agentic-engineering:workkit-generate-architecture` | `architecture.md` | C2.1、C3.1 |
 | 3 | 憲章 | `/agentic-engineering:wf-constitution` | `constitution.md` | C2.2、C3.2 |
 | 4 | 指南 | `/agentic-engineering:wf-guideline` | `guideline.md` | C2.3、C3.3 |
@@ -56,6 +56,8 @@
 ```markdown
 /agentic-engineering:workkit-init-project
 + 建置項目 : [選填，僅執行的項目代號，以 , 分隔]
++ 專案名稱 : [選填，README.md 的標題，預設為專案目錄名稱]
++ 專案簡介 : [選填，一至兩句話說明專案用途，寫入 README.md 與 AGENTS.md]
 ```
 
 ### 建置清單
@@ -65,16 +67,16 @@
 | `gitattributes` | `.gitattributes`，換行規則以 LF 為主 | 略過 |
 | `gitignore` | `.gitignore`，忽略作業系統產生檔與編輯器設定 | 略過 |
 | `cache` | `.gitignore` 的 `cache/`、`.claude/cache/` 規則 | 補齊缺少的規則 |
-| `readme` | `README.md` 最低限度文件，詢問專案名稱與簡介 | 略過 |
+| `readme` | `README.md` 最低限度文件，含專案名稱與專案簡介 | 略過 |
 | `memory` | `.claude/memory/` 及 `infrastructure/`、`constitution/`、`guideline/`、`convention/` 子目錄 | 補齊缺少的子目錄 |
 | `definition` | `.claude/memory/definition/` 的記憶定義範本，見 [記憶定義](#記憶定義) | 補齊缺少的範本 |
-| `agents` | `AGENTS.md` 預設骨架，含專案簡介、專案架構、記憶位置與覆寫順序 | 詢問保留或覆寫 |
+| `agents` | `AGENTS.md` 預設骨架，含專案簡介 ( 與 `README.md` 共用 )、專案架構、記憶位置與覆寫順序 | 詢問保留或覆寫 |
 | `claude` | `CLAUDE.md`，以 `@AGENTS.md` 引用代理人說明 | 補齊引用 |
 
 ### 執行方式
 
 + **檢查與確認** : 逐項檢查狀態 ( 已存在、部分存在、缺少 )，列出執行計畫，經使用者確認後才開始建置。
-+ **詢問時機** : 清單項目皆為必要內容，缺少者直接建置，不逐項詢問是否建立；僅於執行計畫確認、建置參數 ( 如專案名稱 )、覆寫確認時詢問。
++ **詢問時機** : 清單項目皆為必要內容，缺少者直接建置，不逐項詢問是否建立；僅於執行計畫確認、建置參數 ( 如專案名稱 )、覆寫確認時詢問；專案名稱與專案簡介可於叫用時提供，提供後不再詢問，專案簡介由 `README.md` 與 `AGENTS.md` 共用。
 + **不覆寫既有內容** : 除非於覆寫確認中選擇覆寫；補齊僅新增缺少的內容，不改動既有內容。
 + **腳本建置** : 建置一律由插件腳本 [`shell/init-project.sh`](shell/init-project.sh) 執行，技能不直接寫入專案檔案；腳本不互動詢問，所需資訊由技能詢問後以參數傳入。
 + **擴充清單** : 於技能的 [`references/init-items.md`](skills/workkit-init-project/references/init-items.md) 新增項目，並於腳本實作對應的 `check`、`apply`。

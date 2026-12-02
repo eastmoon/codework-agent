@@ -17,6 +17,7 @@
 | 已存在處理 | 狀態為 `exists` 時的處理：`略過` 或 `詢問` ( 提供 **保留**、**覆寫** 選項 ) |
 
 + 新增項目時，於第 2 節加列，並於插件 `shell/` 目錄撰寫對應腳本。
++ 同名參數於各項目共用同一個值，於技能執行中只取得一次；例如 `readme` 與 `agents` 共用 `--summary`。
 + 項目依第 2 節的順序執行。
 
 ---
@@ -31,5 +32,5 @@
 | `readme` | 專案說明 | `--name` 專案名稱 ( 預設為專案目錄名稱 )、`--summary` 專案簡介 ( 預設為待辦標記 ) | `bash "{{INIT_SHELL_DIR}}/init-project.sh" readme` | 檔案存在 → `exists`；否則 `missing` | 專案根目錄 `README.md`，最低限度為專案名稱標題與專案簡介段落 | 略過 |
 | `memory` | 專案記憶目錄 | 無 | `bash "{{INIT_SHELL_DIR}}/init-project.sh" memory` | 目錄與 4 個子目錄皆存在 → `exists`；部分存在 → `partial`；`.claude/memory/` 不存在 → `missing` | `.claude/memory/` 及 `infrastructure/`、`constitution/`、`guideline/`、`convention/` 子目錄，各含 `.gitkeep` | 略過 |
 | `definition` | 記憶定義範本 | 無 | `bash "{{INIT_SHELL_DIR}}/init-project.sh" definition` | 5 份範本皆存在 → `exists`；部分存在 → `partial`；皆不存在 → `missing` | `.claude/memory/definition/` 及 `architecture.md`、`constitution.md`、`guideline.md`、`convention.md`、`checks.md`；自插件內各技能目錄的 `definition.md` 複製並更名，憲章與指南定義的預存勾選清單依插件 `memory/catalog.md` 產生，待填寫處為待辦標記 | 略過 |
-| `agents` | 代理人說明 | 無 | `bash "{{INIT_SHELL_DIR}}/init-project.sh" agents` | 檔案存在 → `exists`；否則 `missing` | 專案根目錄 `AGENTS.md`，含專案簡介 ( 待辦標記 )、專案架構 ( 架構記憶位置的待辦標記，生成架構記憶後更新 )、記憶位置與覆寫順序章節 | 詢問 |
+| `agents` | 代理人說明 | `--summary` 專案簡介 ( 預設為待辦標記 ) | `bash "{{INIT_SHELL_DIR}}/init-project.sh" agents` | 檔案存在 → `exists`；否則 `missing` | 專案根目錄 `AGENTS.md`，含專案簡介 ( 參數值，未提供時為待辦標記 )、專案架構 ( 架構記憶位置的待辦標記，生成架構記憶後更新 )、記憶位置與覆寫順序章節 | 詢問 |
 | `claude` | Claude 入口 | 無 | `bash "{{INIT_SHELL_DIR}}/init-project.sh" claude` | 檔案含 `@AGENTS.md` → `exists`；檔案存在但不含 → `partial`；檔案不存在 → `missing` | 專案根目錄 `CLAUDE.md`，含 `@AGENTS.md` 引用；`partial` 時於檔尾附加引用 | 略過 |

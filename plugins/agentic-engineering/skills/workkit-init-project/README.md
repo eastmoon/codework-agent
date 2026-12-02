@@ -5,6 +5,8 @@
 ```markdown
 /agentic-engineering:workkit-init-project
 + 建置項目 : [選填，僅執行的項目代號，以 , 分隔]
++ 專案名稱 : [選填，README.md 的標題，預設為專案目錄名稱]
++ 專案簡介 : [選填，一至兩句話說明專案用途，寫入 README.md 與 AGENTS.md]
 ```
 
 技能使用注意事項：
@@ -15,8 +17,10 @@
 + 執行前會列出各項目的狀態與動作 ( 建立、補齊、略過、待確認 )，經使用者確認後才開始建置。
 + 詢問僅發生於以下情形：
   - 執行計畫確認。
-  - 建置參數，例如 `README.md` 的專案名稱與簡介。
+  - 建置參數，例如 `README.md` 的專案名稱與簡介；僅於叫用時未提供時詢問。
   - 覆寫確認，例如 `AGENTS.md` 已存在時詢問保留或覆寫。
++ **專案名稱**、**專案簡介** 依序取自叫用時的輸入、執行中詢問的回覆、預設值；專案簡介由 `README.md` 與 `AGENTS.md` 共用，只詢問一次。未提供專案簡介時兩個檔案皆寫入待辦標記 `TODO(PROJECT_SUMMARY)`，`workkit-inspect-project` 的 C1.2 會列出需要補齊的位置。
++ `README.md` 已存在時略過，不詢問專案名稱與簡介。
 + 既有內容不會被覆寫，除非於覆寫確認中選擇覆寫；補齊僅新增缺少的內容。
 + 建置一律由插件腳本 `shell/init-project.sh` 執行；腳本由插件另行提供，不由本技能產生。
 + 參考內容位於技能目錄：
@@ -29,10 +33,10 @@
 | `gitattributes` | Git 屬性 | `.gitattributes`，不存在時建立 |
 | `gitignore` | Git 忽略規則 | `.gitignore`，不存在時建立 |
 | `cache` | 快取目錄忽略 | `.gitignore` 補齊 `cache/`、`.claude/cache/` 規則 |
-| `readme` | 專案說明 | `README.md`，不存在時建立最低限度文件 |
+| `readme` | 專案說明 | `README.md`，不存在時建立含專案名稱與專案簡介的最低限度文件 |
 | `memory` | 專案記憶目錄 | `.claude/memory/` 及 `infrastructure/`、`constitution/`、`guideline/`、`convention/` |
 | `definition` | 記憶定義範本 | `.claude/memory/definition/` 的 5 份範本，補齊缺少的範本 |
-| `agents` | 代理人說明 | `AGENTS.md` 預設骨架 |
+| `agents` | 代理人說明 | `AGENTS.md` 預設骨架，專案簡介與 `README.md` 共用 |
 | `claude` | Claude 入口 | `CLAUDE.md`，含 `@AGENTS.md` 引用 |
 
 ## 記憶定義範本
@@ -57,6 +61,14 @@
 
 ```
 /agentic-engineering:workkit-init-project
+```
+
+於叫用時提供專案名稱與簡介，建置時不再詢問：
+
+```
+/agentic-engineering:workkit-init-project
++ 專案名稱 : order-service
++ 專案簡介 : 提供訂單建立、查詢與取消的後端服務。
 ```
 
 僅檢查 Git 忽略規則與快取目錄忽略：

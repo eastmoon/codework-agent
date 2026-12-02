@@ -7,7 +7,7 @@
 #   apply     : 建立缺少的內容；partial 時僅補齊缺少的部分；逐行列印建立、補齊或略過的路徑
 #   --force   : 覆寫既有檔案
 #   --name    : 專案名稱 ( readme )，預設為專案目錄名稱
-#   --summary : 專案簡介 ( readme )，預設為待辦標記
+#   --summary : 專案簡介 ( readme、agents )，預設為待辦標記
 #
 # definition 的範本來源為插件內各技能目錄的 definition.md，複製時更名為正式名稱
 #
@@ -318,11 +318,12 @@ apply_definition() {
 check_agents() { file_status AGENTS.md; }
 
 apply_agents() {
+  local project_summary="${summary:-$SUMMARY_TODO}"
   write_file AGENTS.md "# AGENTS.md
 
 ## 專案簡介
 
-${SUMMARY_TODO}
+${project_summary}
 
 ## 專案架構
 
