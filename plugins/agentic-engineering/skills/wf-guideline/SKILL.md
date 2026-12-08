@@ -1,6 +1,6 @@
 ---
 name: "wf-guideline"
-description: 依據指南定義或指定的來源文件逐章生成多份指南，並可勾選複製或改寫預存指南；於專案建立或更新指南時使用；需已填寫指南定義或指定來源文件，且參考的憲章已存在；寫入各章節的輸出文件，以及複製的預存指南與其依賴的憲章；只生成單份且已有描述時改用 workkit-generate-guideline。
+description: 依據指南定義或指定的來源文件逐章生成多份指南，並可勾選複製或改寫預存指南；於專案建立或更新指南時使用；需已填寫指南定義或指定來源文件，且參考的憲章與知識文件已存在；寫入各章節的輸出文件，以及複製的預存指南與其依賴的憲章；只生成單份且已有描述時改用 workkit-generate-guideline。
 allowed-tools: Agent, Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/memory.sh" *), Bash(bash "${CLAUDE_PLUGIN_ROOT}/shell/definition.sh" *)
 user-invocable: true
 disable-model-invocation: true

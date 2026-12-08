@@ -7,6 +7,7 @@
 <!-- Example: I. Library-First -->
 [PRINCIPLE_1_DESCRIPTION]
 <!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+<!-- 以知識文件為條目來源時，說明末尾加入依據行，例如：依據 : 程式設計範式知識「物件導向」 × 模組與物件導向設計憲章「組合優於繼承」 -->
 
 ### [PRINCIPLE_2_NAME]
 <!-- Example: II. CLI Interface -->

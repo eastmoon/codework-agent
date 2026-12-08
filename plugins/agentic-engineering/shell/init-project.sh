@@ -17,7 +17,7 @@
 set -u
 
 readonly ITEMS="gitattributes gitignore cache readme memory definition agents claude"
-readonly MEMORY_DIRS="infrastructure constitution guideline convention"
+readonly MEMORY_DIRS="infrastructure knowledge constitution guideline convention"
 readonly SUMMARY_TODO="TODO(PROJECT_SUMMARY): 專案簡介待補充。"
 readonly USAGE='用法 : init-project.sh <項目代號> <check|apply> "<專案目錄>" [--force] [--name "<值>"] [--summary "<值>"]'
 
@@ -333,8 +333,9 @@ ${project_summary}
 
 + 記憶位置 : \`.claude/memory/\`
   - 基礎 ( infrastructure ) : 專案架構與執行環境
-  - 憲章 ( constitution ) : 核心知識原則
-  - 指南 ( guideline ) : 基於憲章的特定操作與撰寫指南
+  - 知識 ( knowledge ) : 作為指南條目來源的原理、機制與名詞，不含規範
+  - 憲章 ( constitution ) : 核心原則
+  - 指南 ( guideline ) : 基於憲章與知識的特定操作與撰寫指南
   - 規約 ( convention ) : 基於指南的特定執行規範
   - 定義 ( definition ) : 生成上述記憶所需的描述，供代理工程技能讀取，不屬於記憶內容
 + 覆寫順序 : 專案記憶 \`.claude/memory/\` 優先於插件內的基準記憶；代理工程插件的預存憲章與指南須複製至專案才會使用，專案缺少記憶時不會自動讀取。"
