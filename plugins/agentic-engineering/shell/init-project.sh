@@ -333,7 +333,7 @@ ${project_summary}
 
 + 記憶位置 : \`.claude/memory/\`
   - 基礎 ( infrastructure ) : 專案架構與執行環境
-  - 知識 ( knowledge ) : 作為指南條目來源的原理、機制與名詞，不含規範
+  - 知識 ( knowledge ) : 提供指南條目與規約定義的原理、機制、名詞或度量，不含規範
   - 憲章 ( constitution ) : 核心原則
   - 指南 ( guideline ) : 基於憲章與知識的特定操作與撰寫指南
   - 規約 ( convention ) : 基於指南的特定執行規範

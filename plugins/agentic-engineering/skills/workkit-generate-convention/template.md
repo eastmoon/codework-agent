@@ -11,6 +11,7 @@
 <!-- Example: I. Library-First -->
 [PRINCIPLE_1_DESCRIPTION]
 <!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+<!-- 使用知識文件的定義時，說明末尾加入定義行，例如：定義 : 程式度量知識「邏輯行數」 -->
 
 **CHECKLIST**:
 [PRINCIPLE_1_CHECKLIST]

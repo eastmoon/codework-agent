@@ -41,10 +41,10 @@
 <!-- Example: 定義 : 以資料流與變化傳播描述計算的範式；機制 : 可觀察序列、訂閱、運算子組合；適用範圍 : 非同步事件與連續資料流；相關術語 : 背壓、熱流與冷流；出處 : ReactiveX -->
 
 ## Governance
-<!-- Example: 本文件為知識文件，不含規範，不標示強度；作為指南的條目來源與術語定義，指南的要求來自憲章 -->
+<!-- Example: 本文件為知識文件，不含規範，不標示強度；作為指南的條目來源與規約的定義來源，指南與規約的要求來自憲章 -->
 
 [GOVERNANCE_RULES]
-<!-- Example: 修訂須經開發者確認並遞增版本；內容與指南矛盾時視為事實錯誤，修正後重新生成以本文件為條目來源的指南 -->
+<!-- Example: 修訂須經開發者確認並遞增版本；內容與指南或規約矛盾時視為事實錯誤，修正後重新生成引用本文件的指南與規約 -->
 
 **Version**: [DOCUMENT_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
 <!-- Example: Version: 1.0.0 | Ratified: 2026-12-08 | Last Amended: 2026-12-08 -->
