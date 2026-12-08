@@ -1,6 +1,6 @@
 ---
 name: "workkit-generate-knowledge"
-description: 依據提供的知識描述生成或改寫一份知識文件，收錄作為指南條目來源與規約定義來源的原理、機制、名詞或度量，不含規範；於使用者要求撰寫或修訂知識文件時使用；寫入描述指定、位於 knowledge/ 目錄的輸出文件，已存在時以舊版為基礎覆寫；要撰寫須遵循的原則時改用 workkit-generate-constitution。
+description: 依據提供的知識描述生成或改寫一份知識文件，收錄作為指南條目來源與規約定義來源的原理、機制、名詞或度量，不含規範；於使用者要求撰寫或修訂單一知識文件，或由知識工作流逐章叫用時使用；寫入描述指定、位於 knowledge/ 目錄的輸出文件，已存在時以舊版為基礎覆寫；依定義生成多份知識文件時改用 wf-knowledge；要撰寫須遵循的原則時改用 workkit-generate-constitution。
 user-invocable: true
 disable-model-invocation: false
 ---

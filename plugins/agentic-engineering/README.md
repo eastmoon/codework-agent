@@ -18,7 +18,7 @@
 | 指南 | [`workkit-generate-guideline`](skills/workkit-generate-guideline/README.md) | [`wf-guideline`](skills/wf-guideline/README.md) |
 | 規約 | [`workkit-generate-convention`](skills/workkit-generate-convention/README.md) | [`wf-convention`](skills/wf-convention/README.md) |
 
-+ **知識文件** : [`workkit-generate-knowledge`](skills/workkit-generate-knowledge/README.md)，生成知識文件，提供指南的條目與規約的定義；知識文件不含規範，與憲章並列，不屬於三層文獻，說明見 [知識文件](#知識文件)。
++ **知識文件** : 生成工具 [`workkit-generate-knowledge`](skills/workkit-generate-knowledge/README.md)、生成工作流 [`wf-knowledge`](skills/wf-knowledge/README.md)，生成知識文件，提供指南的條目與規約的定義；知識文件不含規範，與憲章並列，不屬於三層文獻，說明見 [知識文件](#知識文件)。
 
 + **生成工具** : 依輸入的描述生成一份文獻，可由使用者或模型叫用。
 + **生成工作流** : 讀取來源文件並以一級標題切分章節，經人工審閱確認後，逐章派發子代理人 ( Subagent ) 叫用生成工具；僅能由使用者以指令叫用。
@@ -38,9 +38,10 @@
 | 1 | 專案初始化 | `/agentic-engineering:workkit-init-project` | — | C1.1、C1.2 |
 | 2 | 架構記憶 | `/agentic-engineering:workkit-generate-architecture` | `architecture.md` | C2.1、C3.1 |
 | 3 | 憲章 | `/agentic-engineering:wf-constitution` | `constitution.md` | C2.2、C3.2 |
-| 4 | 指南 | `/agentic-engineering:wf-guideline` | `guideline.md` | C2.3、C3.3 |
-| 5 | 規約 | `/agentic-engineering:wf-convention` | `convention.md` | C2.4、C3.4 |
-| 6 | 規約檢查 | `/agentic-engineering:workkit-generate-checks` | `checks.md` | C2.5、C3.5 |
+| 4 | 知識 ( 選用 ) | `/agentic-engineering:wf-knowledge` | `knowledge.md` | C2.6、C3.6 |
+| 5 | 指南 | `/agentic-engineering:wf-guideline` | `guideline.md` | C2.3、C3.3 |
+| 6 | 規約 | `/agentic-engineering:wf-convention` | `convention.md` | C2.4、C3.4 |
+| 7 | 規約檢查 | `/agentic-engineering:workkit-generate-checks` | `checks.md` | C2.5、C3.5 |
 
 + **腳本執行** : 檢核、待辦行的列出與提示詞的組成，皆由插件腳本 [`shell/inspect.sh`](shell/inspect.sh) 完成；技能載入時即預先執行腳本並帶入輸出，模型只轉述結果，不需逐一呼叫工具。預先執行未啟用時，由模型執行同一支腳本。技能設定 `context: fork`，於分支的子代理人執行，不佔用主對話的脈絡，結果回傳主對話。
 + **檢核清單** : 技能的 [`checklist.md`](skills/workkit-inspect-project/checklist.md) 為腳本的判定規格，分為 C1 專案初始化、C2 記憶定義、C3 階段產出三類；檢核結果為通過、未通過、不適用，並標示依據的位置。
@@ -48,6 +49,7 @@
 + **建議動作** : 依上表的順序列出每個未完成的階段；第一個可執行的階段標示為 **下一步**，其餘標示為 **前置完成後執行**；定義未填寫時先列出需填寫的行號；每個階段附上以 `markdown` 程式碼區塊呈現、可直接複製送出的提示詞，只帶入檢核時取得的值，例如缺少的建置項目、規約檢查的規約文件；最後附上重新檢視的提示詞。格式範例見 [技能說明](skills/workkit-inspect-project/README.md)。
 + **不執行階段** : 不叫用各階段的技能，除快取目錄外不寫入任何檔案；各階段的技能由使用者以指令叫用，保留各階段的執行計畫確認與產出審閱。
 + **不提供略過** : 每個階段皆如實判定；不執行哪些階段由使用者決定，忽略相應的建議動作即可。
++ **知識為選用** : 檢核編號依新增順序附加 ( C2.6、C3.6 )，階段順序依生成順序排列；知識定義已填寫且未包含任何章節時視為不使用知識文件，該階段即為完成。
 + **不判斷過期** : 產出存在即視為完成；文獻依賴與版本比對不在檢核範圍。
 + 對話中僅顯示建議動作、總結與完整內容的位置；完整內容由腳本寫入 `.claude/cache/workkit-inspect-project/result.md`，依序為建議動作與檢核結果表，供逐一處理時對照；本技能可由模型於使用者要求檢查專案時叫用。
 
@@ -97,6 +99,7 @@
 |---|---|---|
 | `architecture.md` | `workkit-generate-architecture` | 專案類型勾選與架構描述 |
 | `constitution.md` | `wf-constitution` | 預存憲章勾選區塊，以及憲章來源文件，每個一級標題為一份憲章 |
+| `knowledge.md` | `wf-knowledge` | 知識來源文件，每個一級標題為一份知識文件；選用，不使用時刪除範例章節 |
 | `guideline.md` | `wf-guideline` | 預存指南勾選區塊，以及指南來源文件，每個一級標題為一份指南 |
 | `convention.md` | `wf-convention` | 規約來源文件，每個一級標題為一份規約 |
 | `checks.md` | `workkit-generate-checks` | 每個一級標題為一份規約的檢查設定 |
@@ -519,7 +522,7 @@ flowchart LR
 | 存放位置 | `.claude/memory/constitution/` | `.claude/memory/knowledge/` |
 
 + **以目錄區分種類** : 指南與規約生成技能依路徑判定種類，路徑含 `knowledge/` 目錄者為知識文件；檔名後綴 ( 如 `-knowledge` ) 僅輔助辨識。
-+ **以知識生成工具產出** : 知識文件以 [`workkit-generate-knowledge`](skills/workkit-generate-knowledge/README.md) 生成，範本只含定義、機制、適用範圍、相關術語與出處；不以憲章工具生成，憲章範本以核心原則與 `NON-NEGOTIABLE` 為骨架，會將描述改寫為要求。
++ **以知識生成工具產出** : 知識文件以 [`workkit-generate-knowledge`](skills/workkit-generate-knowledge/README.md) 生成，多份時以 [`wf-knowledge`](skills/wf-knowledge/README.md) 依知識定義逐章生成；範本只含定義、機制、適用範圍、相關術語與出處；不以憲章工具生成，憲章範本以核心原則與 `NON-NEGOTIABLE` 為骨架，會將描述改寫為要求。
 + **要求移至憲章** : 知識描述中無法改寫為描述的要求、最佳實務或取捨準則，生成工具不寫入知識文件，於總結列出，須另行寫入憲章。
 + **描述語氣** : 每個條目寫明名稱、定義、機制與出處，不使用「必須」「應」等要求用語，以免被誤認為規範；看似要求的內容 ( 如函數式範式的純函數 ) 屬於定義，要求須寫入憲章。
 + **治理同憲章** : 知識文件經開發者確認才成為依據，並以版本控管；變更時須重新生成以其為條目來源的指南、以其為定義來源的規約，以及各自的下游規約。
@@ -530,12 +533,13 @@ flowchart LR
 
 ```markdown
 /agentic-engineering:wf-constitution [憲章來源文件]
+/agentic-engineering:wf-knowledge [知識來源文件]
 /agentic-engineering:wf-guideline [指南來源文件]
 /agentic-engineering:wf-convention [規約來源文件]
 ```
 
 + 未指定來源文件時，工作流讀取 `.claude/memory/definition/` 下對應的定義範本，見 [記憶定義](#記憶定義)。
-+ 指南或規約引用知識文件時，於 `wf-guideline` 之前以 `workkit-generate-knowledge` 逐份生成知識文件，經開發者審閱後再生成指南與規約；知識文件沒有定義範本與工作流。
++ `wf-knowledge` 為選用：指南或規約引用知識文件時，於 `wf-guideline` 之前執行，經開發者審閱後再生成指南與規約；不使用知識文件時略過，並刪除知識定義中的範例章節。單份知識文件可直接以 `workkit-generate-knowledge` 生成。
 + 每個工作流執行前會列出各章節的輸出文件與動作 ( 新建或覆寫 )，經確認後才開始生成。
 + 每一層文獻生成後須經開發者審閱，確認無誤再進行下一層；生成總結列出的待辦標記、未載入的參考文件與被忽略的舊版條目，應於審閱時一併確認。
 + 規約審閱後，可再以 `workkit-generate-checks` 生成檢查腳本，見 [規約檢查](#規約檢查)。

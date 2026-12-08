@@ -251,7 +251,7 @@ apply_memory() {
 
 readonly DEFINITION_DIR=".claude/memory/definition"
 # 正式名稱:技能目錄 ; 範本來源為插件內該技能目錄的 definition.md
-readonly DEFINITION_MAP="architecture.md:workkit-generate-architecture constitution.md:wf-constitution guideline.md:wf-guideline convention.md:wf-convention checks.md:workkit-generate-checks"
+readonly DEFINITION_MAP="architecture.md:workkit-generate-architecture constitution.md:wf-constitution knowledge.md:wf-knowledge guideline.md:wf-guideline convention.md:wf-convention checks.md:workkit-generate-checks"
 
 check_definition() {
   local entry found=0 total=0

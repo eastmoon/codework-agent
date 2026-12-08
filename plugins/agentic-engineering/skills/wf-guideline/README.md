@@ -58,6 +58,9 @@
 + 基於 **{{PROGRAM_LANGUAGE}} 程式語言** 增加條目內容的細節，使其符合程式語言的撰寫風格。
 ```
 
++ 範例以憲章為條目來源，條目與要求由同一份憲章提供。
++ 以知識文件為條目來源時，須另行指名作為原則的憲章，寫法見 [指南生成工具](../workkit-generate-guideline/README.md) 的知識文件範例。
+
 ## 定義範本
 
 + 本技能目錄的 `definition.md` 為定義範本，由 `workkit-init-project` 複製為 `.claude/memory/definition/guideline.md`。

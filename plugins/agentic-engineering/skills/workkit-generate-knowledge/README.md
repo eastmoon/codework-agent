@@ -1,6 +1,6 @@
 ## 知識生成工具
 
-使用 `/agentic-engineering:workkit-generate-knowledge`，依據提供的知識描述生成或改寫一份知識文件；於使用者要求撰寫或修訂知識文件時使用。
+使用 `/agentic-engineering:workkit-generate-knowledge`，依據提供的知識描述生成或改寫一份知識文件；於使用者要求撰寫或修訂單一知識文件，或由知識工作流逐章叫用時使用；依定義生成多份知識文件時改用 [`wf-knowledge`](../wf-knowledge/README.md)。
 
 知識文件收錄須理解的原理、機制、名詞或度量，如程式設計範式、設計模式目錄、程式度量的定義；它不含規範，只作為指南的條目來源與規約的定義來源，指南與規約的要求來自憲章。說明見 [知識文件](../../README.md#知識文件)。
 

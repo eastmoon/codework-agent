@@ -34,8 +34,8 @@
 | `gitignore` | Git 忽略規則 | `.gitignore`，不存在時建立 |
 | `cache` | 快取目錄忽略 | `.gitignore` 補齊 `cache/`、`.claude/cache/` 規則 |
 | `readme` | 專案說明 | `README.md`，不存在時建立含專案名稱與專案簡介的最低限度文件 |
-| `memory` | 專案記憶目錄 | `.claude/memory/` 及 `infrastructure/`、`constitution/`、`guideline/`、`convention/` |
-| `definition` | 記憶定義範本 | `.claude/memory/definition/` 的 5 份範本，補齊缺少的範本 |
+| `memory` | 專案記憶目錄 | `.claude/memory/` 及 `infrastructure/`、`knowledge/`、`constitution/`、`guideline/`、`convention/` |
+| `definition` | 記憶定義範本 | `.claude/memory/definition/` 的 6 份範本，補齊缺少的範本 |
 | `agents` | 代理人說明 | `AGENTS.md` 預設骨架，專案簡介與 `README.md` 共用 |
 | `claude` | Claude 入口 | `CLAUDE.md`，含 `@AGENTS.md` 引用 |
 
@@ -47,6 +47,7 @@
 |---|---|---|---|
 | `architecture.md` | `skills/workkit-generate-architecture/definition.md` | `workkit-generate-architecture` | 專案類型勾選與架構描述 |
 | `constitution.md` | `skills/wf-constitution/definition.md` | `wf-constitution` | 憲章來源文件，每個一級標題為一份憲章 |
+| `knowledge.md` | `skills/wf-knowledge/definition.md` | `wf-knowledge` | 知識來源文件，每個一級標題為一份知識文件；選用，不使用時刪除範例章節 |
 | `guideline.md` | `skills/wf-guideline/definition.md` | `wf-guideline` | 指南來源文件，每個一級標題為一份指南 |
 | `convention.md` | `skills/wf-convention/definition.md` | `wf-convention` | 規約來源文件，每個一級標題為一份規約 |
 | `checks.md` | `skills/workkit-generate-checks/definition.md` | `workkit-generate-checks` | 每個一級標題為一份規約的檢查設定 |

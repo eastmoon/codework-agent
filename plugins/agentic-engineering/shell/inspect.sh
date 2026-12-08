@@ -202,7 +202,8 @@ c2_items="C2.1 architecture 架構定義已填寫
 C2.2 constitution 憲章定義已填寫
 C2.3 guideline 指南定義已填寫
 C2.4 convention 規約定義已填寫
-C2.5 checks 檢查定義已填寫"
+C2.5 checks 檢查定義已填寫
+C2.6 knowledge 知識定義已填寫"
 
 while read -r id name label; do
   status="$(def_status "$name")"
@@ -238,9 +239,10 @@ else
   add_result C3.1 "架構記憶已產出" fail "$architecture_path" "檔案不存在"
 fi
 
-# 憲章、指南、規約 : 定義已填寫時依輸出文件與勾選預存判定；未填寫時依記憶目錄判定
+# 憲章、知識、指南、規約 : 定義已填寫時依輸出文件與勾選預存判定；未填寫時依記憶目錄判定
+# optional 為 yes 時 ( 知識 )，已填寫且未宣告任何輸出文件的定義視為不使用，判定為通過
 check_documents() {
-  local id="$1" label="$2" name="$3" kind="$4" presets="$5" stage="$6"
+  local id="$1" label="$2" name="$3" kind="$4" presets="$5" stage="$6" optional="${7:-no}"
   local path="$DEFINITION_DIR/$name.md" outputs missing="" problems="" count=0 chapter value target
 
   if [ "$(def_status "$name")" != "filled" ]; then
@@ -284,6 +286,10 @@ EOF
   done < "$outputs"
 
   if [ "$count" -eq 0 ] && [ -z "$problems" ]; then
+    if [ "$optional" = "yes" ]; then
+      add_result "$id" "$label" pass "$path" "定義未宣告任何輸出文件，視為不使用 ( 選用 )"
+      return 0
+    fi
     problems="定義未宣告任何輸出文件或勾選的預存"
   fi
   if [ -n "$problems" ]; then
@@ -349,6 +355,9 @@ EOF
   fi
 fi
 
+# C3.6 知識 : 選用；定義已填寫且未包含任何章節時視為不使用
+check_documents C3.6 "知識已產出" knowledge knowledge no 知識 yes
+
 # ---------------------------------------------------------------------------
 # 建議動作
 # ---------------------------------------------------------------------------
@@ -357,9 +366,10 @@ fi
 stages="1|專案初始化|/agentic-engineering:workkit-init-project|-|-|C1.1
 2|架構記憶|/agentic-engineering:workkit-generate-architecture|architecture|C2.1|C3.1
 3|憲章|/agentic-engineering:wf-constitution|constitution|C2.2|C3.2
-4|指南|/agentic-engineering:wf-guideline|guideline|C2.3|C3.3
-5|規約|/agentic-engineering:wf-convention|convention|C2.4|C3.4
-6|規約檢查|/agentic-engineering:workkit-generate-checks|checks|C2.5|C3.5"
+4|知識|/agentic-engineering:wf-knowledge|knowledge|C2.6|C3.6
+5|指南|/agentic-engineering:wf-guideline|guideline|C2.3|C3.3
+6|規約|/agentic-engineering:wf-convention|convention|C2.4|C3.4
+7|規約檢查|/agentic-engineering:workkit-generate-checks|checks|C2.5|C3.5"
 
 prompt_block() {
   printf '```markdown\n%s\n```\n\n' "$1" >> "$ACTIONS"
@@ -402,7 +412,13 @@ while IFS='|' read -r order stage command name def_id out_id; do
 + 專案類型 :
 + 架構描述 :"
       fi ;;
-    6)
+    4)
+      if [ "$def_ok" -eq 0 ]; then
+        printf -- '+ 知識文件為選用；不使用時刪除定義中的範例章節即為完成，無須執行工作流。\n\n' >> "$ACTIONS"
+        printf '使用時%s\n\n' "$fill_note" >> "$ACTIONS"
+      fi
+      prompt_block "$command" ;;
+    7)
       if [ "$def_ok" -eq 1 ] && [ -s "$checks_pending" ]; then
         while read -r convention; do
           prompt_block "$command

@@ -21,7 +21,7 @@ set -u
 
 readonly DEFINITION_DIR=".claude/memory/definition"
 # 定義名稱:技能目錄 ; 須與 init-project.sh 的 DEFINITION_MAP 一致
-readonly DEFINITION_MAP="architecture:workkit-generate-architecture constitution:wf-constitution guideline:wf-guideline convention:wf-convention checks:workkit-generate-checks"
+readonly DEFINITION_MAP="architecture:workkit-generate-architecture constitution:wf-constitution knowledge:wf-knowledge guideline:wf-guideline convention:wf-convention checks:workkit-generate-checks"
 readonly USAGE='用法 : definition.sh status "<專案目錄>" [<定義名稱>...]'
 
 # 插件根目錄 : 本腳本位於 <插件>/shell/，須於切換至專案目錄前解析
