@@ -48,40 +48,40 @@ $ARGUMENTS
 ### 1. 解析來源文件
 
 + 讀取 `{{REQUIREMENT_FILE_PATH}}`，依 **來源文件格式** 取得預存選用與章節。
-+ PRESET_SELECTED : 預存選用中勾選項目的代號。
++ PRESET_SELECTED : 預存選用中勾選項目的識別，為代號加上種類前綴 `constitution/<代號>`。
 + 若未找到任何章節，且 {{PRESET_SELECTED}} 為空 → 停止進程 → 列印 `⛔ 來源文件未包含任何章節或勾選的預存憲章。`
 + 逐一確認各章節：
   - OUTPUT_FILE_PATH : 章節中的 **輸出文件** 路徑。
   - 若任一章節的 {{OUTPUT_FILE_PATH}} 為空 → 停止進程 → 列印 `⛔ 章節未指定輸出文件。`，並列出該章節名稱。
   - BASE_CODE : 章節中 **基礎** 的預存代號；未宣告時為空。
+  - BASE_REF : {{BASE_CODE}} 不為空時為 `constitution/{{BASE_CODE}}`；否則為空。
 
 ### 2. 解析預存
 
 + 若 {{PRESET_SELECTED}} 與所有章節的 {{BASE_CODE}} 皆為空 → 略過本步驟。
-+ 對每個不為空的 {{BASE_CODE}} 執行 `bash "{{MEMORY_SHELL_PATH}}" info <代號>`，取得種類、名稱、版本。
++ 對每個不為空的 {{BASE_REF}} 執行 `bash "{{MEMORY_SHELL_PATH}}" info <識別>`，取得名稱、版本。
   - 若結束代碼非 0 → 停止進程 → 列印 `⛔ 預存憲章不存在。`，並列出該章節名稱與代號。
-  - 若種類不為 `constitution` → 停止進程 → 列印 `⛔ 基礎須為預存憲章。`，並列出該章節名稱與代號。
-+ PRESET_COPY : 執行 `bash "{{MEMORY_SHELL_PATH}}" resolve <代號>...` 的結果，代號為 {{PRESET_SELECTED}} 與所有 {{BASE_CODE}}；結果中僅作為基礎、未被勾選的代號不列入。
++ PRESET_COPY : 執行 `bash "{{MEMORY_SHELL_PATH}}" resolve <識別>...` 的結果，識別為 {{PRESET_SELECTED}} 與所有 {{BASE_REF}}；結果中僅作為基礎、未被勾選的識別不列入。
   - 若結束代碼非 0 → 停止進程 → 列印 `⛔ 預存目錄解析失敗。`，並列出標準錯誤的內容。
   - 未被勾選、因依賴加入的項目，來源標示為「依賴」；其餘標示為「勾選」。
 
 ### 3. 人工審閱
 
 + 列出執行計畫：
-  - 預存複製 : {{PRESET_COPY}} 每個項目一列：代號、名稱、版本、目標路徑、來源、動作 ( 目標已存在為「略過」，否則為「複製」 )。
+  - 預存複製 : {{PRESET_COPY}} 每個項目一列：識別、名稱、版本、目標路徑、來源、動作 ( 目標已存在為「略過」，否則為「複製」 )。
   - 章節生成 : 每個章節一列：章節名稱、{{OUTPUT_FILE_PATH}}、基礎 ( 預存代號與版本，未宣告時為「無」 )、動作 ( 檔案已存在為「覆寫」，否則為「新建」 )。
 + 詢問使用者是否依此計畫執行，並等待回覆。
   - 若使用者未明確同意 → 停止進程 → 列印 `⛔ 使用者取消執行。`
 
 ### 4. 複製預存
 
-+ 若 {{PRESET_COPY}} 不為空 → 執行 `bash "{{MEMORY_SHELL_PATH}}" copy "{{PROJECT_DIR}}" <代號>...`，代號為 {{PRESET_COPY}} 的所有代號。
++ 若 {{PRESET_COPY}} 不為空 → 執行 `bash "{{MEMORY_SHELL_PATH}}" copy "{{PROJECT_DIR}}" <識別>...`，識別為 {{PRESET_COPY}} 的所有識別。
   - 若結束代碼非 0 → 停止進程 → 列印 `⛔ 預存複製失敗。`，並列出標準錯誤的內容。
 
 ### 5. 逐章執行
 
 + 依序對各章節執行：
-  - 若 {{BASE_CODE}} 不為空 → 執行 `bash "{{MEMORY_SHELL_PATH}}" seed "{{PROJECT_DIR}}" {{BASE_CODE}} "{{OUTPUT_FILE_PATH}}"`，將預存憲章複製為輸出文件，作為憲章生成的舊版基礎；輸出文件已存在時腳本略過，以既有內容為基礎。
+  - 若 {{BASE_CODE}} 不為空 → 執行 `bash "{{MEMORY_SHELL_PATH}}" seed "{{PROJECT_DIR}}" {{BASE_REF}} "{{OUTPUT_FILE_PATH}}"`，將預存憲章複製為輸出文件，作為憲章生成的舊版基礎；輸出文件已存在時腳本略過，以既有內容為基礎。
     + 若結束代碼非 0 → 該章節記為失敗，列出標準錯誤的內容，處理下一個章節。
   - REQUIREMENT_DESC : 章節內容，不含一級標題行與 **基礎** 行。
     + 若 {{BASE_CODE}} 不為空 → 於 `## 原則` 末尾加入 `+ 治理記錄 : 於治理段落記錄本憲章以預存 **<名稱>** ( <代號> ) v<版本> 為基礎。`

@@ -1,16 +1,32 @@
 #!/usr/bin/env bash
 # 預存維護腳本 ( 本專案使用，不隨插件發佈 )
 #
-# 用法 : preset.sh validate [--hook] <檔案>...
+# 用法 : preset.sh plan <檔案或目錄>...
+#        preset.sh import <檔案或目錄>...
+#        preset.sh validate [--hook] <檔案>...
 #        preset.sh annotate <指南檔案> <憲章或知識名稱>...
 #        preset.sh hook
 #
+#   plan     : 分析要收錄至預存的已生成文獻，每行一筆，以 Tab 分隔 :
+#              動作、識別、名稱、來源、來源版本、預存版本、依賴
+#     + 參數為文獻檔案或目錄；目錄名稱為 constitution、knowledge、guideline 時收錄其中的 .md，
+#       其餘目錄 ( 如 .claude/memory ) 收錄其下這三個子目錄的 .md；種類取自文獻所在的目錄名稱
+#     + 識別為 <種類>/<代號>，代號為檔名，於同一種類內唯一；目標為 plugins/agentic-engineering/memory/<識別>.md
+#     + 動作 : new ( 預存不存在 )、overwrite ( 來源版本較新 )、skip ( 版本相同且內容一致 )
+#     + 依賴 : 指南 `+ 依據 :` 所列名稱對應的憲章或知識識別，以 `, ` 分隔；指南未記錄依據時為「未記錄」，
+#       憲章與知識為「—」；名稱以收錄後的預存憲章與預存知識的一級標題對應
+#     + 順序 : 憲章、知識、指南，同種類依代號排序
+#     + 有任一問題時不輸出計畫，於標準錯誤逐行列出問題並以結束代碼 1 結束 :
+#       無法判定種類、已位於預存目錄、代號格式錯誤、識別重複、缺少一級標題或版本行、版本格式錯誤、
+#       含待辦標記、版本相同但內容不同、版本較預存舊、依據無法對應或對應到多份、
+#       既有預存指南的依據於收錄後無法對應
+#   import   : 依 plan 的分析結果複製 new 與 overwrite 的文獻；有任一問題時不複製任何檔案
 #   validate : 檢查預存文獻格式，每個問題輸出一行 `<檔案>: <問題>`
 #     + 檔案位於 plugins/agentic-engineering/memory/constitution/、guideline/ 或 knowledge/，檔名為代號格式
-#     + 含一級標題、含 **Version** 版本行
-#     + 指南若有 `+ 依據 :` 行，所列名稱皆恰為一份預存憲章或預存知識的一級標題；未依據預存的指南可無此行
+#     + 含一級標題、含版本行 **Version** 或 **版本** ( 範本的繁體中文寫法 )
+#     + 指南若有 `+ 依據 :` 行，所列名稱皆恰為一份預存憲章或預存知識的一級標題；未記錄依據的指南可無此行
 #     + 不含待辦標記 ( --hook 時略過，待辦標記須由人工補齊，不交由代理人自行填入 )
-#   annotate : 於指南的一級標題後寫入或取代 `+ 依據 : <名稱>, <名稱>`；名稱為預存憲章或預存知識的一級標題
+#   annotate : 於預存指南的一級標題後寫入或取代 `+ 依據 : <名稱>, <名稱>`；名稱為預存憲章或預存知識的一級標題
 #   hook     : PostToolUse 掛勾入口；自標準輸入讀取工具呼叫 JSON，僅對預存文獻執行 validate --hook，
 #              未通過時於標準錯誤列印問題並以結束代碼 2 結束，將問題回饋給代理人
 #
@@ -20,10 +36,18 @@
 
 set -u
 
-readonly USAGE='用法 : preset.sh validate [--hook] <檔案>...
+readonly USAGE='用法 : preset.sh plan <檔案或目錄>...
+       preset.sh import <檔案或目錄>...
+       preset.sh validate [--hook] <檔案>...
        preset.sh annotate <指南檔案> <憲章或知識名稱>...
        preset.sh hook'
 readonly MEMORY_REL="plugins/agentic-engineering/memory"
+# 收錄與輸出的種類順序 : 依賴在前
+readonly KINDS="constitution knowledge guideline"
+readonly CODE_PATTERN='^[a-z0-9]+(-[a-z0-9]+)*$'
+readonly VERSION_PATTERN='^[0-9]+(\.[0-9]+){0,2}$'
+# 版本行 : 範本的 `**Version**:`，或其繁體中文寫法 `**版本**:`
+readonly VERSION_LINE='\*\*(Version|版本)\*\*:'
 
 usage_error() {
   printf 'preset: %s\n%s\n' "$1" "$USAGE" >&2
@@ -72,11 +96,39 @@ relative_path() {
   printf '%s' "$path"
 }
 
+is_kind() {
+  case "$1" in constitution|knowledge|guideline) return 0 ;; esac
+  return 1
+}
+
 heading_of() {
   local line
   line="$(grep -m 1 '^# ' "$1" 2>/dev/null)" || return 1
   line="${line%$'\r'}"
   printf '%s' "$(trim "${line#\# }")"
+}
+
+# 版本行 `**Version**:` 或 `**版本**:` ( 範本的繁體中文寫法 ) 的版本字串；未記載時無輸出
+version_of() {
+  local line
+  line="$(LC_ALL=C grep -m 1 -E "$VERSION_LINE" "$1" 2>/dev/null)" || return 0
+  line="${line%$'\r'}"
+  printf '%s' "$line" | LC_ALL=C sed -E 's/.*\*\*(Version|版本)\*\*:[[:space:]]*([^[:space:]|]*).*/\2/'
+}
+
+# 比較兩個以 . 分隔的數字版本，輸出 -1、0 或 1
+version_cmp() {
+  local -a a b
+  local i x y
+  IFS=. read -ra a <<< "$1"
+  IFS=. read -ra b <<< "$2"
+  for i in 0 1 2; do
+    x="${a[$i]:-0}"
+    y="${b[$i]:-0}"
+    if ((10#$x > 10#$y)); then printf '1'; return; fi
+    if ((10#$x < 10#$y)); then printf -- '-1'; return; fi
+  done
+  printf '0'
 }
 
 # 第一個二級標題之前的 `+ 依據 :` 行；條目內的依據行不計
@@ -85,6 +137,19 @@ depends_line_of() {
   line="$(LC_ALL=C awk '{ sub(/\r$/, "") } /^## / { exit } index($0, "+ 依據 :") == 1 { print; exit }' "$1" 2>/dev/null)"
   [ -n "$line" ] || return 1
   printf '%s' "$line"
+}
+
+# `+ 依據 :` 行所列名稱，每行一個；無此行時回傳 1
+depends_names_of() {
+  local line name
+  local -a list
+  line="$(depends_line_of "$1")" || return 1
+  IFS=',' read -ra list <<< "${line#+ 依據 :}"
+  for name in ${list[@]+"${list[@]}"}; do
+    name="$(trim "$name")"
+    [ -n "$name" ] && printf '%s\n' "$name"
+  done
+  return 0
 }
 
 # 一級標題與名稱相同的預存憲章與預存知識數量
@@ -108,13 +173,267 @@ dependency_problem() {
 }
 
 # ---------------------------------------------------------------------------
+# plan、import : 分析要收錄的文獻
+# ---------------------------------------------------------------------------
+
+problems=()
+sources=()
+
+add_problem() {
+  problems+=("$1")
+}
+
+# 將參數展開為文獻檔案，存入 sources
+expand_sources() {
+  local arg path base kind file found
+  for arg in "$@"; do
+    path="$(relative_path "$arg")"
+    path="${path%/}"
+    if [ -f "$path" ]; then
+      sources+=("$path")
+    elif [ -d "$path" ]; then
+      found=0
+      base="${path##*/}"
+      if is_kind "$base"; then
+        for file in "$path"/*.md; do
+          [ -f "$file" ] || continue
+          sources+=("$file")
+          found=1
+        done
+      else
+        for kind in $KINDS; do
+          for file in "$path/$kind"/*.md; do
+            [ -f "$file" ] || continue
+            sources+=("$file")
+            found=1
+          done
+        done
+      fi
+      [ "$found" -eq 1 ] || add_problem "$path: 目錄中沒有可收錄的文獻"
+    else
+      add_problem "$path: 路徑不存在"
+    fi
+  done
+}
+
+# 分析結果 : 平行陣列，每個來源文獻一筆
+a_action=()
+a_kind=()
+a_code=()
+a_name=()
+a_source=()
+a_version=()
+a_preset_version=()
+a_deps=()
+
+# 收錄後的預存憲章與知識 : 識別與名稱的平行陣列
+m_ref=()
+m_name=()
+
+# 名稱對應到的收錄後憲章或知識識別，每行一個
+refs_of_name() {
+  local i
+  for i in ${m_ref[@]+"${!m_ref[@]}"}; do
+    [ "${m_name[$i]}" = "$1" ] && printf '%s\n' "${m_ref[$i]}"
+  done
+}
+
+# 將文獻的依據名稱對應為識別，結果存入 mapped ( 以 `, ` 分隔 )；問題加入 problems
+# 不可於 $( ) 中呼叫，否則問題不會傳回
+mapped=""
+map_depends() {
+  local file="$1" name matches count
+  mapped=""
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    matches="$(refs_of_name "$name")"
+    count="$(printf '%s' "$matches" | grep -c .)"
+    case "$count" in
+      1) mapped="${mapped:+$mapped, }$matches" ;;
+      0) add_problem "$file: 依據的憲章或知識不在預存與本次收錄中：$name" ;;
+      *) add_problem "$file: 依據的名稱對應到多份憲章或知識：$name" ;;
+    esac
+  done <<EOF
+$(depends_names_of "$file")
+EOF
+}
+
+analyze() {
+  local file dir kind code ref target name version preset_version action order seen=" " i found
+  expand_sources "$@"
+  [ ${#sources[@]} -gt 0 ] || { add_problem "未找到可收錄的文獻"; return; }
+
+  for file in "${sources[@]}"; do
+    dir="${file%/*}"
+    [ "$dir" = "$file" ] && dir="."
+    kind="${dir##*/}"
+    code="${file##*/}"
+    code="${code%.md}"
+    if ! is_kind "$kind"; then
+      add_problem "$file: 不在 constitution/、knowledge/ 或 guideline/ 目錄，無法判定種類"
+      continue
+    fi
+    case "$file" in
+      "$MEMORY_REL"/*) add_problem "$file: 已位於預存目錄，不可收錄"; continue ;;
+    esac
+    if ! [[ "$code" =~ $CODE_PATTERN ]]; then
+      add_problem "$file: 檔名不是代號格式 ( 小寫英數與 - )"
+      continue
+    fi
+    ref="$kind/$code"
+    case "$seen" in
+      *" $ref "*) add_problem "$file: 識別 $ref 重複指定"; continue ;;
+    esac
+    seen="$seen$ref "
+
+    name="$(heading_of "$file")" || add_problem "$file: 缺少一級標題"
+    version="$(version_of "$file")"
+    if [ -z "$version" ]; then
+      add_problem "$file: 缺少版本行 **Version** 或 **版本**"
+    elif ! [[ "$version" =~ $VERSION_PATTERN ]]; then
+      add_problem "$file: 版本格式錯誤：$version"
+    fi
+    grep -q 'TODO(' "$file" && add_problem "$file: 含待辦標記 TODO(，須先補齊"
+
+    target="$MEMORY_REL/$ref.md"
+    action=new
+    preset_version="—"
+    if [ -f "$target" ]; then
+      preset_version="$(version_of "$target")"
+      if ! [[ "$preset_version" =~ $VERSION_PATTERN ]]; then
+        add_problem "$target: 預存缺少可比較的版本"
+      elif [[ "$version" =~ $VERSION_PATTERN ]]; then
+        order="$(version_cmp "$version" "$preset_version")"
+        case "$order" in
+          1) action=overwrite ;;
+          0)
+            if cmp -s "$file" "$target"; then
+              action=skip
+            else
+              add_problem "$file: 版本與預存相同 ( v$version ) 但內容不同，須遞增文獻版本"
+            fi
+            ;;
+          *) add_problem "$file: 版本 v$version 較預存的 v$preset_version 舊" ;;
+        esac
+      fi
+    fi
+
+    a_action+=("$action")
+    a_kind+=("$kind")
+    a_code+=("$code")
+    a_name+=("$name")
+    a_source+=("$file")
+    a_version+=("${version:-—}")
+    a_preset_version+=("${preset_version:-—}")
+    a_deps+=("—")
+  done
+
+  # 收錄後的憲章與知識 : 本次新增或覆寫者以來源為準，其餘沿用預存
+  for i in ${a_kind[@]+"${!a_kind[@]}"}; do
+    case "${a_kind[$i]}" in constitution|knowledge) ;; *) continue ;; esac
+    case "${a_action[$i]}" in new|overwrite) ;; *) continue ;; esac
+    m_ref+=("${a_kind[$i]}/${a_code[$i]}")
+    m_name+=("${a_name[$i]}")
+  done
+  for kind in constitution knowledge; do
+    for file in "$MEMORY_REL/$kind"/*.md; do
+      [ -f "$file" ] || continue
+      code="${file##*/}"
+      ref="$kind/${code%.md}"
+      found=0
+      for i in ${m_ref[@]+"${!m_ref[@]}"}; do
+        [ "${m_ref[$i]}" = "$ref" ] && found=1
+      done
+      [ "$found" -eq 1 ] && continue
+      name="$(heading_of "$file")" || continue
+      m_ref+=("$ref")
+      m_name+=("$name")
+    done
+  done
+
+  # 收錄的指南 : 依據對應為識別
+  for i in ${a_kind[@]+"${!a_kind[@]}"}; do
+    [ "${a_kind[$i]}" = guideline ] || continue
+    if depends_line_of "${a_source[$i]}" > /dev/null; then
+      map_depends "${a_source[$i]}"
+      a_deps[$i]="${mapped:-—}"
+    else
+      a_deps[$i]="未記錄"
+    fi
+  done
+
+  # 未在本次收錄的既有預存指南 : 依據於收錄後仍須可對應
+  for file in "$MEMORY_REL"/guideline/*.md; do
+    [ -f "$file" ] || continue
+    code="${file##*/}"
+    case "$seen" in *" guideline/${code%.md} "*) continue ;; esac
+    map_depends "$file"
+  done
+}
+
+# 依處理順序列出分析結果的索引 : 憲章、知識、指南，同種類依代號排序
+ordered_indexes() {
+  local i rank
+  for i in ${a_kind[@]+"${!a_kind[@]}"}; do
+    case "${a_kind[$i]}" in constitution) rank=1 ;; knowledge) rank=2 ;; *) rank=3 ;; esac
+    printf '%s\t%s\t%s\n' "$rank" "${a_code[$i]}" "$i"
+  done | LC_ALL=C sort -t "$(printf '\t')" -k1,1n -k2,2 | cut -f3
+}
+
+report_problems() {
+  local problem
+  for problem in "${problems[@]}"; do
+    printf '%s\n' "$problem" >&2
+  done
+}
+
+do_plan() {
+  [ $# -ge 1 ] || usage_error "未指定要收錄的檔案或目錄。"
+  local i
+  analyze "$@"
+  if [ ${#problems[@]} -gt 0 ]; then
+    report_problems
+    return 1
+  fi
+  for i in $(ordered_indexes); do
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "${a_action[$i]}" "${a_kind[$i]}/${a_code[$i]}" "${a_name[$i]}" \
+      "${a_source[$i]}" "${a_version[$i]}" "${a_preset_version[$i]}" "${a_deps[$i]}"
+  done
+}
+
+do_import() {
+  [ $# -ge 1 ] || usage_error "未指定要收錄的檔案或目錄。"
+  local i target
+  analyze "$@"
+  if [ ${#problems[@]} -gt 0 ]; then
+    report_problems
+    return 1
+  fi
+  for i in $(ordered_indexes); do
+    target="$MEMORY_REL/${a_kind[$i]}/${a_code[$i]}.md"
+    case "${a_action[$i]}" in
+      skip)
+        printf 'skipped: %s ( v%s 與預存相同 )\n' "$target" "${a_version[$i]}"
+        continue
+        ;;
+    esac
+    mkdir -p "${target%/*}" || fail "無法建立目錄：${target%/*}"
+    cp "${a_source[$i]}" "$target" || fail "無法複製：${a_source[$i]}"
+    if [ "${a_action[$i]}" = overwrite ]; then
+      printf 'overwritten: %s ( v%s → v%s，來源 %s )\n' "$target" "${a_preset_version[$i]}" "${a_version[$i]}" "${a_source[$i]}"
+    else
+      printf 'created: %s ( v%s，來源 %s )\n' "$target" "${a_version[$i]}" "${a_source[$i]}"
+    fi
+  done
+}
+
+# ---------------------------------------------------------------------------
 # validate
 # ---------------------------------------------------------------------------
 
 # 列印單一檔案的問題；hook 模式略過待辦標記
 validate_file() {
-  local file="$1" mode="$2" kind code name depends value problem
-  local -a names
+  local file="$1" mode="$2" kind code name problem
 
   case "$file" in
     "$MEMORY_REL"/constitution/*.md) kind=constitution ;;
@@ -124,26 +443,23 @@ validate_file() {
   esac
   code="${file##*/}"
   code="${code%.md}"
-  [[ "$code" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || printf '%s: 檔名不是代號格式 ( 小寫英數與 - )\n' "$file"
+  [[ "$code" =~ $CODE_PATTERN ]] || printf '%s: 檔名不是代號格式 ( 小寫英數與 - )\n' "$file"
   if [ ! -f "$file" ]; then
     printf '%s: 檔案不存在\n' "$file"
     return
   fi
 
   heading_of "$file" >/dev/null || printf '%s: 缺少一級標題\n' "$file"
-  grep -q '\*\*Version\*\*:[[:space:]]*[0-9]' "$file" || printf '%s: 缺少 **Version** 版本行\n' "$file"
+  [[ "$(version_of "$file")" =~ ^[0-9] ]] || printf '%s: 缺少版本行 **Version** 或 **版本**\n' "$file"
 
   if [ "$kind" = guideline ]; then
-    if depends="$(depends_line_of "$file")"; then
-      value="${depends#+ 依據 :}"
-      IFS=',' read -ra names <<< "$value"
-      for name in "${names[@]}"; do
-        name="$(trim "$name")"
-        [ -n "$name" ] || continue
-        problem="$(dependency_problem "$name")"
-        [ -z "$problem" ] || printf '%s: %s\n' "$file" "$problem"
-      done
-    fi
+    while IFS= read -r name; do
+      [ -n "$name" ] || continue
+      problem="$(dependency_problem "$name")"
+      [ -z "$problem" ] || printf '%s: %s\n' "$file" "$problem"
+    done <<EOF
+$(depends_names_of "$file")
+EOF
   fi
 
   if [ "$mode" != hook ] && grep -q 'TODO(' "$file"; then
@@ -246,8 +562,10 @@ do_hook() {
 action="$1"
 shift
 case "$action" in
+  plan) do_plan "$@" ;;
+  import) do_import "$@" ;;
   validate) do_validate "$@" ;;
   annotate) do_annotate "$@" ;;
   hook) [ $# -eq 0 ] || usage_error "參數數量錯誤。"; do_hook ;;
-  *) usage_error "不支援的動作：$action ( 可用：validate、annotate、hook )" ;;
+  *) usage_error "不支援的動作：$action ( 可用：plan、import、validate、annotate、hook )" ;;
 esac

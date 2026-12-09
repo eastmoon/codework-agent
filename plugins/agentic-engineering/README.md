@@ -172,12 +172,13 @@
 
 憲章與指南更新頻率低，插件於 `memory/` 提供預存的憲章與指南，以及作為預存指南依據的預存知識；規約綁定框架版本與專案情境，不提供預存。預存即框架所述的插件基準記憶，本插件以 **複製至專案** 的方式使用，使專案記憶內容明確、可審閱並納入版本控制。
 
-| 代號 | 種類 | 名稱 | 依賴 |
-|---|---|---|---|
-| `single-responsibility` | 憲章 | 單一職責原則憲章 | — |
-| `python` | 指南 | Python 程式指南 | `single-responsibility` |
+| 識別 | 名稱 | 依賴 |
+|---|---|---|
+| `constitution/single-responsibility` | 單一職責原則憲章 | — |
+| `guideline/python` | Python 程式指南 | `constitution/single-responsibility` |
 
 + 完整清單與欄位說明見 [`memory/catalog.md`](memory/catalog.md)；目前兩份為範例，用於驗證機制。
++ **識別** : `<種類>/<代號>`，即預存在 `memory/` 下的路徑去除 `.md`；代號於同一種類內唯一，不同種類可使用相同代號，例如同一原則字典章節的憲章與知識。
 
 ### 使用方式
 
@@ -186,61 +187,43 @@
 | 原樣複製 | 於憲章或指南定義開頭的預存勾選區塊勾選項目 | 預存連同其依賴原樣複製至 `.claude/memory/<種類>/`，已存在的檔案略過 |
 | 以預存為基礎改寫 | 於章節宣告加入 `+ 基礎 : 預存 <代號>`，並描述要修正的細節 | 憲章 : 預存先複製為輸出文件，再由生成技能以其為舊版基礎改寫；指南 : 預存加入參考文件並指名為條目來源，依詮釋修正細節，例如依 Python 3.10 修正語法 |
 
++ **代號與種類** : 定義的勾選項目與 `+ 基礎 :` 只寫代號，種類由定義決定 ( 憲章定義為 `constitution`、指南定義為 `guideline` )；工作流加上種類前綴為識別後交給腳本。
 + **依賴** : 預存指南依據的預存憲章與預存知識一併複製，預存知識複製至 `.claude/memory/knowledge/`；自動加入的依賴列於執行計畫，經確認後才複製。
 + **來源與版本** : 原樣複製的文獻保留預存的版本行；改寫的文獻於治理段落記錄「以預存 <名稱> ( <代號> ) v<版本> 為基礎」，插件更新預存後可據以判斷是否重新複製或重新生成。
 + **勾選清單** : 專案初始化複製憲章與指南定義時，依 `memory/catalog.md` 產生勾選清單，避免清單與預存不一致；已初始化的專案不會自動取得新增的預存，可於定義中手動加入 `- [ ] <名稱> ( <代號> )`，或以覆寫重新複製定義範本。
-+ **腳本** : 列出、解析依賴與複製由插件腳本 [`shell/memory.sh`](shell/memory.sh) 執行 ( `list`、`checkboxes`、`resolve`、`info`、`copy`、`seed` )，不由模型撰寫檔案內容。
++ **腳本** : 列出、解析依賴與複製由插件腳本 [`shell/memory.sh`](shell/memory.sh) 執行 ( `list`、`checkboxes`、`resolve`、`info`、`copy`、`seed` )，以識別指稱預存，不由模型撰寫檔案內容。
 
-### 新增預存
+### 收錄預存
 
-新增或更新預存時，使用本 repo 維護預存用的本地技能 `wf-preset-agentic-engineering-memory` ( `.claude/skills/wf-preset-agentic-engineering-memory/` )；技能不隨插件發佈，安裝插件的專案無法使用，僅於本 repo 工作時可叫用。
+預存不在插件內另外生成，而是收錄本 repo 已以技能生成並審閱的文獻：先在 `.claude/memory/` 以 `wf-constitution`、`wf-knowledge`、`wf-guideline` 產出並審閱，再以本 repo 的本地技能 `wf-preset-agentic-engineering-memory` ( `.claude/skills/wf-preset-agentic-engineering-memory/` ) 收錄至 `memory/` 並重新彙整 `memory/catalog.md`。技能不隨插件發佈，安裝插件的專案無法使用，僅於本 repo 工作時可叫用。
 
 **使用時機**
 
-+ 新增預存憲章、預存指南或預存知識。
-+ 預存的來源描述變更，需重新生成並覆寫既有預存；覆寫時須遞增文獻版本。
-+ 預存憲章或預存知識變更後，重新生成以其為依據的預存指南。
++ 新增預存憲章、預存知識或預存指南。
++ 專案記憶中的文獻修訂並遞增版本後，以新版覆寫預存。
 + 不適用的情況 :
   - 在使用者專案中生成專案記憶，改用 `wf-constitution`、`wf-guideline`、`wf-knowledge`。
-  - 僅修正措詞等小幅修改，直接編輯預存檔案，由格式檢查掛勾把關；名稱或依據有變動時，以技能目錄的 `catalog-prompt.md` 作為提示詞重新彙整目錄。
+  - 僅修正預存的措詞等小幅修改，直接編輯預存檔案，由格式檢查掛勾把關；名稱或依據有變動時，以技能目錄的 `catalog-prompt.md` 作為提示詞重新彙整目錄。
 
 **使用方式**
 
-以新增 Python 程式指南為例，依序執行：
-
-1. **撰寫來源文件** : 來源文件是交給 `wf-preset-agentic-engineering-memory` 的輸入，可放在不納入版本控制的 `cache/`，例如 `cache/preset/python.md`。
-   + 沿用 `wf-constitution`、`wf-guideline`、`wf-knowledge` 的章節格式，每個一級標題生成一份預存。
-   + 輸出文件須為 `plugins/agentic-engineering/memory/<種類>/<代號>.md`，種類目錄為 `constitution`、`guideline` 或 `knowledge`，檔名即為預存代號；位於其他位置時技能停止執行。
-   + 預存指南的參考文件只能是預存憲章或預存知識，指向 `plugins/agentic-engineering/memory/constitution/<代號>.md` 或 `plugins/agentic-engineering/memory/knowledge/<代號>.md`，使依賴可隨預存指南一併複製；預存知識須先以種類 `知識` 生成，範例見技能目錄的 `README.md`。
-
-   ```markdown
-   # Python 程式指南
-
-   ## 宣告
-
-   + 輸出文件 : `plugins/agentic-engineering/memory/guideline/python.md`
-   + PROGRAM_LANGUAGE : Python
-
-   ## 參考文件
-
-   + 單一職責原則憲章 : `plugins/agentic-engineering/memory/constitution/single-responsibility.md`
-
-   ## 詮釋指南
-
-   + 遵守 **單一職責原則憲章** 內容為條目。
-   + 基於 **{{PROGRAM_LANGUAGE}} 程式語言** 增加條目內容的細節，使其符合程式語言的撰寫風格。
-   ```
-
-2. **叫用技能** : 指定種類 ( `憲章`、`指南` 或 `知識` ) 與步驟 1 的來源文件；僅能由使用者以指令叫用，模型不會自行觸發。叫用前確認已安裝的 `agentic-engineering` 插件與本 repo 版本一致，技能以已安裝插件的生成技能產出內容。
+1. **生成並審閱** : 以三層文獻工作流在 `.claude/memory/<種類>/` 產出文獻並審閱，補齊待辦標記。指南由生成技能於一級標題後寫入 `+ 依據 :` 行，記錄所依據的憲章與知識。
+2. **叫用技能** : 指定要收錄的檔案或目錄；僅能由使用者以指令叫用，模型不會自行觸發。
 
    ```markdown
    /wf-preset-agentic-engineering-memory
-   + 種類 : 指南
-   + 來源文件 : cache/preset/python.md
+   + 收錄文獻 : .claude/memory
    ```
 
-3. **確認執行計畫** : 技能列出各章節的代號、輸出與動作後等待確認；確認後依 **技能執行流程** 自動完成生成、後處理與彙整目錄，產出 `memory/guideline/python.md` 並更新 `memory/catalog.md`。
-4. **審閱與提交** : 技能結束後，依 **技能完成後** 的事項審閱內容並提交。
+3. **確認執行計畫** : 技能列出各文獻的識別、版本、動作與依賴後等待確認；確認後依 **技能執行流程** 完成收錄、檢查與彙整目錄。
+4. **審閱與提交** : 技能結束後，依 **技能完成後** 的事項審閱並提交。
+
+**收錄規則**
+
++ 種類取自文獻所在的目錄 ( `constitution`、`knowledge`、`guideline` )，代號為檔名，收錄至 `memory/<種類>/<代號>.md`。
++ 預存已存在時依版本處理：來源較新為覆寫；版本相同且內容一致為略過；版本相同但內容不同，或來源較舊，則停止。
++ 指南 `+ 依據 :` 所列名稱須對應到預存或本次收錄的憲章或知識；未記錄依據的指南於計畫中標示「未記錄」，收錄後不帶入依賴。
++ 文獻含待辦標記、缺少一級標題或版本行時停止；版本行接受 `**Version**` 與繁體中文寫法 `**版本**`。
 
 **技能執行流程**
 
@@ -248,25 +231,23 @@
 
 | 步驟 | 內容 |
 |---|---|
-| 解析章節 | 檢查輸出文件位於預存目錄，並以檔名為代號檢查格式、是否重複，以及是否已被其他種類使用 |
-| 確認計畫 | 列出各章節的代號、輸出與動作 ( 新建或覆寫 )，經確認後才生成 |
-| 生成 | 逐章派發子代理人，叫用憲章、指南或知識生成技能寫入預存目錄 |
-| 後處理 | 以參考文件校正指南生成技能寫入的 `+ 依據 :` 行 ( 未寫入時補寫 )，再檢查一級標題、版本行、依據的憲章或知識與待辦標記；未通過即停止 |
-| 彙整目錄 | 依技能目錄的彙整提示詞 `catalog-prompt.md` 重寫 `memory/catalog.md`；依賴取自指南的 `+ 依據 :` 行，版本以文獻治理段落的 `**Version**` 為準，不寫入目錄 |
+| 分析 | 以 `.claude/scripts/preset.sh plan` 展開檔案與目錄，判定種類、識別、版本比較與依賴；有問題即停止 |
+| 確認計畫 | 列出各文獻的識別、版本、動作 ( 新增、覆寫或略過 ) 與依賴，經確認後才收錄 |
+| 收錄 | 以 `preset.sh import` 重新分析後複製；任一問題即不複製任何檔案 |
+| 檢查 | 以 `preset.sh validate` 檢查收錄的預存；未通過即停止 |
+| 彙整目錄 | 依技能目錄的彙整提示詞 `catalog-prompt.md` 重寫 `memory/catalog.md`；依賴取自指南的 `+ 依據 :` 行並轉為識別，版本以文獻治理段落的版本行為準，不寫入目錄 |
 
 **格式檢查掛勾**
 
-掛勾獨立於技能運作，技能的「生成」步驟寫入預存時亦會觸發：
-
 + 本 repo 的 `.claude/settings.json` 設定 PostToolUse 掛勾：以 Write 或 Edit 寫入預存目錄的憲章、指南或知識時，由 `.claude/scripts/preset.sh hook` 檢查一級標題、版本行與指南 `+ 依據 :` 所列憲章或知識，未通過時回饋給代理人修正。
-+ 掛勾不檢查待辦標記，避免代理人自行填入值；待辦標記由 `wf-preset-agentic-engineering-memory` 的後處理攔下，交由人工補齊。
-+ 手動編輯預存時同樣受掛勾檢查。
++ 掛勾不檢查待辦標記，避免代理人自行填入值；待辦標記由收錄前的分析與收錄後的檢查攔下，交由人工補齊。
++ 收錄以腳本複製，不經掛勾；手動編輯預存時受掛勾檢查。
 
 **技能完成後**
 
 `wf-preset-agentic-engineering-memory` 輸出 `✅ 執行完畢` 後，由維護者執行：
 
-+ 審閱生成的預存內容。
++ 審閱預存目錄新增列的說明。
 + 依根目錄 README 的插件版本管理，遞增 `.claude-plugin/plugin.json` 的 `version` 後提交。
 
 ## 三層文獻結構

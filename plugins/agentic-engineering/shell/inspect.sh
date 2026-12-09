@@ -270,7 +270,8 @@ $(definition_field "$path" "輸出文件")
 EOF
 
   if [ "$presets" = "yes" ]; then
-    codes="$(definition_presets "$path" | tr '\n' ' ')"
+    # 定義只列出代號，種類由定義決定；以 <種類>/<代號> 識別交給 memory.sh
+    codes="$(definition_presets "$path" | sed "s|^|$kind/|" | tr '\n' ' ')"
     if [ -n "$(trim "$codes")" ]; then
       # shellcheck disable=SC2086
       bash "$SHELL_DIR/memory.sh" resolve $codes > "$work_dir/resolved" 2> "$work_dir/stderr" \
