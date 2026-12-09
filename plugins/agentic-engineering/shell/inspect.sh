@@ -240,7 +240,7 @@ else
 fi
 
 # 憲章、知識、指南、規約 : 定義已填寫時依輸出文件與勾選預存判定；未填寫時依記憶目錄判定
-# optional 為 yes 時 ( 知識 )，已填寫且未宣告任何輸出文件的定義視為不使用，判定為通過
+# optional 為 yes 時 ( 知識 )，已填寫且未宣告任何輸出文件或勾選預存的定義視為不使用，判定為通過
 check_documents() {
   local id="$1" label="$2" name="$3" kind="$4" presets="$5" stage="$6" optional="${7:-no}"
   local path="$DEFINITION_DIR/$name.md" outputs missing="" problems="" count=0 chapter value target
@@ -288,7 +288,7 @@ EOF
 
   if [ "$count" -eq 0 ] && [ -z "$problems" ]; then
     if [ "$optional" = "yes" ]; then
-      add_result "$id" "$label" pass "$path" "定義未宣告任何輸出文件，視為不使用 ( 選用 )"
+      add_result "$id" "$label" pass "$path" "定義未宣告任何輸出文件或勾選的預存，視為不使用 ( 選用 )"
       return 0
     fi
     problems="定義未宣告任何輸出文件或勾選的預存"
@@ -356,8 +356,8 @@ EOF
   fi
 fi
 
-# C3.6 知識 : 選用；定義已填寫且未包含任何章節時視為不使用
-check_documents C3.6 "知識已產出" knowledge knowledge no 知識 yes
+# C3.6 知識 : 選用；定義已填寫且未包含任何章節或勾選的預存時視為不使用
+check_documents C3.6 "知識已產出" knowledge knowledge yes 知識 yes
 
 # ---------------------------------------------------------------------------
 # 建議動作
@@ -415,7 +415,7 @@ while IFS='|' read -r order stage command name def_id out_id; do
       fi ;;
     4)
       if [ "$def_ok" -eq 0 ]; then
-        printf -- '+ 知識文件為選用；不使用時刪除定義中的範例章節即為完成，無須執行工作流。\n\n' >> "$ACTIONS"
+        printf -- '+ 知識文件為選用；不使用時刪除定義中的範例章節且不勾選預存即為完成，無須執行工作流。\n\n' >> "$ACTIONS"
         printf '使用時%s\n\n' "$fill_note" >> "$ACTIONS"
       fi
       prompt_block "$command" ;;

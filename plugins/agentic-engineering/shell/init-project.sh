@@ -297,7 +297,7 @@ apply_definition() {
       verb="overwritten"
     fi
     case "$name" in
-      constitution.md|guideline.md)
+      constitution.md|knowledge.md|guideline.md)
         # 以插件預存目錄產生勾選清單，取代範本中的「<!-- 預存清單 -->」標記行
         list="$(bash "$PLUGIN_DIR/shell/memory.sh" checkboxes "${name%.md}")" || fail "無法讀取預存目錄。"
         awk -v list="$list" '{ sub(/\r$/, "") } $0 == "<!-- 預存清單 -->" { if (list != "") print list; next } { print }' \
@@ -338,7 +338,7 @@ ${project_summary}
   - 指南 ( guideline ) : 基於憲章與知識的特定操作與撰寫指南
   - 規約 ( convention ) : 基於指南的特定執行規範
   - 定義 ( definition ) : 生成上述記憶所需的描述，供代理工程技能讀取，不屬於記憶內容
-+ 覆寫順序 : 專案記憶 \`.claude/memory/\` 優先於插件內的基準記憶；代理工程插件的預存憲章與指南須複製至專案才會使用，專案缺少記憶時不會自動讀取。"
++ 覆寫順序 : 專案記憶 \`.claude/memory/\` 優先於插件內的基準記憶；代理工程插件的預存憲章、知識與指南須複製至專案才會使用，專案缺少記憶時不會自動讀取。"
 }
 
 # ---------------------------------------------------------------------------

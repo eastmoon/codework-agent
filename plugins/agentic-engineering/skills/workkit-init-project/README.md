@@ -46,9 +46,9 @@
 | 範本 | 來源 | 讀取的技能 | 內容 |
 |---|---|---|---|
 | `architecture.md` | `skills/workkit-generate-architecture/definition.md` | `workkit-generate-architecture` | 專案類型勾選與架構描述 |
-| `constitution.md` | `skills/wf-constitution/definition.md` | `wf-constitution` | 憲章來源文件，每個一級標題為一份憲章 |
-| `knowledge.md` | `skills/wf-knowledge/definition.md` | `wf-knowledge` | 知識來源文件，每個一級標題為一份知識文件；選用，不使用時刪除範例章節 |
-| `guideline.md` | `skills/wf-guideline/definition.md` | `wf-guideline` | 指南來源文件，每個一級標題為一份指南 |
+| `constitution.md` | `skills/wf-constitution/definition.md` | `wf-constitution` | 預存憲章勾選區塊，以及憲章來源文件，每個一級標題為一份憲章 |
+| `knowledge.md` | `skills/wf-knowledge/definition.md` | `wf-knowledge` | 預存知識勾選區塊，以及知識來源文件，每個一級標題為一份知識文件；選用，不使用時刪除範例章節且不勾選預存 |
+| `guideline.md` | `skills/wf-guideline/definition.md` | `wf-guideline` | 預存指南勾選區塊，以及指南來源文件，每個一級標題為一份指南 |
 | `convention.md` | `skills/wf-convention/definition.md` | `wf-convention` | 規約來源文件，每個一級標題為一份規約 |
 | `checks.md` | `skills/workkit-generate-checks/definition.md` | `workkit-generate-checks` | 每個一級標題為一份規約的檢查設定 |
 
