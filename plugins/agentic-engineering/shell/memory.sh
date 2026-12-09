@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 預存記憶腳本 : 讀取插件 memory/catalog.md，列出、解析依賴與複製預存憲章及指南
+# 預存記憶腳本 : 讀取插件 memory/catalog.md，列出、解析依賴與複製預存憲章、指南及知識
 #
-# 用法 : memory.sh list [constitution|guideline]
-#        memory.sh checkboxes <constitution|guideline>
+# 用法 : memory.sh list [constitution|guideline|knowledge]
+#        memory.sh checkboxes <constitution|guideline|knowledge>
 #        memory.sh resolve <代號>...
 #        memory.sh info <代號>
 #        memory.sh copy "<專案目錄>" <代號>... [--force]
@@ -21,8 +21,8 @@
 
 set -u
 
-readonly USAGE='用法 : memory.sh list [constitution|guideline]
-       memory.sh checkboxes <constitution|guideline>
+readonly USAGE='用法 : memory.sh list [constitution|guideline|knowledge]
+       memory.sh checkboxes <constitution|guideline|knowledge>
        memory.sh resolve <代號>...
        memory.sh info <代號>
        memory.sh copy "<專案目錄>" <代號>... [--force]
@@ -81,7 +81,7 @@ load_catalog() {
     dep="$(trim "$dep")"
     [[ "$code" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || fail "預存目錄的代號格式錯誤：$code"
     case "$kind" in
-      constitution|guideline) ;;
+      constitution|guideline|knowledge) ;;
       *) fail "預存目錄的種類錯誤：$code 為 $kind" ;;
     esac
     [ "$dep" = "—" ] && dep=""
@@ -249,11 +249,11 @@ shift
 case "$action" in
   list)
     [ $# -le 1 ] || usage_error "參數數量錯誤。"
-    case "${1:-}" in ''|constitution|guideline) ;; *) usage_error "不支援的種類：$1" ;; esac
+    case "${1:-}" in ''|constitution|guideline|knowledge) ;; *) usage_error "不支援的種類：$1" ;; esac
     ;;
   checkboxes)
     [ $# -eq 1 ] || usage_error "參數數量錯誤。"
-    case "$1" in constitution|guideline) ;; *) usage_error "不支援的種類：$1" ;; esac
+    case "$1" in constitution|guideline|knowledge) ;; *) usage_error "不支援的種類：$1" ;; esac
     ;;
   resolve) [ $# -ge 1 ] || usage_error "未指定預存代號。" ;;
   info) [ $# -eq 1 ] || usage_error "參數數量錯誤。" ;;

@@ -2,24 +2,26 @@
 # 預存維護腳本 ( 本專案使用，不隨插件發佈 )
 #
 # 用法 : preset.sh validate [--hook] <檔案>...
-#        preset.sh annotate <指南檔案> <憲章名稱>...
+#        preset.sh annotate <指南檔案> <憲章或知識名稱>...
 #        preset.sh hook
 #
 #   validate : 檢查預存文獻格式，每個問題輸出一行 `<檔案>: <問題>`
-#     + 檔案位於 plugins/agentic-engineering/memory/constitution/ 或 guideline/，檔名為代號格式
+#     + 檔案位於 plugins/agentic-engineering/memory/constitution/、guideline/ 或 knowledge/，檔名為代號格式
 #     + 含一級標題、含 **Version** 版本行
-#     + 指南若有 `+ 依據 :` 行，所列名稱皆為某份預存憲章的一級標題；未依據預存憲章的指南可無此行
+#     + 指南若有 `+ 依據 :` 行，所列名稱皆恰為一份預存憲章或預存知識的一級標題；未依據預存的指南可無此行
 #     + 不含待辦標記 ( --hook 時略過，待辦標記須由人工補齊，不交由代理人自行填入 )
-#   annotate : 於指南的一級標題後寫入或取代 `+ 依據 : <名稱>, <名稱>`
+#   annotate : 於指南的一級標題後寫入或取代 `+ 依據 : <名稱>, <名稱>`；名稱為預存憲章或預存知識的一級標題
 #   hook     : PostToolUse 掛勾入口；自標準輸入讀取工具呼叫 JSON，僅對預存文獻執行 validate --hook，
 #              未通過時於標準錯誤列印問題並以結束代碼 2 結束，將問題回饋給代理人
+#
+# `+ 依據 :` 行指一級標題之後、第一個二級標題之前的行；條目內以知識為來源的依據行不屬於此行。
 #
 # 結束代碼 : 0 通過；1 未通過或執行失敗；2 參數錯誤，或 hook 檢查未通過
 
 set -u
 
 readonly USAGE='用法 : preset.sh validate [--hook] <檔案>...
-       preset.sh annotate <指南檔案> <憲章名稱>...
+       preset.sh annotate <指南檔案> <憲章或知識名稱>...
        preset.sh hook'
 readonly MEMORY_REL="plugins/agentic-engineering/memory"
 
@@ -77,20 +79,32 @@ heading_of() {
   printf '%s' "$(trim "${line#\# }")"
 }
 
+# 第一個二級標題之前的 `+ 依據 :` 行；條目內的依據行不計
 depends_line_of() {
   local line
-  line="$(grep -m 1 '^+ 依據 :' "$1" 2>/dev/null)" || return 1
-  printf '%s' "${line%$'\r'}"
+  line="$(LC_ALL=C awk '{ sub(/\r$/, "") } /^## / { exit } index($0, "+ 依據 :") == 1 { print; exit }' "$1" 2>/dev/null)"
+  [ -n "$line" ] || return 1
+  printf '%s' "$line"
 }
 
-constitution_exists() {
-  local file heading
-  for file in "$MEMORY_REL"/constitution/*.md; do
+# 一級標題與名稱相同的預存憲章與預存知識數量
+dependency_matches() {
+  local file heading count=0
+  for file in "$MEMORY_REL"/constitution/*.md "$MEMORY_REL"/knowledge/*.md; do
     [ -f "$file" ] || continue
     heading="$(heading_of "$file")" || continue
-    [ "$heading" = "$1" ] && return 0
+    [ "$heading" = "$1" ] && count=$((count + 1))
   done
-  return 1
+  printf '%s' "$count"
+}
+
+# 名稱恰對應一份預存憲章或預存知識時無輸出；否則輸出問題
+dependency_problem() {
+  case "$(dependency_matches "$1")" in
+    1) ;;
+    0) printf '依據的憲章或知識不存在於預存：%s' "$1" ;;
+    *) printf '依據的名稱對應到多份預存憲章或知識：%s' "$1" ;;
+  esac
 }
 
 # ---------------------------------------------------------------------------
@@ -99,13 +113,14 @@ constitution_exists() {
 
 # 列印單一檔案的問題；hook 模式略過待辦標記
 validate_file() {
-  local file="$1" mode="$2" kind code name depends value
+  local file="$1" mode="$2" kind code name depends value problem
   local -a names
 
   case "$file" in
     "$MEMORY_REL"/constitution/*.md) kind=constitution ;;
     "$MEMORY_REL"/guideline/*.md) kind=guideline ;;
-    *) printf '%s: 不在預存目錄 %s/constitution/ 或 guideline/\n' "$file" "$MEMORY_REL"; return ;;
+    "$MEMORY_REL"/knowledge/*.md) kind=knowledge ;;
+    *) printf '%s: 不在預存目錄 %s/constitution/、guideline/ 或 knowledge/\n' "$file" "$MEMORY_REL"; return ;;
   esac
   code="${file##*/}"
   code="${code%.md}"
@@ -125,7 +140,8 @@ validate_file() {
       for name in "${names[@]}"; do
         name="$(trim "$name")"
         [ -n "$name" ] || continue
-        constitution_exists "$name" || printf '%s: 依據的憲章不存在於預存：%s\n' "$file" "$name"
+        problem="$(dependency_problem "$name")"
+        [ -z "$problem" ] || printf '%s: %s\n' "$file" "$problem"
       done
     fi
   fi
@@ -160,7 +176,7 @@ do_validate() {
 
 do_annotate() {
   [ $# -ge 2 ] || usage_error "參數不足。"
-  local file name line tmp joined=""
+  local file name line tmp problem joined=""
   file="$(relative_path "$1")"
   shift
   case "$file" in
@@ -171,16 +187,19 @@ do_annotate() {
   heading_of "$file" >/dev/null || fail "缺少一級標題：$file"
   for name in "$@"; do
     name="$(trim "$name")"
-    constitution_exists "$name" || fail "依據的憲章不存在於預存：$name"
+    problem="$(dependency_problem "$name")"
+    [ -z "$problem" ] || fail "$problem"
     joined="${joined:+$joined, }$name"
   done
   line="+ 依據 : $joined"
 
   tmp="$file.tmp.$$"
   if depends_line_of "$file" >/dev/null; then
-    awk -v BINMODE=3 -v new="$line" '
+    # 僅取代第一個二級標題之前的依據行，不動條目內的依據行
+    LC_ALL=C awk -v BINMODE=3 -v new="$line" '
       { raw = $0; cr = ""; if (sub(/\r$/, "", raw)) cr = "\r" }
-      !done && index(raw, "+ 依據 :") == 1 { print new cr; done = 1; next }
+      index(raw, "## ") == 1 { body = 1 }
+      !done && !body && index(raw, "+ 依據 :") == 1 { print new cr; done = 1; next }
       { print }
     ' "$file" > "$tmp" || fail "無法更新：$file"
   else
@@ -208,7 +227,7 @@ do_hook() {
   path="${path//\\\\/\\}"
   path="$(relative_path "$path")"
   case "$path" in
-    "$MEMORY_REL"/constitution/*.md|"$MEMORY_REL"/guideline/*.md) ;;
+    "$MEMORY_REL"/constitution/*.md|"$MEMORY_REL"/guideline/*.md|"$MEMORY_REL"/knowledge/*.md) ;;
     *) return 0 ;;
   esac
   problems="$(validate_file "$path" hook)"

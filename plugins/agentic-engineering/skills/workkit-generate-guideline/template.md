@@ -1,6 +1,10 @@
 # [PROJECT_NAME] Guideline
 <!-- Example: Python Coding Guideline, TypeScript Coding Guideline, etc. -->
 
++ 依據 : [GUIDELINE_DEPENDS]
+<!-- 文獻依據：被載入的憲章與知識文件的一級標題，以 `, ` 分隔；依技能步驟 5 產生，無任何名稱時刪除此行 -->
+<!-- Example: + 依據 : 單一職責原則憲章, 程式設計範式知識 -->
+
 ## [SECTION_1_NAME]
 
 ### [PRINCIPLE_1_NAME]
