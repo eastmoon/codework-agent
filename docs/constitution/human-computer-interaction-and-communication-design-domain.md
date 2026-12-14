@@ -1,5 +1,5 @@
 <!-- 憲章文獻預案 : 依據 docs/principles-dictionary-for-hci-design.md「人機互動與傳播設計」中類型為原則的條目撰寫 -->
-<!-- 生成方式 : /agentic-engineering:wf-constitution docs/constitution/human-computer-interaction-and-communication-design.md -->
+<!-- 生成方式 : /agentic-engineering:wf-constitution docs/constitution/human-computer-interaction-and-communication-design-domain.md -->
 <!-- 章節格式 : 每個子章節為一個條目，整合子章節內類型為原則的條目為一份憲章；輸出文件為條目的英文名稱，全小寫、空白以 - 替代；沒有原則的子章節不列出 -->
 <!-- 強度 : 依原則字典「強度」，必須於名稱後標示〔NON-NEGOTIABLE〕，建議標示〔可選手法〕，應不標示；細則強度與條目不同時，於細則名稱後另行標示（HCI-3.9 的安全區為應） -->
 <!-- 補強資料 : 工作流逐章生成，生成器看不到其他章節；陳述或理由引用的知識條目以「引用知識」附上其陳述，僅作為術語與機制說明，不展開為知識介紹 -->

@@ -1,9 +1,9 @@
 <!-- 知識文獻預案 : 依據 docs/principles-dictionary-for-hci-design.md「人機互動與傳播設計」中類型為知識的條目撰寫 -->
-<!-- 生成方式 : /agentic-engineering:wf-knowledge docs/knowledge/human-computer-interaction-and-communication-design.md -->
+<!-- 生成方式 : /agentic-engineering:wf-knowledge docs/knowledge/human-computer-interaction-and-communication-design-domain.md -->
 <!-- 章節格式 : 每個子章節為一個條目，整合子章節內類型為知識的條目為一份知識文件；輸出文件為條目的英文名稱，全小寫、空白以 - 替代；沒有知識的子章節不列出 -->
 <!-- 子條目 : 條目的細則依類別列為子條目；未列細則的條目，由生成器將陳述中列舉的概念展開為子條目 -->
 <!-- 描述語氣 : 依原則字典「強度」，知識條目不標示強度，陳述以描述語氣撰寫；本章節說明與條目皆為描述，無須改寫 -->
-<!-- 相關條目 : 子章節說明以「見 編號」列出、主定義位於他處的知識（元件的有限狀態機、佈局的 FLIP）只列編號與名稱，不重述，其主定義收錄於 docs/knowledge/software-engineering-and-computing-science.md -->
+<!-- 相關條目 : 子章節說明以「見 編號」列出、主定義位於他處的知識（元件的有限狀態機、佈局的 FLIP）只列編號與名稱，不重述，其主定義收錄於 docs/knowledge/software-engineering-and-computing-science-domain.md -->
 <!-- 治理 : 各章節共用同一組治理規範，取自 docs/semantic-programming-with-3layer-document.md「06 知識文件」 -->
 <!-- 領域 : 本檔各章節輸出文件所屬的領域；位於第一個一級標題之前，工作流不予執行，由 wf-preset-agentic-engineering-memory 收錄預存時對應至預存目錄的領域欄 -->
 

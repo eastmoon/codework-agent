@@ -1,12 +1,12 @@
 <!-- 憲章文獻預案 : 依據 docs/principles-dictionary-for-hci-design.md「軟體工程與計算科學」中類型為原則的條目撰寫 -->
-<!-- 生成方式 : /agentic-engineering:wf-constitution docs/constitution/software-engineering-and-computing-science.md -->
+<!-- 生成方式 : /agentic-engineering:wf-constitution docs/constitution/software-engineering-and-computing-science-domain.md -->
 <!-- 章節格式 : 每個子章節為一個條目，整合子章節內類型為原則的條目為一份憲章；輸出文件為條目的英文名稱，全小寫、空白以 - 替代，& 以 and 替代；沒有原則的子章節不列出 -->
 <!-- 強度 : 依原則字典「強度」，必須於名稱後標示〔NON-NEGOTIABLE〕，建議標示〔可選手法〕，應不標示 -->
 <!-- 補強資料 : 工作流逐章生成，生成器看不到其他章節；陳述引用的知識條目以「引用知識」附上其陳述，僅作為術語與機制說明，不展開為知識介紹 -->
 <!-- 衝突 : 原則字典「衝突與仲裁」尚無仲裁條目，各章節不列原則取捨 -->
 <!-- 治理 : 各章節共用修訂與合規審查，取自 docs/semantic-programming-with-3layer-document.md；效力、強制約束、偏離、版本控制與版本紀錄使用憲章生成技能的預設，其規則與「文獻流向與優先順序」及原則字典「強度」一致 -->
 <!-- 文件格式 : 版面與強度標示由憲章生成技能固定，來源文件不另行規定 -->
-<!-- 渲染物理、狀態模型 : 兩個子章節只含知識條目，不列出；其條目收錄於 docs/knowledge/software-engineering-and-computing-science.md -->
+<!-- 渲染物理、狀態模型 : 兩個子章節只含知識條目，不列出；其條目收錄於 docs/knowledge/software-engineering-and-computing-science-domain.md -->
 <!-- 領域 : 本檔各章節輸出文件所屬的領域；位於第一個一級標題之前，工作流不予執行，由 wf-preset-agentic-engineering-memory 收錄預存時對應至預存目錄的領域欄 -->
 
 + 領域 : 軟體工程與計算科學領域
