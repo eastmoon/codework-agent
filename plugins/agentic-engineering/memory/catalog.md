@@ -34,6 +34,11 @@
 | `data-flow-state-transition-and-side-effect-tracking` | constitution | 程式摘要領域 | 資料流、狀態變遷與副作用追蹤原理憲章 | `constitution/data-flow-state-transition-and-side-effect-tracking.md` | — | 輸入－轉換－輸出映射、狀態變遷顯性化與副作用隔離 |
 | `fidelity-and-structuring` | constitution | 程式摘要領域 | 結構化表達與事實忠實度原理憲章 | `constitution/fidelity-and-structuring.md` | — | 嚴格忠於實作、通用語言對齊、多模態邏輯呈現與不確定性顯性標註 |
 | `pattern-and-idiom-recognition` | constitution | 程式摘要領域 | 設計模式與程式慣用法還原原理憲章 | `constitution/pattern-and-idiom-recognition.md` | — | 設計模式反向識別、語言慣用法與並發原語抽象及橫切關注點過濾 |
+| `components` | constitution | 人機互動與傳播設計領域 | 元件憲章 | `constitution/components.md` | — | 全狀態覆蓋、鍵盤與焦點可見性、非同步載入防跳動、同心圓圓角法則與社交摩擦力精準調控 |
+| `design-style` | constitution | 人機互動與傳播設計領域 | 設計風格憲章 | `constitution/design-style.md` | — | 無障礙對比底線、機能性色彩分層、深色模式海拔反轉、排印網格對齊與動態個性統一 |
+| `layout` | constitution | 人機互動與傳播設計領域 | 佈局憲章 | `constitution/layout.md` | — | 空間留白取代框線、觸控熱區與安全區底線、轉場方向映射層級、進退場非對稱、轉場可中斷與樂觀更新 |
+| `design-tokens` | constitution | 軟體工程與計算科學領域 | 設計代幣憲章 | `constitution/design-tokens.md` | — | 嚴禁引用原始代幣、語意命名去視覺化與單一事實來源 |
+| `motion-and-interaction-tokens` | constitution | 軟體工程與計算科學領域 | 互動代幣憲章 | `constitution/motion-and-interaction-tokens.md` | — | 動態參數全面代幣化、指南留白與規約填充、前庭覺無障礙自動降級與合成層屬性約束 |
 | `computer-systems-and-computing-fundamentals` | knowledge | 電腦科學領域 | 電腦系統與計算機基礎原理知識 | `knowledge/computer-systems-and-computing-fundamentals.md` | — | 計算機組織與架構、記憶體階層與管理、作業系統原理與編譯執行原理 |
 | `data-structures-algorithms-and-theory-of-computation` | knowledge | 電腦科學領域 | 資料結構、演算法與計算理論知識 | `knowledge/data-structures-algorithms-and-theory-of-computation.md` | — | 複雜度分析、核心資料結構、核心演算法範式與有限狀態機 |
 | `databases-and-storage-systems` | knowledge | 電腦科學領域 | 資料庫與儲存系統原理知識 | `knowledge/databases-and-storage-systems.md` | — | 關聯式資料庫原理、儲存引擎與 NoSQL |
@@ -42,4 +47,11 @@
 | `software-design-principles-and-programming-paradigms` | knowledge | 軟體工程領域 | 軟體設計原則與程式設計範式知識 | `knowledge/software-design-principles-and-programming-paradigms.md` | — | 程式設計範式與領域驅動設計 |
 | `software-engineering-testing-and-observability` | knowledge | 軟體工程領域 | 軟體工程、測試與可觀測性原理知識 | `knowledge/software-engineering-testing-and-observability.md` | — | 版本控制與協作、自動化測試金字塔、CI/CD 持續整合與部署及可觀測性三大支柱 |
 | `design-pattern-application` | knowledge | 程式編寫領域 | 設計模式應用原理知識 | `knowledge/design-pattern-application.md` | — | 創建型、結構型與行為型設計模式 |
+| `components` | knowledge | 人機互動與傳播設計領域 | 元件知識 | `knowledge/components.md` | — | 預設用途與能指、微互動四要素模型與人際非語言線索轉譯 |
+| `design-style` | knowledge | 人機互動與傳播設計領域 | 設計風格知識 | `knowledge/design-style.md` | — | 色彩空間與感知模型、對比度計算公式、字體排印解剖學、海拔與光影物理及動態物理學與緩動曲線 |
+| `layout` | knowledge | 人機互動與傳播設計領域 | 佈局知識 | `knowledge/layout.md` | — | 格式塔視覺組織心理學、費茨、席克、米勒與雅各布定律、空間拓撲與轉場編排、社交臨場感與溝通節奏及進退場時間比例 |
+| `design-tokens` | knowledge | 軟體工程與計算科學領域 | 設計代幣知識 | `knowledge/design-tokens.md` | — | 三層繼承架構、W3C Design Tokens 格式標準與空間與尺寸比例尺 |
+| `motion-and-interaction-tokens` | knowledge | 軟體工程與計算科學領域 | 互動代幣知識 | `knowledge/motion-and-interaction-tokens.md` | — | 時間持續比例尺、動態插槽抽象機制、多模態回饋參數與合成層渲染效能模型 |
+| `rendering-physics` | knowledge | 軟體工程與計算科學領域 | 渲染物理知識 | `knowledge/rendering-physics.md` | — | FLIP（First、Last、Invert、Play）動畫渲染原理 |
+| `state-model` | knowledge | 軟體工程與計算科學領域 | 狀態模型知識 | `knowledge/state-model.md` | — | 有限狀態機與互動元件的八種生命週期狀態 |
 | `python` | guideline | — | Python 程式指南 | `guideline/python.md` | `constitution/single-responsibility` | 範例；以單一職責原則展開的 Python 函式、類別與模組撰寫指南 |
