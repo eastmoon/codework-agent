@@ -5,21 +5,23 @@
 #        preset.sh import <檔案或目錄>...
 #        preset.sh validate [--hook] <檔案>...
 #        preset.sh annotate <指南檔案> <憲章或知識名稱>...
+#        preset.sh domains
 #        preset.sh hook
 #
 #   plan     : 分析要收錄至預存的已生成文獻，每行一筆，以 Tab 分隔 :
-#              動作、識別、名稱、來源、來源版本、預存版本、依賴
+#              動作、識別、名稱、來源、來源版本、預存版本、依賴、領域
 #     + 參數為文獻檔案或目錄；目錄名稱為 constitution、knowledge、guideline 時收錄其中的 .md，
 #       其餘目錄 ( 如 .claude/memory ) 收錄其下這三個子目錄的 .md；種類取自文獻所在的目錄名稱
 #     + 識別為 <種類>/<代號>，代號為檔名，於同一種類內唯一；目標為 plugins/agentic-engineering/memory/<識別>.md
 #     + 動作 : new ( 預存不存在 )、overwrite ( 來源版本較新 )、skip ( 版本相同且內容一致 )
 #     + 依賴 : 指南 `+ 依據 :` 所列名稱對應的憲章或知識識別，以 `, ` 分隔；指南未記錄依據時為「未記錄」，
 #       憲章與知識為「—」；名稱以收錄後的預存憲章與預存知識的一級標題對應
+#     + 領域 : 領域參考源中對應到此識別的領域 ( 見 domains )；未對應時為「未對應」
 #     + 順序 : 憲章、知識、指南，同種類依代號排序
 #     + 有任一問題時不輸出計畫，於標準錯誤逐行列出問題並以結束代碼 1 結束 :
 #       無法判定種類、已位於預存目錄、代號格式錯誤、識別重複、缺少一級標題或版本行、版本格式錯誤、
 #       含待辦標記、版本相同但內容不同、版本較預存舊、依據無法對應或對應到多份、
-#       既有預存指南的依據於收錄後無法對應
+#       既有預存指南的依據於收錄後無法對應，以及 domains 的問題
 #   import   : 依 plan 的分析結果複製 new 與 overwrite 的文獻；有任一問題時不複製任何檔案
 #   validate : 檢查預存文獻格式，每個問題輸出一行 `<檔案>: <問題>`
 #     + 檔案位於 plugins/agentic-engineering/memory/constitution/、guideline/ 或 knowledge/，檔名為代號格式
@@ -27,6 +29,12 @@
 #     + 指南若有 `+ 依據 :` 行，所列名稱皆恰為一份預存憲章或預存知識的一級標題；未記錄依據的指南可無此行
 #     + 不含待辦標記 ( --hook 時略過，待辦標記須由人工補齊，不交由代理人自行填入 )
 #   annotate : 於預存指南的一級標題後寫入或取代 `+ 依據 : <名稱>, <名稱>`；名稱為預存憲章或預存知識的一級標題
+#   domains  : 列出領域參考源的對應，每行一筆，以 Tab 分隔 : 識別、領域、描述檔；依描述檔與章節的順序
+#     + 領域參考源為生成預存所用的描述 docs/constitution/*-domain.md 與 docs/knowledge/*-domain.md
+#     + 描述檔第一個一級標題之前的 `+ 領域 : <名稱>` 為該檔所有章節的領域；工作流不執行一級標題之前的內容
+#     + 章節的 `+ 輸出文件 :` 路徑以上層目錄為種類、檔名為代號，組成識別；不依路徑的其餘部分對應
+#     + 有任一問題時不輸出，於標準錯誤逐行列出問題並以結束代碼 1 結束 :
+#       有章節但缺少或有多行領域、領域名稱不可用、輸出文件無法判定識別、同一識別對應到不同領域
 #   hook     : PostToolUse 掛勾入口；自標準輸入讀取工具呼叫 JSON，僅對預存文獻執行 validate --hook，
 #              未通過時於標準錯誤列印問題並以結束代碼 2 結束，將問題回饋給代理人
 #
@@ -40,8 +48,11 @@ readonly USAGE='用法 : preset.sh plan <檔案或目錄>...
        preset.sh import <檔案或目錄>...
        preset.sh validate [--hook] <檔案>...
        preset.sh annotate <指南檔案> <憲章或知識名稱>...
+       preset.sh domains
        preset.sh hook'
 readonly MEMORY_REL="plugins/agentic-engineering/memory"
+# 領域參考源 : 生成預存所用的描述檔
+readonly DOMAIN_SOURCES="docs/constitution/*-domain.md docs/knowledge/*-domain.md"
 # 收錄與輸出的種類順序 : 依賴在前
 readonly KINDS="constitution knowledge guideline"
 readonly CODE_PATTERN='^[a-z0-9]+(-[a-z0-9]+)*$'
@@ -225,6 +236,7 @@ a_source=()
 a_version=()
 a_preset_version=()
 a_deps=()
+a_domain=()
 
 # 收錄後的預存憲章與知識 : 識別與名稱的平行陣列
 m_ref=()
@@ -258,8 +270,104 @@ $(depends_names_of "$file")
 EOF
 }
 
+# 領域參考源的對應 : 識別、領域與描述檔的平行陣列
+d_ref=()
+d_domain=()
+d_source=()
+
+# 領域名稱可用時無輸出；否則輸出問題
+domain_name_problem() {
+  case "$1" in
+    '') printf '領域名稱為空' ;;
+    *'|'*|*','*|*'、'*|*'`'*) printf '領域名稱只能是一個名稱，不可含「|」「,」「、」或反引號：%s' "$1" ;;
+    '—'|'未分類'|'未對應') printf '領域名稱不可為「%s」' "$1" ;;
+  esac
+}
+
+# 讀取領域參考源，存入 d_ref、d_domain、d_source；問題加入 problems
+# 不可於 $( ) 中呼叫，否則對應與問題不會傳回
+load_domains() {
+  local file line domain count body path kind code ref problem i found
+  local -a outputs
+  for file in $DOMAIN_SOURCES; do
+    [ -f "$file" ] || continue
+    domain=""
+    count=0
+    body=0
+    outputs=()
+    while IFS= read -r line || [ -n "$line" ]; do
+      line="${line%$'\r'}"
+      case "$line" in
+        '# '*) body=1 ;;
+        '+ 領域 :'*)
+          if [ "$body" -eq 0 ]; then
+            count=$((count + 1))
+            domain="$(trim "${line#+ 領域 :}")"
+          fi
+          ;;
+        '+ 輸出文件 :'*)
+          if [ "$body" -eq 1 ]; then
+            path="${line#+ 輸出文件 :}"
+            outputs+=("$(trim "${path//\`/}")")
+          fi
+          ;;
+      esac
+    done < "$file"
+
+    # 沒有章節的描述不提供對應
+    [ ${#outputs[@]} -gt 0 ] || continue
+    if [ "$count" -eq 0 ]; then
+      add_problem "$file: 第一個一級標題之前缺少 + 領域 : 行"
+      continue
+    elif [ "$count" -gt 1 ]; then
+      add_problem "$file: 第一個一級標題之前有多行 + 領域 :"
+      continue
+    fi
+    problem="$(domain_name_problem "$domain")"
+    if [ -n "$problem" ]; then
+      add_problem "$file: $problem"
+      continue
+    fi
+
+    for path in "${outputs[@]}"; do
+      kind="${path%/*}"
+      kind="${kind##*/}"
+      code="${path##*/}"
+      code="${code%.md}"
+      if ! is_kind "$kind" || [ "$code.md" != "${path##*/}" ] || ! [[ "$code" =~ $CODE_PATTERN ]]; then
+        add_problem "$file: 輸出文件無法判定識別：$path"
+        continue
+      fi
+      ref="$kind/$code"
+      found=0
+      for i in ${d_ref[@]+"${!d_ref[@]}"}; do
+        [ "${d_ref[$i]}" = "$ref" ] || continue
+        found=1
+        [ "${d_domain[$i]}" = "$domain" ] \
+          || add_problem "$file: $ref 的領域為 $domain，與 ${d_source[$i]} 的 ${d_domain[$i]} 不同"
+      done
+      [ "$found" -eq 1 ] && continue
+      d_ref+=("$ref")
+      d_domain+=("$domain")
+      d_source+=("$file")
+    done
+  done
+}
+
+# 識別在領域參考源中的領域；未對應時無輸出
+domain_of_ref() {
+  local i
+  for i in ${d_ref[@]+"${!d_ref[@]}"}; do
+    if [ "${d_ref[$i]}" = "$1" ]; then
+      printf '%s' "${d_domain[$i]}"
+      return 0
+    fi
+  done
+}
+
 analyze() {
-  local file dir kind code ref target name version preset_version action order seen=" " i found
+  local file dir kind code ref target name version preset_version action order domain seen=" " i found
+  load_domains
   expand_sources "$@"
   [ ${#sources[@]} -gt 0 ] || { add_problem "未找到可收錄的文獻"; return; }
 
@@ -326,6 +434,8 @@ analyze() {
     a_version+=("${version:-—}")
     a_preset_version+=("${preset_version:-—}")
     a_deps+=("—")
+    domain="$(domain_of_ref "$ref")"
+    a_domain+=("${domain:-未對應}")
   done
 
   # 收錄後的憲章與知識 : 本次新增或覆寫者以來源為準，其餘沿用預存
@@ -396,8 +506,21 @@ do_plan() {
     return 1
   fi
   for i in $(ordered_indexes); do
-    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "${a_action[$i]}" "${a_kind[$i]}/${a_code[$i]}" "${a_name[$i]}" \
-      "${a_source[$i]}" "${a_version[$i]}" "${a_preset_version[$i]}" "${a_deps[$i]}"
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "${a_action[$i]}" "${a_kind[$i]}/${a_code[$i]}" "${a_name[$i]}" \
+      "${a_source[$i]}" "${a_version[$i]}" "${a_preset_version[$i]}" "${a_deps[$i]}" "${a_domain[$i]}"
+  done
+}
+
+do_domains() {
+  [ $# -eq 0 ] || usage_error "參數數量錯誤。"
+  local i
+  load_domains
+  if [ ${#problems[@]} -gt 0 ]; then
+    report_problems
+    return 1
+  fi
+  for i in ${d_ref[@]+"${!d_ref[@]}"}; do
+    printf '%s\t%s\t%s\n' "${d_ref[$i]}" "${d_domain[$i]}" "${d_source[$i]}"
   done
 }
 
@@ -566,6 +689,7 @@ case "$action" in
   import) do_import "$@" ;;
   validate) do_validate "$@" ;;
   annotate) do_annotate "$@" ;;
+  domains) do_domains "$@" ;;
   hook) [ $# -eq 0 ] || usage_error "參數數量錯誤。"; do_hook ;;
-  *) usage_error "不支援的動作：$action ( 可用：plan、import、validate、annotate、hook )" ;;
+  *) usage_error "不支援的動作：$action ( 可用：plan、import、validate、annotate、domains、hook )" ;;
 esac

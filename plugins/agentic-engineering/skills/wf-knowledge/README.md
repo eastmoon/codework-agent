@@ -65,8 +65,10 @@
 
 ```markdown
 + 預存知識 : ( 勾選需要的項目 )
-  - [x] 設計模式應用原理知識 ( design-pattern-application )
-  - [ ] 分散式系統與微服務架構原理知識 ( distributed-systems-and-microservice-architecture )
+  - 軟體工程領域
+    - [ ] 分散式系統與微服務架構原理知識 ( distributed-systems-and-microservice-architecture )
+  - 程式編寫領域
+    - [x] 設計模式應用原理知識 ( design-pattern-application )
 
 # 專案程式設計範式知識
 
@@ -80,6 +82,7 @@
 + 收錄範圍 : 只保留程式設計範式條目，移除領域驅動設計；於函數式子條目補充柯里化與函式組合的定義與機制。
 ```
 
++ 勾選區塊由 `workkit-init-project` 依插件 `memory/catalog.md` 的領域欄分組產生；領域行 ( 如 `- 程式編寫領域` ) 不是項目，依職務涉及的領域勾選其下所需的項目。未標示領域的預存列於「未分類」之下；所有預存皆未標示領域時不分組。
 + 只使用預存知識時，可刪除所有章節，僅保留勾選區塊。
 + 預存的複製與改寫基礎由插件腳本 `shell/memory.sh` 處理，執行前列於執行計畫，經確認後才執行。
 + 勾選預存指南時，其依據的預存知識由 `wf-guideline` 一併複製，無須在此重複勾選。

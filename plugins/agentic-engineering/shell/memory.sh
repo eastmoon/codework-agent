@@ -10,10 +10,13 @@
 #
 #   識別       : `<種類>/<代號>`，例如 constitution/single-responsibility；代號於同一種類內唯一，
 #                不同種類可使用相同代號；識別即 catalog 檔案欄去除 .md
-#   list       : 每行一筆，以 Tab 分隔 : 識別、種類、名稱、檔案、依賴、版本
-#   checkboxes : 每行一筆勾選項目 `  - [ ] <名稱> ( <代號> )`，供定義範本使用；種類由定義決定
+#   list       : 每行一筆，以 Tab 分隔 : 識別、種類、領域、名稱、檔案、依賴、版本；未標示領域時領域為 —
+#   checkboxes : 指定種類的勾選清單，供定義範本使用；種類由定義決定
+#                + 有任一預存標示領域時依領域分組 : 領域行 `  - <領域>`，其下每筆 `    - [ ] <名稱> ( <代號> )`；
+#                  領域依目錄中首次出現的順序，未標示領域者列於最後的「未分類」之下
+#                + 皆未標示領域時不分組 : 每行一筆 `  - [ ] <名稱> ( <代號> )`
 #   resolve    : 列出識別與其依賴的完整集合，依賴在前；以 Tab 分隔 : 識別、種類、名稱、目標路徑、版本
-#   info       : 列出單一預存的識別、代號、種類、名稱、版本、來源、目標、依賴
+#   info       : 列出單一預存的識別、代號、種類、領域、名稱、版本、來源、目標、依賴
 #   copy       : 將指定識別 ( 不自動加入依賴 ) 複製至專案的 .claude/memory/<種類>/；既有檔案僅於 --force 覆寫
 #   seed       : 將預存複製至指定的目標路徑作為改寫的基礎；目標已存在時略過，不覆寫
 #
@@ -54,9 +57,13 @@ readonly CATALOG="$MEMORY_DIR/catalog.md"
 # 目錄
 # ---------------------------------------------------------------------------
 
+readonly NO_DOMAIN="—"
+readonly UNCLASSIFIED="未分類"
+
 refs=()
 codes=()
 kinds=()
+domains=()
 names=()
 files=()
 deps=()
@@ -83,7 +90,7 @@ index_of() {
 }
 
 load_catalog() {
-  local line code kind name file dep ref item list
+  local line code kind domain name file dep ref item list
   [ -f "$CATALOG" ] || fail "預存目錄不存在：$CATALOG"
   while IFS= read -r line || [ -n "$line" ]; do
     line="${line%$'\r'}"
@@ -91,9 +98,11 @@ load_catalog() {
       '| `'*) ;;
       *) continue ;;
     esac
-    IFS='|' read -r _ code kind name file dep _ <<< "$line"
+    # 欄位 : 代號、種類、領域、名稱、檔案、依賴、說明
+    IFS='|' read -r _ code kind domain name file dep _ <<< "$line"
     code="$(trim "$code")"
     kind="$(trim "$kind")"
+    domain="$(trim "$domain")"
     name="$(trim "$name")"
     file="$(trim "$file")"
     dep="$(trim "$dep")"
@@ -103,6 +112,8 @@ load_catalog() {
       *) fail "預存目錄的種類錯誤：$code 為 $kind" ;;
     esac
     ref="$kind/$code"
+    [ -n "$domain" ] || fail "預存目錄的領域為空：$ref ( 未標示領域時為 $NO_DOMAIN )"
+    [ "$domain" = "$UNCLASSIFIED" ] && fail "預存目錄的領域不可為「$UNCLASSIFIED」：$ref ( 未標示領域時為 $NO_DOMAIN )"
     [ "$file" = "$ref.md" ] || fail "預存目錄的檔案與種類、代號不一致：$ref 為 $file"
     index_of "$ref" > /dev/null && fail "預存目錄的識別重複：$ref"
     list=""
@@ -115,6 +126,7 @@ load_catalog() {
     refs+=("$ref")
     codes+=("$code")
     kinds+=("$kind")
+    domains+=("$domain")
     names+=("$name")
     files+=("$file")
     deps+=("$list")
@@ -169,16 +181,49 @@ do_list() {
   local filter="${1:-}" i
   for i in "${!refs[@]}"; do
     [ -n "$filter" ] && [ "${kinds[$i]}" != "$filter" ] && continue
-    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "${refs[$i]}" "${kinds[$i]}" "${names[$i]}" "${files[$i]}" \
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "${refs[$i]}" "${kinds[$i]}" "${domains[$i]}" "${names[$i]}" "${files[$i]}" \
       "${deps[$i]:-—}" "$(version_of "${files[$i]}")"
   done
 }
 
 do_checkboxes() {
-  local i
+  local kind="$1" i domain item seen grouped=0 order=()
+  # 該種類標示的領域，依目錄中首次出現的順序
   for i in "${!refs[@]}"; do
-    [ "${kinds[$i]}" = "$1" ] || continue
-    printf '  - [ ] %s ( %s )\n' "${names[$i]}" "${codes[$i]}"
+    [ "${kinds[$i]}" = "$kind" ] || continue
+    domain="${domains[$i]}"
+    [ "$domain" = "$NO_DOMAIN" ] && continue
+    grouped=1
+    seen=0
+    for item in "${order[@]+"${order[@]}"}"; do
+      [ "$item" = "$domain" ] && { seen=1; break; }
+    done
+    [ "$seen" -eq 1 ] || order+=("$domain")
+  done
+
+  if [ "$grouped" -eq 0 ]; then
+    for i in "${!refs[@]}"; do
+      [ "${kinds[$i]}" = "$kind" ] || continue
+      printf '  - [ ] %s ( %s )\n' "${names[$i]}" "${codes[$i]}"
+    done
+    return 0
+  fi
+
+  # 未標示領域者列於最後的「未分類」之下
+  for domain in "${order[@]}" "$NO_DOMAIN"; do
+    seen=0
+    for i in "${!refs[@]}"; do
+      [ "${kinds[$i]}" = "$kind" ] && [ "${domains[$i]}" = "$domain" ] || continue
+      if [ "$seen" -eq 0 ]; then
+        if [ "$domain" = "$NO_DOMAIN" ]; then
+          printf '  - %s\n' "$UNCLASSIFIED"
+        else
+          printf '  - %s\n' "$domain"
+        fi
+        seen=1
+      fi
+      printf '    - [ ] %s ( %s )\n' "${names[$i]}" "${codes[$i]}"
+    done
   done
 }
 
@@ -197,8 +242,8 @@ do_resolve() {
 do_info() {
   local index
   index="$(require_index "$1")" || exit 2
-  printf '識別: %s\n代號: %s\n種類: %s\n名稱: %s\n版本: %s\n檔案: %s\n來源: %s\n目標: %s\n依賴: %s\n' \
-    "${refs[$index]}" "${codes[$index]}" "${kinds[$index]}" "${names[$index]}" "$(version_of "${files[$index]}")" \
+  printf '識別: %s\n代號: %s\n種類: %s\n領域: %s\n名稱: %s\n版本: %s\n檔案: %s\n來源: %s\n目標: %s\n依賴: %s\n' \
+    "${refs[$index]}" "${codes[$index]}" "${kinds[$index]}" "${domains[$index]}" "${names[$index]}" "$(version_of "${files[$index]}")" \
     "${files[$index]}" "$MEMORY_DIR/${files[$index]}" ".claude/memory/${files[$index]}" "${deps[$index]:-—}"
 }
 
