@@ -19,7 +19,7 @@
 | 規約 | [`workkit-generate-convention`](skills/workkit-generate-convention/README.md) | [`wf-convention`](skills/wf-convention/README.md) |
 
 + **知識文件** : 生成工具 [`workkit-generate-knowledge`](skills/workkit-generate-knowledge/README.md)、生成工作流 [`wf-knowledge`](skills/wf-knowledge/README.md)，生成知識文件，提供指南的條目與規約的定義；知識文件不含規範，與憲章並列，不屬於三層文獻，說明見 [知識文件](#知識文件)。
-+ **原則字典** : [`workkit-generate-dictionary`](skills/workkit-generate-dictionary/README.md)，將原則與知識混雜的領域知識地圖整理為原則字典，逐條標示原則或知識與領域歸屬；草稿經審閱完畢才寫入，字典作為憲章與知識定義引用的來源；僅能由使用者以指令叫用，說明見 [原則字典](#原則字典)。
++ **原則字典** : [`workkit-generate-dictionary`](skills/workkit-generate-dictionary/README.md)，將原則與知識混雜的領域知識地圖整理為原則字典，逐條標示原則或知識與領域歸屬；草稿經審閱完畢才寫入，字典作為憲章與知識定義引用的來源，寫入後可經同意拆分為憲章與知識的文獻預案；僅能由使用者以指令叫用，說明見 [原則字典](#原則字典)。
 
 + **生成工具** : 依輸入的描述生成一份文獻，可由使用者或模型叫用。
 + **生成工作流** : 讀取來源文件並以一級標題切分章節，經人工審閱確認後，逐章派發子代理人 ( Subagent ) 叫用生成工具；僅能由使用者以指令叫用。
@@ -525,6 +525,7 @@ flowchart LR
 + **編號穩定** : 憲章與知識定義以 `領域代號-章.序` 引用條目，修訂字典時既有條目保留編號，刪除或變更類型的條目於總結列出。
 + **領域延續** : 憲章與知識定義以字典的一個領域為來源時，可於定義檔第一個一級標題之前加入 `+ 領域 : <字典的領域名稱>`；工作流不執行此行，收錄為預存時據以將各章節的輸出文件歸入預存目錄的領域，見 [收錄預存](#收錄預存)。
 + **先審閱再寫入** : 草稿與審閱記錄先寫入快取，使用者以 **調整** 修正分類，回覆 **審閱完畢** 後才寫入字典；工具不叫用其他技能，憲章與知識由使用者另行以工作流生成。
++ **拆分為文獻預案** : 字典寫入後，工具列出拆分計畫並詢問是否執行；回覆 **拆分** 時，每個領域的原則與知識分別寫入字典目錄下的 `constitution/<領域英文名稱>-domain.md` 與 `knowledge/<領域英文名稱>-domain.md`，作為 `wf-constitution` 與 `wf-knowledge` 的來源文件，開頭寫入上述 `+ 領域 :` 行。只覆寫或移除同一字典先前拆分的預案，見 [文獻預案](skills/workkit-generate-dictionary/README.md#文獻預案)。
 + **選用** : 來源已明確區分原則與知識時，可直接撰寫憲章與知識定義，不須先建立字典。
 
 ### 生成順序

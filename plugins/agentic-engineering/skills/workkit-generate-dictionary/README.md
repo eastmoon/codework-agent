@@ -1,6 +1,6 @@
 ## 原則字典生成工具
 
-使用 `/agentic-engineering:workkit-generate-dictionary`，依據領域知識地圖將原則與知識混雜的內容整理為原則字典，逐條標示原則或知識、強度、領域歸屬與衝突仲裁；於建立或修訂原則字典時使用；草稿先寫入快取，經審閱完畢才寫入輸出文件；撰寫單份憲章或知識文件時改用 [`workkit-generate-constitution`](../workkit-generate-constitution/README.md) 或 [`workkit-generate-knowledge`](../workkit-generate-knowledge/README.md)。
+使用 `/agentic-engineering:workkit-generate-dictionary`，依據領域知識地圖將原則與知識混雜的內容整理為原則字典，逐條標示原則或知識、強度、領域歸屬與衝突仲裁；於建立或修訂原則字典時使用；草稿先寫入快取，經審閱完畢才寫入輸出文件，再經同意拆分為憲章與知識的文獻預案；撰寫單份憲章或知識文件時改用 [`workkit-generate-constitution`](../workkit-generate-constitution/README.md) 或 [`workkit-generate-knowledge`](../workkit-generate-knowledge/README.md)。
 
 領域知識地圖常把「須遵循的原則」與「須理解的原理」寫在同一層條列，例如在 SOLID 旁列出 CAP 定理，或在描述熔斷機制時夾帶「應設定超時」的要求，也常把條目放在不屬於它的領域。原則字典把它們拆成可引用的條目，作為 `wf-constitution` 與 `wf-knowledge` 的上游來源：憲章定義引用字典的原則章節，知識定義引用字典的知識章節。原則與知識的區分見 [知識文件](../../README.md#知識文件)。
 
@@ -15,7 +15,7 @@
 技能使用注意事項：
 
 + 檔案路徑以專案根目錄開始的相對路徑表示，例如 `doc/a.md`；`./` 開頭、`\` 分隔或專案內的絕對路徑，會自動正規化成同一格式。
-+ 此技能僅能由使用者以指令叫用，模型不會自行觸發；技能本身也不叫用其他技能或子代理人，產出字典後由使用者另行執行下游工作流。
++ 此技能僅能由使用者以指令叫用，模型不會自行觸發；技能本身也不叫用其他技能或子代理人，字典與文獻預案產出後，由使用者另行執行下游工作流。
 + **輸出文件** 為必要資訊不可為空；檔案已存在時，以舊版字典為參考基礎，既有條目保留編號；審閱完畢前不寫入。
 + **來源文件** 須逐字列出，未列出的檔案不讀取；輸出文件不存在時為必要資訊。只修訂既有字典時可省略，例如以新的判定規則重新整理舊版。
 + **領域** 的代號為 2 至 3 個大寫英文字母，`AR` 保留給衝突與仲裁；未提供時以來源文件的標題為領域並自訂代號，於審閱時列出供確認。
@@ -41,6 +41,23 @@
   - `original.md`：舊版字典的備份，可用於還原；無舊版時為空
   - `draft.md`：字典草稿
   - `classification.md`：審閱記錄，含陳述分類、變更記錄、待確認與調整記錄
+
+## 文獻預案
+
+字典寫入後，技能列出拆分計畫，詢問是否將字典拆分為憲章與知識的文獻預案。文獻預案是 [`wf-constitution`](../wf-constitution/README.md) 與 [`wf-knowledge`](../wf-knowledge/README.md) 的來源文件，格式依兩者的「來源文件格式」：
+
+| 回覆 | 處理 |
+|---|---|
+| **拆分** | 依計畫寫入、覆寫與移除文獻預案 |
+| **略過** | 不寫入文獻預案，字典已寫入 |
+| 其他 ( 如詢問章節的對應 ) | 回答後再次詢問，不寫入 |
+
++ 每個領域依條目類型產生至多兩份預案，位於字典所在目錄下：原則寫入 `constitution/<領域英文名稱>-domain.md`，知識寫入 `knowledge/<領域英文名稱>-domain.md`；英文名稱全小寫，空白以 `-` 替代，`&` 以 `and` 替代。
++ 字典的每個章節為預案的一個一級標題章節，整合章節內同類型的條目為一份憲章或知識文件，輸出文件為 `.claude/memory/<種類>/<章節英文名稱>.md`；沒有該類型條目的章節不列出。
++ 條目的陳述與欄位原樣取自字典；憲章預案依強度標示〔NON-NEGOTIABLE〕或〔可選手法〕。工作流逐章生成、看不到其他章節，因此憲章預案附上引用的知識條目、不在本章節的上位條目與涉及的仲裁；知識預案的上位為原則時只列編號與名稱。
++ 預案開頭寫入來源註解與 `+ 領域 :` 行，工作流不執行這個區塊；來源註解記錄依據的字典，作為下次拆分時辨識本字典預案的依據。
++ 只覆寫或移除本字典先前拆分的預案：所屬領域已不在字典，或該領域已沒有該類型條目時移除。其他字典或自行撰寫的檔案不修改、不移除；檔名相同時列為衝突，不寫入。
++ 覆寫時只更新取自字典的內容，治理、宣告中的 **基礎** 等自行補充的項目保留；既有的檔名與輸出文件沿用，避免已生成的專案記憶改名。
 
 ## 判定方式
 
@@ -116,4 +133,10 @@
 審閱完畢
 ```
 
-第一次回覆修正草稿後再次詢問；第二次回覆後，草稿寫入 `docs/principles-dictionary.md`。
+第一次回覆修正草稿後再次詢問；第二次回覆後，草稿寫入 `docs/principles-dictionary.md`，並列出拆分計畫：
+
+```markdown
+拆分
+```
+
+回覆拆分後，分散式系統與資料庫領域各自產生憲章預案 `docs/constitution/distributed-systems-domain.md`、`docs/constitution/database-domain.md`，以及知識預案 `docs/knowledge/distributed-systems-domain.md`、`docs/knowledge/database-domain.md`；之後以 `/agentic-engineering:wf-constitution docs/constitution/distributed-systems-domain.md` 等指令生成憲章與知識文件。
