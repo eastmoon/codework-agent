@@ -297,17 +297,24 @@ $ARGUMENTS
   - `${CLAUDE_PLUGIN_ROOT}/skills/wf-constitution/README.md` 的「來源文件格式」與 `${CLAUDE_PLUGIN_ROOT}/skills/wf-constitution/definition.md`
   - `${CLAUDE_PLUGIN_ROOT}/skills/wf-knowledge/README.md` 的「來源文件格式」與 `${CLAUDE_PLUGIN_ROOT}/skills/wf-knowledge/definition.md`
   - 樣板 `${CLAUDE_SKILL_DIR}/preset-constitution.md` 與 `${CLAUDE_SKILL_DIR}/preset-knowledge.md`；樣板與來源文件格式不一致時，以來源文件格式為準。
-+ 以搜尋工具列出 {{PRESET_CONSTITUTION_DIR}} 與 {{PRESET_KNOWLEDGE_DIR}} 中的 `*.md`，讀取每個檔案的第一行：
-  - PRESET_OWNED : 第一行以 `<!-- 憲章文獻預案 : 依據 {{DICTIONARY_DOCUMENT_PATH}}「` 或 `<!-- 知識文獻預案 : 依據 {{DICTIONARY_DOCUMENT_PATH}}「` 開頭的檔案，為本字典先前拆分的預案；「」內為其領域名稱。讀取這些檔案的全文作為舊版。
-  - 其餘檔案來自其他字典或由使用者自行撰寫，不讀取全文。
++ 以搜尋工具列出 {{PRESET_CONSTITUTION_DIR}} 與 {{PRESET_KNOWLEDGE_DIR}} 中的 `*.md`，並讀取每個檔案：
+  - PRESET_OWNED : 第一行以 `<!-- 憲章文獻預案 : 依據 {{DICTIONARY_DOCUMENT_PATH}}「` 或 `<!-- 知識文獻預案 : 依據 {{DICTIONARY_DOCUMENT_PATH}}「` 開頭的檔案，為本字典先前拆分的預案；「」內為其領域名稱。這些檔案的全文作為舊版。
+  - PRESET_FOREIGN : 其餘檔案，來自其他字典或由使用者自行撰寫；只取用第一行的來源註解、各章節 `+ 輸出文件 :` 的路徑，以及條目編號 ( `代號-章.序` ) 的領域代號，不修改、不移除。
 + PRESET_PLAN : 依 8.1 規劃的文獻預案，每個檔案記錄種類 ( 憲章或知識 )、路徑、領域、章節與其輸出文件，以及動作：
   - 新建 : 檔案不存在。
   - 覆寫 : 檔案屬於 {{PRESET_OWNED}}。
   - 衝突 : 檔案已存在，但不屬於 {{PRESET_OWNED}}；不寫入。
   - 移除 : {{PRESET_OWNED}} 中，所屬領域已不在字典，或該領域已沒有該種類條目的檔案。
-+ 列出 {{PRESET_PLAN}}，以及兩個目錄中不屬於 {{PRESET_OWNED}}、本次保留不動的檔案數。
++ PRESET_DUPLICATES : 輸出文件重複的章節。章節的輸出文件與 {{PRESET_FOREIGN}} 中任一章節相同，或與本次計畫的另一個章節相同時，記錄該章節、輸出文件，以及另一方的檔案與章節。
+  - 工作流會將兩個章節寫入同一份專案記憶，後執行者覆寫先前的結果；收錄為預存時，兩者的代號也相同。
+  - 重複的章節不寫入；覆寫的預案中舊版已有該章節時，保留舊版的內容。
++ PRESET_CODE_WARNINGS : 字典的領域代號出現在 {{PRESET_FOREIGN}} 的條目編號時，記錄代號、該檔案，以及其來源註解所寫的字典 ( 沒有來源註解時寫「未標示」 )。
+  - 不同字典使用相同代號時，下游文件以編號引用條目，無法分辨是哪一本字典的條目。
+  - 只列出警告，不阻止寫入；須於字典改用其他代號。
++ 列出 {{PRESET_PLAN}}、{{PRESET_DUPLICATES}}、{{PRESET_CODE_WARNINGS}}，以及 {{PRESET_FOREIGN}} 的檔案數。
 + 詢問使用者是否依此計畫將字典拆分為文獻預案，說明回覆方式，並等待回覆：
-  - 回覆 **拆分** → 依 8.2 寫入。
+  - 回覆 **拆分** → 依 8.2 寫入；{{PRESET_DUPLICATES}} 的章節不寫入。
+  - 回覆以 **調整** 開頭，後接章節與新的輸出文件檔名 ( 如「調整：狀態模型的輸出文件改為 component-state-model」 ) → 依 8.1 的英文檔名規則正規化後更新 {{PRESET_PLAN}}，重新檢查 {{PRESET_DUPLICATES}}，列出受影響的章節，並再次詢問。
   - 回覆 **略過** → 不寫入文獻預案，進入步驟 9。
   - 其他回覆 ( 如詢問章節的對應 ) → 回答後再次詢問，不寫入。
 
@@ -320,6 +327,7 @@ $ARGUMENTS
   - 文獻預案的檔名為 `<領域的英文檔名>-domain.md`；英文檔名已以 `domain` 結尾時不重複加上。
   - 每個章節的輸出文件為 `.claude/memory/constitution/<章節的英文檔名>.md` 或 `.claude/memory/knowledge/<章節的英文檔名>.md`。
   - {{PRESET_OWNED}} 已有同一領域的預案時，沿用其檔名；已有同一章節時，沿用其輸出文件，因為專案記憶與預存以輸出文件的檔名識別文獻。
+  - 使用者以 **調整** 指定章節的輸出文件檔名時，以指定的檔名為準，優先於上述規則。
 + 開頭 : 第一個一級標題之前，依樣板寫入來源註解、生成方式與 `+ 領域 : <領域名稱>`；領域名稱未以「領域」結尾時補上「領域」。工作流不執行這個區塊，`+ 領域 :` 供收錄為預存時對應領域。
 + 章節：
   - 字典中該領域的每個章節，為文獻預案的一個一級標題章節，依字典順序；憲章文獻預案只列含原則條目的章節，知識文獻預案只列含知識條目的章節。
@@ -337,11 +345,11 @@ $ARGUMENTS
 ### 8.2 寫入
 
 + 若 {{PRESET_PLAN}} 有新建或覆寫的檔案，且目錄不存在 → 以寫入工具建立該目錄。
-+ 依 {{PRESET_PLAN}} 寫入新建與覆寫的檔案；衝突的檔案不寫入。
++ 依 {{PRESET_PLAN}} 寫入新建與覆寫的檔案；衝突的檔案與 {{PRESET_DUPLICATES}} 的章節不寫入。
   - 樣板的預留符全部更換為具體文字；`<!-- Example: -->` 與 `<!-- Condition: -->` 註解寫入前刪除，條件不成立的行一併刪除。
 + 依 {{PRESET_PLAN}} 移除檔案，每個檔案執行 `rm -- "<路徑>"`；只移除計畫列出的檔案。
   - 若結束代碼非 0 → 記為移除失敗，列出標準錯誤的內容，繼續處理下一個檔案。
-+ PRESET_RESULTS : 每個檔案的路徑、種類、領域、章節數與結果 ( 新建、覆寫、移除、衝突或移除失敗 )。
++ PRESET_RESULTS : 每個檔案的路徑、種類、領域、寫入的章節數與結果 ( 新建、覆寫、移除、衝突或移除失敗 )，以及因輸出文件重複而未寫入的章節。
 
 ---
 
@@ -355,4 +363,5 @@ $ARGUMENTS
 + 列出文獻預案的結果：
   - 回覆略過時，列出「文獻預案：略過」。
   - 否則列出 {{PRESET_RESULTS}}，以及新建與覆寫的預案的生成方式：憲章文獻預案為 `/agentic-engineering:wf-constitution <路徑>`，知識文獻預案為 `/agentic-engineering:wf-knowledge <路徑>`。
+  - 列出 {{PRESET_DUPLICATES}} 與 {{PRESET_CODE_WARNINGS}}，並提示：重複的章節可於下次執行時以 **調整** 指定輸出文件；代號重複須於字典改用其他代號。
 + 輸出 `✅ 執行完畢`
