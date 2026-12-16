@@ -1,4 +1,4 @@
-<!-- 知識文獻預案 : 依據 docs/principles-dictionary.md「電腦科學領域」中類型為知識的條目撰寫 -->
+<!-- 知識文獻預案 : 依據 docs/principles-dictionary-for-computer-science.md「電腦科學領域」中類型為知識的條目撰寫 -->
 <!-- 生成方式 : /agentic-engineering:wf-knowledge docs/knowledge/computer-science-domain.md -->
 <!-- 章節格式 : 每個子章節為一個條目，整合子章節內類型為知識的條目為一份知識文件；輸出文件為條目的英文名稱，全小寫、空白以 - 替代；沒有知識的子章節不列出 -->
 <!-- 子條目 : 條目的細則依類別列為子條目；未列細則的條目，由生成器將陳述中列舉的概念展開為子條目 -->

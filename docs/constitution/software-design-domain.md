@@ -1,4 +1,4 @@
-<!-- 憲章文獻預案 : 依據 docs/principles-dictionary.md「軟體設計領域」中類型為原則的條目撰寫 -->
+<!-- 憲章文獻預案 : 依據 docs/principles-dictionary-for-computer-science.md「軟體設計領域」中類型為原則的條目撰寫 -->
 <!-- 生成方式 : /agentic-engineering:wf-constitution docs/constitution/software-design-domain.md -->
 <!-- 章節格式 : 每個子章節為一個條目，整合子章節內類型為原則的條目為一份憲章；輸出文件為條目的英文名稱，全小寫、空白以 - 替代；沒有原則的子章節不列出 -->
 <!-- 強度 : 依原則字典「強度」，必須於名稱後標示〔NON-NEGOTIABLE〕，建議標示〔可選手法〕，應不標示 -->
