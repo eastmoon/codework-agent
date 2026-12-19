@@ -25,9 +25,9 @@ plugins/agentic-engineering/memory/     預存文獻，供專案勾選
 |---|---|---|
 | `semantic-programming.md` | 方法本身：三層文獻的結構、流向、產出階段、延伸方式與知識文件；範例以撰寫程式說明 | [語意編程](semantic-programming.md) |
 | `semantic-programming-with-<領域>.md` | 應用領域的五個項目、方向的組合方式、產出階段、檢核方式與待補的憲章條目 | [程式設計](semantic-programming-with-program-design.md)、[使用者介面設計](semantic-programming-with-ui-design.md) |
-| `principles-dictionary-for-<學科>.md` | 逐條標示原則或知識、強度、領域與衝突仲裁 | [電腦科學](principles-dictionary-for-computer-science.md)、[人機互動設計](principles-dictionary-for-hci-design.md) |
-| `constitution/<領域>-domain.md` | 以字典中一個領域類型為原則的條目，組成憲章的生成描述 | 如 `constitution/coding-domain.md` |
-| `knowledge/<領域>-domain.md` | 以字典中一個領域類型為知識的條目，組成知識的生成描述 | 如 `knowledge/coding-domain.md` |
+| `principles-dictionary-for-<學科>.md` | 逐條標示原則或知識、強度、學科歸屬與衝突仲裁 | [電腦科學](principles-dictionary-for-computer-science.md)、[人機互動設計](principles-dictionary-for-hci-design.md) |
+| `constitution/<學科>-domain.md` | 以字典中一個學科類型為原則的條目，組成憲章的生成描述 | 如 `constitution/coding-domain.md` |
+| `knowledge/<學科>-domain.md` | 以字典中一個學科類型為知識的條目，組成知識的生成描述 | 如 `knowledge/coding-domain.md` |
 | `guidance/<領域>.md` | 各指南與規約的描述範本、來源角色、憲章條目分配與組合檢查 | [程式設計指導](guidance/program-design.md)、[使用者介面設計指導](guidance/user-interface-design.md) |
 | `guideline/` | 依指導文件填寫的指南生成描述 | 尚無 |
 | `convention/` | 依指導文件填寫的規約生成描述 | 尚無，目錄尚未建立 |
@@ -49,7 +49,7 @@ plugins/agentic-engineering/memory/     預存文獻，供專案勾選
 | 產生方式 | 依原則字典或指導文件撰寫 | 以本地技能 `/wf-preset-agentic-engineering-memory` 收錄 |
 | 使用者 | 本 repo 的生成工作流 | 專案的三層文獻工作流，依定義勾選複製 |
 
-+ 憲章與知識的生成描述，檔名以 `-domain.md` 結尾，並於第一個一級標題之前寫明 `+ 領域 : <名稱>`；收錄預存時以此對應預存的領域。
++ 憲章與知識的生成描述，檔名以 `-domain.md` 結尾，並於第一個一級標題之前寫明 `+ 領域 : <學科名稱>`；收錄預存時以此對應預存目錄的領域欄。
 + 預存的種類有憲章、知識、指南與規約，見[預存目錄](../plugins/agentic-engineering/memory/catalog.md)；預存指南與規約依其 `+ 依據 :` 行記錄依賴，複製時一併帶入。
 + 規約綁定情境，實務上最常在專案中依設計需要重新產生；預存規約仍有必要，為同一方向提供一份標準，如[使用者介面設計](semantic-programming-with-ui-design.md)的《普普風樣式規約》。
 + 收錄預存後，遞增插件 `plugin.json` 的版本再提交。
@@ -91,8 +91,8 @@ flowchart LR
 
 | 步驟 | 產出 | 執行方式 |
 |---|---|---|
-| 1. 原則字典 | `principles-dictionary-for-*.md` | `workkit-generate-dictionary` |
-| 2. 憲章與知識的生成描述 | `constitution/`、`knowledge/` | 依字典的領域撰寫 |
+| 1. 原則字典 | `principles-dictionary-for-*.md` | `workkit-generate-semantic-document-of-principles-dictionary` |
+| 2. 憲章與知識的生成描述 | `constitution/`、`knowledge/` | 依字典的學科撰寫 |
 | 3. 延伸文件 | `semantic-programming-with-*.md` | 回答主文件 05 的五個項目 |
 | 4. 指導文件 | `guidance/*.md` | 以延伸文件為基礎，撰寫描述範本 |
 | 5. 指南與規約的生成描述 | `guideline/`、`convention/` | 複製描述範本並取代待辦標記 |
