@@ -304,7 +304,7 @@ EOF
 
 check_documents C3.2 "憲章已產出" constitution constitution yes 憲章
 check_documents C3.3 "指南已產出" guideline guideline yes 指南
-check_documents C3.4 "規約已產出" convention convention no 規約
+check_documents C3.4 "規約已產出" convention convention yes 規約
 
 # C3.5 規約檢查 : 每個檢查定義章節的輸出目錄皆含 manifest.txt
 checks_pending="$work_dir/checks-pending"

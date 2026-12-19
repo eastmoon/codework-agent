@@ -1,6 +1,10 @@
 # [PROJECT_NAME] Convention
 <!-- Example: Python Module Convention, Python Readability Convention, etc. -->
 
++ 依據 : [CONVENTION_DEPENDS]
+<!-- 文獻依據：被載入的指南、憲章與知識文件的一級標題，以 `, ` 分隔；依技能步驟 5 產生，無任何名稱時刪除此行 -->
+<!-- Example: + 依據 : Python 程式指南, 程式結構量化憲章, 程式度量知識 -->
+
 ## [SECTION_1_NAME]
 <!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
 

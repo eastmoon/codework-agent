@@ -49,7 +49,7 @@
 | `constitution.md` | `skills/wf-constitution/definition.md` | `wf-constitution` | 預存憲章勾選區塊，以及憲章來源文件，每個一級標題為一份憲章 |
 | `knowledge.md` | `skills/wf-knowledge/definition.md` | `wf-knowledge` | 預存知識勾選區塊，以及知識來源文件，每個一級標題為一份知識文件；選用，不使用時刪除範例章節且不勾選預存 |
 | `guideline.md` | `skills/wf-guideline/definition.md` | `wf-guideline` | 預存指南勾選區塊，以及指南來源文件，每個一級標題為一份指南 |
-| `convention.md` | `skills/wf-convention/definition.md` | `wf-convention` | 規約來源文件，每個一級標題為一份規約 |
+| `convention.md` | `skills/wf-convention/definition.md` | `wf-convention` | 預存規約勾選區塊，以及規約來源文件，每個一級標題為一份規約 |
 | `checks.md` | `skills/workkit-generate-checks/definition.md` | `workkit-generate-checks` | 每個一級標題為一份規約的檢查設定 |
 
 + 預存勾選區塊依插件 `memory/catalog.md` 產生；目錄的領域欄有值時依領域分組，領域行 `- <領域>` 不是項目，依職務涉及的領域勾選其下的 `- [ ] <名稱> ( <代號> )`。

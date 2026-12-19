@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 預存記憶腳本 : 讀取插件 memory/catalog.md，列出、解析依賴與複製預存憲章、指南及知識
+# 預存記憶腳本 : 讀取插件 memory/catalog.md，列出、解析依賴與複製預存憲章、指南、規約及知識
 #
-# 用法 : memory.sh list [constitution|guideline|knowledge]
-#        memory.sh checkboxes <constitution|guideline|knowledge>
+# 用法 : memory.sh list [constitution|guideline|convention|knowledge]
+#        memory.sh checkboxes <constitution|guideline|convention|knowledge>
 #        memory.sh resolve <識別>...
 #        memory.sh info <識別>
 #        memory.sh copy "<專案目錄>" <識別>... [--force]
@@ -26,15 +26,15 @@
 
 set -u
 
-readonly USAGE='用法 : memory.sh list [constitution|guideline|knowledge]
-       memory.sh checkboxes <constitution|guideline|knowledge>
+readonly USAGE='用法 : memory.sh list [constitution|guideline|convention|knowledge]
+       memory.sh checkboxes <constitution|guideline|convention|knowledge>
        memory.sh resolve <識別>...
        memory.sh info <識別>
        memory.sh copy "<專案目錄>" <識別>... [--force]
        memory.sh seed "<專案目錄>" <識別> "<目標路徑>"
        識別 : <種類>/<代號>，例如 constitution/single-responsibility'
 readonly CODE_PATTERN='[a-z0-9]+(-[a-z0-9]+)*'
-readonly REF_PATTERN="^(constitution|guideline|knowledge)/$CODE_PATTERN\$"
+readonly REF_PATTERN="^(constitution|guideline|convention|knowledge)/$CODE_PATTERN\$"
 
 fail() {
   printf 'memory: %s\n' "$1" >&2
@@ -108,7 +108,7 @@ load_catalog() {
     dep="$(trim "$dep")"
     [[ "$code" =~ ^$CODE_PATTERN$ ]] || fail "預存目錄的代號格式錯誤：$code"
     case "$kind" in
-      constitution|guideline|knowledge) ;;
+      constitution|guideline|convention|knowledge) ;;
       *) fail "預存目錄的種類錯誤：$code 為 $kind" ;;
     esac
     ref="$kind/$code"
@@ -312,11 +312,11 @@ shift
 case "$action" in
   list)
     [ $# -le 1 ] || usage_error "參數數量錯誤。"
-    case "${1:-}" in ''|constitution|guideline|knowledge) ;; *) usage_error "不支援的種類：$1" ;; esac
+    case "${1:-}" in ''|constitution|guideline|convention|knowledge) ;; *) usage_error "不支援的種類：$1" ;; esac
     ;;
   checkboxes)
     [ $# -eq 1 ] || usage_error "參數數量錯誤。"
-    case "$1" in constitution|guideline|knowledge) ;; *) usage_error "不支援的種類：$1" ;; esac
+    case "$1" in constitution|guideline|convention|knowledge) ;; *) usage_error "不支援的種類：$1" ;; esac
     ;;
   resolve) [ $# -ge 1 ] || usage_error "未指定預存識別。" ;;
   info) [ $# -eq 1 ] || usage_error "參數數量錯誤。" ;;

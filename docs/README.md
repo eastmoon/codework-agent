@@ -14,7 +14,7 @@ semantic-programming.md                 語意編程概念主文件
 │   └─ knowledge/*-domain.md            知識的生成描述（提示詞預案）
 └─ guidance/*.md                        指導文件：以延伸文件為基礎的描述範本
     ├─ guideline/                       指南的生成描述（提示詞預案）
-    └─ convention/                      規約的生成描述（規劃中）
+    └─ convention/                      規約的生成描述（提示詞預案）
               ↓ 生成並收錄
 plugins/agentic-engineering/memory/     預存文獻，供專案勾選
 ```
@@ -30,7 +30,7 @@ plugins/agentic-engineering/memory/     預存文獻，供專案勾選
 | `knowledge/<領域>-domain.md` | 以字典中一個領域類型為知識的條目，組成知識的生成描述 | 如 `knowledge/coding-domain.md` |
 | `guidance/<領域>.md` | 各指南與規約的描述範本、來源角色、憲章條目分配與組合檢查 | [程式設計指導](guidance/program-design.md)、[使用者介面設計指導](guidance/user-interface-design.md) |
 | `guideline/` | 依指導文件填寫的指南生成描述 | 尚無 |
-| `convention/` | 依指導文件填寫的規約生成描述 | 規劃中，目錄尚未建立 |
+| `convention/` | 依指導文件填寫的規約生成描述 | 尚無，目錄尚未建立 |
 
 + 主文件不列出延伸文件；新增應用領域時不需修改主文件，以檔名前綴 `semantic-programming-with-` 查找。
 + 延伸文件說明領域定義與設計理由，指導文件只提供描述範本與組合規則，兩者不重述彼此的內容。
@@ -44,13 +44,13 @@ plugins/agentic-engineering/memory/     預存文獻，供專案勾選
 
 | 項目 | 提示詞預案 | 預存文獻 |
 |---|---|---|
-| 位置 | `docs/constitution/`、`docs/knowledge/`、`docs/guideline/` | `plugins/agentic-engineering/memory/` |
-| 內容 | 交給生成工作流的描述 | 生成並審閱後的憲章、知識與指南 |
+| 位置 | `docs/constitution/`、`docs/knowledge/`、`docs/guideline/`、`docs/convention/` | `plugins/agentic-engineering/memory/` |
+| 內容 | 交給生成工作流的描述 | 生成並審閱後的憲章、知識、指南與規約 |
 | 產生方式 | 依原則字典或指導文件撰寫 | 以本地技能 `/wf-preset-agentic-engineering-memory` 收錄 |
 | 使用者 | 本 repo 的生成工作流 | 專案的三層文獻工作流，依定義勾選複製 |
 
 + 憲章與知識的生成描述，檔名以 `-domain.md` 結尾，並於第一個一級標題之前寫明 `+ 領域 : <名稱>`；收錄預存時以此對應預存的領域。
-+ 預存的種類目前只有憲章、知識與指南，見[預存目錄](../plugins/agentic-engineering/memory/catalog.md)；規約工作流尚不支援預存。
++ 預存的種類有憲章、知識、指南與規約，見[預存目錄](../plugins/agentic-engineering/memory/catalog.md)；預存指南與規約依其 `+ 依據 :` 行記錄依賴，複製時一併帶入。
 + 規約綁定情境，實務上最常在專案中依設計需要重新產生；預存規約仍有必要，為同一方向提供一份標準，如[使用者介面設計](semantic-programming-with-ui-design.md)的《普普風樣式規約》。
 + 收錄預存後，遞增插件 `plugin.json` 的版本再提交。
 
@@ -129,7 +129,6 @@ flowchart LR
 
 | 缺口 | 說明 |
 |---|---|
-| 規約工作流不支援預存 | `convention/` 的預案無法收錄 |
 | 指導文件的審查尚未技能化 | 範本的修正與組合檢查以對話逐項確認（04） |
 | 編程技能尚未實作 | 預計實作於 `coding-agent`、`software-design` 插件，兩者目前只有規則檔；實作前無法做端到端的驗證，延伸文件的運作細則以其實作為準 |
 | 待補憲章條目的回補尚未技能化 | 以對話逐項確認後修訂原則字典（04）；測試、資安、響應式範式等缺口目前停留在延伸文件 |

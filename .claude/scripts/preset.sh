@@ -4,31 +4,32 @@
 # 用法 : preset.sh plan <檔案或目錄>...
 #        preset.sh import <檔案或目錄>...
 #        preset.sh validate [--hook] <檔案>...
-#        preset.sh annotate <指南檔案> <憲章或知識名稱>...
+#        preset.sh annotate <指南或規約檔案> <名稱>...
 #        preset.sh domains
 #        preset.sh hook
 #
 #   plan     : 分析要收錄至預存的已生成文獻，每行一筆，以 Tab 分隔 :
 #              動作、識別、名稱、來源、來源版本、預存版本、依賴、領域
-#     + 參數為文獻檔案或目錄；目錄名稱為 constitution、knowledge、guideline 時收錄其中的 .md，
-#       其餘目錄 ( 如 .claude/memory ) 收錄其下這三個子目錄的 .md；種類取自文獻所在的目錄名稱
+#     + 參數為文獻檔案或目錄；目錄名稱為 constitution、knowledge、guideline、convention 時收錄其中的 .md，
+#       其餘目錄 ( 如 .claude/memory ) 收錄其下這四個子目錄的 .md；種類取自文獻所在的目錄名稱
 #     + 識別為 <種類>/<代號>，代號為檔名，於同一種類內唯一；目標為 plugins/agentic-engineering/memory/<識別>.md
 #     + 動作 : new ( 預存不存在 )、overwrite ( 來源版本較新 )、skip ( 版本相同且內容一致 )
-#     + 依賴 : 指南 `+ 依據 :` 所列名稱對應的憲章或知識識別，以 `, ` 分隔；指南未記錄依據時為「未記錄」，
-#       憲章與知識為「—」；名稱以收錄後的預存憲章與預存知識的一級標題對應
+#     + 依賴 : 指南與規約 `+ 依據 :` 所列名稱對應的識別，以 `, ` 分隔；未記錄依據時為「未記錄」，
+#       憲章與知識為「—」；名稱以收錄後的預存文獻的一級標題對應 : 指南對應憲章或知識，規約對應指南、憲章或知識
 #     + 領域 : 領域參考源中對應到此識別的領域 ( 見 domains )；未對應時為「未對應」
-#     + 順序 : 憲章、知識、指南，同種類依代號排序
+#     + 順序 : 憲章、知識、指南、規約，同種類依代號排序
 #     + 有任一問題時不輸出計畫，於標準錯誤逐行列出問題並以結束代碼 1 結束 :
 #       無法判定種類、已位於預存目錄、代號格式錯誤、識別重複、缺少一級標題或版本行、版本格式錯誤、
 #       含待辦標記、版本相同但內容不同、版本較預存舊、依據無法對應或對應到多份、
-#       既有預存指南的依據於收錄後無法對應，以及 domains 的問題
+#       既有預存指南或規約的依據於收錄後無法對應，以及 domains 的問題
 #   import   : 依 plan 的分析結果複製 new 與 overwrite 的文獻；有任一問題時不複製任何檔案
 #   validate : 檢查預存文獻格式，每個問題輸出一行 `<檔案>: <問題>`
-#     + 檔案位於 plugins/agentic-engineering/memory/constitution/、guideline/ 或 knowledge/，檔名為代號格式
+#     + 檔案位於 plugins/agentic-engineering/memory/constitution/、guideline/、convention/ 或 knowledge/，檔名為代號格式
 #     + 含一級標題、含版本行 **Version** 或 **版本** ( 範本的繁體中文寫法 )
-#     + 指南若有 `+ 依據 :` 行，所列名稱皆恰為一份預存憲章或預存知識的一級標題；未記錄依據的指南可無此行
+#     + 指南或規約若有 `+ 依據 :` 行，所列名稱皆恰為一份可依據的預存文獻的一級標題；未記錄依據者可無此行
+#       可依據的種類 : 指南為憲章或知識，規約為指南、憲章或知識
 #     + 不含待辦標記 ( --hook 時略過，待辦標記須由人工補齊，不交由代理人自行填入 )
-#   annotate : 於預存指南的一級標題後寫入或取代 `+ 依據 : <名稱>, <名稱>`；名稱為預存憲章或預存知識的一級標題
+#   annotate : 於預存指南或規約的一級標題後寫入或取代 `+ 依據 : <名稱>, <名稱>`；名稱為可依據的預存文獻的一級標題
 #   domains  : 列出領域參考源的對應，每行一筆，以 Tab 分隔 : 識別、領域、描述檔；依描述檔與章節的順序
 #     + 領域參考源為生成預存所用的描述 docs/constitution/*-domain.md 與 docs/knowledge/*-domain.md
 #     + 描述檔第一個一級標題之前的 `+ 領域 : <名稱>` 為該檔所有章節的領域；工作流不執行一級標題之前的內容
@@ -47,14 +48,14 @@ set -u
 readonly USAGE='用法 : preset.sh plan <檔案或目錄>...
        preset.sh import <檔案或目錄>...
        preset.sh validate [--hook] <檔案>...
-       preset.sh annotate <指南檔案> <憲章或知識名稱>...
+       preset.sh annotate <指南或規約檔案> <名稱>...
        preset.sh domains
        preset.sh hook'
 readonly MEMORY_REL="plugins/agentic-engineering/memory"
 # 領域參考源 : 生成預存所用的描述檔
 readonly DOMAIN_SOURCES="docs/constitution/*-domain.md docs/knowledge/*-domain.md"
 # 收錄與輸出的種類順序 : 依賴在前
-readonly KINDS="constitution knowledge guideline"
+readonly KINDS="constitution knowledge guideline convention"
 readonly CODE_PATTERN='^[a-z0-9]+(-[a-z0-9]+)*$'
 readonly VERSION_PATTERN='^[0-9]+(\.[0-9]+){0,2}$'
 # 版本行 : 範本的 `**Version**:`，或其繁體中文寫法 `**版本**:`
@@ -108,7 +109,7 @@ relative_path() {
 }
 
 is_kind() {
-  case "$1" in constitution|knowledge|guideline) return 0 ;; esac
+  case "$1" in constitution|knowledge|guideline|convention) return 0 ;; esac
   return 1
 }
 
@@ -163,23 +164,41 @@ depends_names_of() {
   return 0
 }
 
-# 一級標題與名稱相同的預存憲章與預存知識數量
+# 種類可依據的種類 : 指南依據憲章或知識，規約依據指南、憲章或知識
+dependency_kinds() {
+  case "$1" in
+    guideline) printf 'constitution knowledge' ;;
+    convention) printf 'constitution knowledge guideline' ;;
+  esac
+}
+
+# 可依據的種類名稱，用於問題訊息
+dependency_label() {
+  case "$1" in
+    guideline) printf '憲章或知識' ;;
+    convention) printf '指南、憲章或知識' ;;
+  esac
+}
+
+# 一級標題與名稱相同、可作為該種類依據的預存數量 : 名稱、種類
 dependency_matches() {
-  local file heading count=0
-  for file in "$MEMORY_REL"/constitution/*.md "$MEMORY_REL"/knowledge/*.md; do
-    [ -f "$file" ] || continue
-    heading="$(heading_of "$file")" || continue
-    [ "$heading" = "$1" ] && count=$((count + 1))
+  local kind file heading count=0
+  for kind in $(dependency_kinds "$2"); do
+    for file in "$MEMORY_REL/$kind"/*.md; do
+      [ -f "$file" ] || continue
+      heading="$(heading_of "$file")" || continue
+      [ "$heading" = "$1" ] && count=$((count + 1))
+    done
   done
   printf '%s' "$count"
 }
 
-# 名稱恰對應一份預存憲章或預存知識時無輸出；否則輸出問題
+# 名稱恰對應一份可依據的預存時無輸出；否則輸出問題 : 名稱、種類
 dependency_problem() {
-  case "$(dependency_matches "$1")" in
+  case "$(dependency_matches "$1" "$2")" in
     1) ;;
-    0) printf '依據的憲章或知識不存在於預存：%s' "$1" ;;
-    *) printf '依據的名稱對應到多份預存憲章或知識：%s' "$1" ;;
+    0) printf '依據的%s不存在於預存：%s' "$(dependency_label "$2")" "$1" ;;
+    *) printf '依據的名稱對應到多份預存%s：%s' "$(dependency_label "$2")" "$1" ;;
   esac
 }
 
@@ -238,32 +257,35 @@ a_preset_version=()
 a_deps=()
 a_domain=()
 
-# 收錄後的預存憲章與知識 : 識別與名稱的平行陣列
+# 收錄後可作為依據的預存憲章、知識與指南 : 識別與名稱的平行陣列
 m_ref=()
 m_name=()
 
-# 名稱對應到的收錄後憲章或知識識別，每行一個
+# 名稱對應到的收錄後識別，每行一個 : 名稱、依據者的種類
 refs_of_name() {
-  local i
+  local i allowed
+  allowed=" $(dependency_kinds "$2") "
   for i in ${m_ref[@]+"${!m_ref[@]}"}; do
+    case "$allowed" in *" ${m_ref[$i]%%/*} "*) ;; *) continue ;; esac
     [ "${m_name[$i]}" = "$1" ] && printf '%s\n' "${m_ref[$i]}"
   done
 }
 
-# 將文獻的依據名稱對應為識別，結果存入 mapped ( 以 `, ` 分隔 )；問題加入 problems
+# 將文獻的依據名稱對應為識別，結果存入 mapped ( 以 `, ` 分隔 )；問題加入 problems : 檔案、種類
 # 不可於 $( ) 中呼叫，否則問題不會傳回
 mapped=""
 map_depends() {
-  local file="$1" name matches count
+  local file="$1" kind="$2" name matches count label
+  label="$(dependency_label "$kind")"
   mapped=""
   while IFS= read -r name; do
     [ -n "$name" ] || continue
-    matches="$(refs_of_name "$name")"
+    matches="$(refs_of_name "$name" "$kind")"
     count="$(printf '%s' "$matches" | grep -c .)"
     case "$count" in
       1) mapped="${mapped:+$mapped, }$matches" ;;
-      0) add_problem "$file: 依據的憲章或知識不在預存與本次收錄中：$name" ;;
-      *) add_problem "$file: 依據的名稱對應到多份憲章或知識：$name" ;;
+      0) add_problem "$file: 依據的${label}不在預存與本次收錄中：$name" ;;
+      *) add_problem "$file: 依據的名稱對應到多份${label}：$name" ;;
     esac
   done <<EOF
 $(depends_names_of "$file")
@@ -378,7 +400,7 @@ analyze() {
     code="${file##*/}"
     code="${code%.md}"
     if ! is_kind "$kind"; then
-      add_problem "$file: 不在 constitution/、knowledge/ 或 guideline/ 目錄，無法判定種類"
+      add_problem "$file: 不在 constitution/、knowledge/、guideline/ 或 convention/ 目錄，無法判定種類"
       continue
     fi
     case "$file" in
@@ -438,14 +460,14 @@ analyze() {
     a_domain+=("${domain:-未對應}")
   done
 
-  # 收錄後的憲章與知識 : 本次新增或覆寫者以來源為準，其餘沿用預存
+  # 收錄後可作為依據的憲章、知識與指南 : 本次新增或覆寫者以來源為準，其餘沿用預存
   for i in ${a_kind[@]+"${!a_kind[@]}"}; do
-    case "${a_kind[$i]}" in constitution|knowledge) ;; *) continue ;; esac
+    case "${a_kind[$i]}" in constitution|knowledge|guideline) ;; *) continue ;; esac
     case "${a_action[$i]}" in new|overwrite) ;; *) continue ;; esac
     m_ref+=("${a_kind[$i]}/${a_code[$i]}")
     m_name+=("${a_name[$i]}")
   done
-  for kind in constitution knowledge; do
+  for kind in constitution knowledge guideline; do
     for file in "$MEMORY_REL/$kind"/*.md; do
       [ -f "$file" ] || continue
       code="${file##*/}"
@@ -461,31 +483,33 @@ analyze() {
     done
   done
 
-  # 收錄的指南 : 依據對應為識別
+  # 收錄的指南與規約 : 依據對應為識別
   for i in ${a_kind[@]+"${!a_kind[@]}"}; do
-    [ "${a_kind[$i]}" = guideline ] || continue
+    case "${a_kind[$i]}" in guideline|convention) ;; *) continue ;; esac
     if depends_line_of "${a_source[$i]}" > /dev/null; then
-      map_depends "${a_source[$i]}"
+      map_depends "${a_source[$i]}" "${a_kind[$i]}"
       a_deps[$i]="${mapped:-—}"
     else
       a_deps[$i]="未記錄"
     fi
   done
 
-  # 未在本次收錄的既有預存指南 : 依據於收錄後仍須可對應
-  for file in "$MEMORY_REL"/guideline/*.md; do
-    [ -f "$file" ] || continue
-    code="${file##*/}"
-    case "$seen" in *" guideline/${code%.md} "*) continue ;; esac
-    map_depends "$file"
+  # 未在本次收錄的既有預存指南與規約 : 依據於收錄後仍須可對應
+  for kind in guideline convention; do
+    for file in "$MEMORY_REL/$kind"/*.md; do
+      [ -f "$file" ] || continue
+      code="${file##*/}"
+      case "$seen" in *" $kind/${code%.md} "*) continue ;; esac
+      map_depends "$file" "$kind"
+    done
   done
 }
 
-# 依處理順序列出分析結果的索引 : 憲章、知識、指南，同種類依代號排序
+# 依處理順序列出分析結果的索引 : 憲章、知識、指南、規約，同種類依代號排序
 ordered_indexes() {
   local i rank
   for i in ${a_kind[@]+"${!a_kind[@]}"}; do
-    case "${a_kind[$i]}" in constitution) rank=1 ;; knowledge) rank=2 ;; *) rank=3 ;; esac
+    case "${a_kind[$i]}" in constitution) rank=1 ;; knowledge) rank=2 ;; guideline) rank=3 ;; *) rank=4 ;; esac
     printf '%s\t%s\t%s\n' "$rank" "${a_code[$i]}" "$i"
   done | LC_ALL=C sort -t "$(printf '\t')" -k1,1n -k2,2 | cut -f3
 }
@@ -561,8 +585,9 @@ validate_file() {
   case "$file" in
     "$MEMORY_REL"/constitution/*.md) kind=constitution ;;
     "$MEMORY_REL"/guideline/*.md) kind=guideline ;;
+    "$MEMORY_REL"/convention/*.md) kind=convention ;;
     "$MEMORY_REL"/knowledge/*.md) kind=knowledge ;;
-    *) printf '%s: 不在預存目錄 %s/constitution/、guideline/ 或 knowledge/\n' "$file" "$MEMORY_REL"; return ;;
+    *) printf '%s: 不在預存目錄 %s/constitution/、guideline/、convention/ 或 knowledge/\n' "$file" "$MEMORY_REL"; return ;;
   esac
   code="${file##*/}"
   code="${code%.md}"
@@ -575,10 +600,10 @@ validate_file() {
   heading_of "$file" >/dev/null || printf '%s: 缺少一級標題\n' "$file"
   [[ "$(version_of "$file")" =~ ^[0-9] ]] || printf '%s: 缺少版本行 **Version** 或 **版本**\n' "$file"
 
-  if [ "$kind" = guideline ]; then
+  if [ "$kind" = guideline ] || [ "$kind" = convention ]; then
     while IFS= read -r name; do
       [ -n "$name" ] || continue
-      problem="$(dependency_problem "$name")"
+      problem="$(dependency_problem "$name" "$kind")"
       [ -z "$problem" ] || printf '%s: %s\n' "$file" "$problem"
     done <<EOF
 $(depends_names_of "$file")
@@ -615,18 +640,19 @@ do_validate() {
 
 do_annotate() {
   [ $# -ge 2 ] || usage_error "參數不足。"
-  local file name line tmp problem joined=""
+  local file kind name line tmp problem joined=""
   file="$(relative_path "$1")"
   shift
   case "$file" in
-    "$MEMORY_REL"/guideline/*.md) ;;
-    *) fail "僅能標註預存指南：$file" ;;
+    "$MEMORY_REL"/guideline/*.md) kind=guideline ;;
+    "$MEMORY_REL"/convention/*.md) kind=convention ;;
+    *) fail "僅能標註預存指南或預存規約：$file" ;;
   esac
   [ -f "$file" ] || fail "檔案不存在：$file"
   heading_of "$file" >/dev/null || fail "缺少一級標題：$file"
   for name in "$@"; do
     name="$(trim "$name")"
-    problem="$(dependency_problem "$name")"
+    problem="$(dependency_problem "$name" "$kind")"
     [ -z "$problem" ] || fail "$problem"
     joined="${joined:+$joined, }$name"
   done
@@ -666,7 +692,7 @@ do_hook() {
   path="${path//\\\\/\\}"
   path="$(relative_path "$path")"
   case "$path" in
-    "$MEMORY_REL"/constitution/*.md|"$MEMORY_REL"/guideline/*.md|"$MEMORY_REL"/knowledge/*.md) ;;
+    "$MEMORY_REL"/constitution/*.md|"$MEMORY_REL"/guideline/*.md|"$MEMORY_REL"/convention/*.md|"$MEMORY_REL"/knowledge/*.md) ;;
     *) return 0 ;;
   esac
   problems="$(validate_file "$path" hook)"
