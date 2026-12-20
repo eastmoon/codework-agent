@@ -24,7 +24,7 @@ plugins/agentic-engineering/memory/     預存文獻，供專案勾選
 | 文件 | 職責 | 現有文件 |
 |---|---|---|
 | `semantic-programming.md` | 方法本身：三層文獻的結構、流向、產出階段、延伸方式與知識文件；範例以撰寫程式說明 | [語意編程](semantic-programming.md) |
-| `semantic-programming-with-<領域>.md` | 應用領域的五個項目、方向的組合方式、產出階段、檢核方式與待補的憲章條目 | [程式設計](semantic-programming-with-program-design.md)、[使用者介面設計](semantic-programming-with-ui-design.md) |
+| `semantic-programming-with-<領域>.md` | 應用領域的五個項目、方向的組合方式、產出階段、檢核方式與待補的憲章與知識 | [程式設計](semantic-programming-with-program-design.md)、[使用者介面設計](semantic-programming-with-ui-design.md) |
 | `principles-dictionary-for-<學科>.md` | 逐條標示原則或知識、強度、學科歸屬與衝突仲裁 | [電腦科學](principles-dictionary-for-computer-science.md)、[人機互動設計](principles-dictionary-for-hci-design.md) |
 | `constitution/<學科>-domain.md` | 以字典中一個學科類型為原則的條目，組成憲章的生成描述 | 如 `constitution/coding-domain.md` |
 | `knowledge/<學科>-domain.md` | 以字典中一個學科類型為知識的條目，組成知識的生成描述 | 如 `knowledge/coding-domain.md` |
@@ -65,7 +65,7 @@ plugins/agentic-engineering/memory/     預存文獻，供專案勾選
 | 程式設計 | 軟體設計（SD）、程式編寫（CW）、程式摘要（SM）、軟體分析（SA-5.3） | 軟體工程（SE）、程式編寫中類型為知識的條目 |
 | 使用者介面設計 | 人機互動與傳播設計（HCI）、使用者介面工程（UIE） | 人機互動與傳播設計、使用者介面工程；插槽類別由指導文件定義 |
 
-+ 字典維持廣泛，使組合指南與規約時有較多參考來源；但只有類型為原則的條目能成為要求。測試與資安在字典中只有知識條目，因此列於延伸文件的待補憲章條目。
++ 字典維持廣泛，使組合指南與規約時有較多參考來源；但只有類型為原則的條目能成為要求。測試與資安在字典中只有知識條目，因此列於延伸文件的待補憲章與知識。
 + 對應關係記錄於兩處：生成文獻用到的條目，見指導文件的憲章條目分配；產出階段用到的條目，見延伸文件 04。
 + 專案依指導文件選用憲章。選用全部憲章時，與領域無關的「必須」條目也會成為強制約束。
 
@@ -84,7 +84,7 @@ flowchart LR
     P --> T
     T --> S["收錄預存"] --> U["專案選用"] --> C["編程技能產出"]
     T -. 範本缺口 .-> G
-    E -. 待補的憲章條目 .-> D
+    E -. 待補的憲章與知識 .-> D
     C -. 實踐回饋 .-> E
     C -. 實踐回饋 .-> G
 ```
@@ -93,8 +93,8 @@ flowchart LR
 |---|---|---|
 | 1. 原則字典 | `principles-dictionary-for-*.md` | `workkit-generate-semantic-document-of-principles-dictionary` |
 | 2. 憲章與知識的生成描述 | `constitution/`、`knowledge/` | 依字典的學科撰寫 |
-| 3. 延伸文件 | `semantic-programming-with-*.md` | 回答主文件 05 的五個項目 |
-| 4. 指導文件 | `guidance/*.md` | 以延伸文件為基礎，撰寫描述範本 |
+| 3. 延伸文件 | `semantic-programming-with-*.md` | `workkit-generate-semantic-document-of-extended-design`，依應用概念文件回答主文件 05 的五個項目 |
+| 4. 指導文件 | `guidance/*.md` | 同上，延伸文件審閱完畢後，以其為基礎撰寫描述範本 |
 | 5. 指南與規約的生成描述 | `guideline/`、`convention/` | 複製描述範本並取代待辦標記 |
 | 6. 試跑生成 | 本 repo `.claude/memory/` 下的文獻（不納入版本控管） | `wf-constitution`、`wf-knowledge`、`wf-guideline`、`wf-convention` |
 | 7. 收錄預存 | `plugins/agentic-engineering/memory/` | `/wf-preset-agentic-engineering-memory` |
@@ -104,10 +104,10 @@ flowchart LR
 流程不是單向的，下列回饋使缺口回到產生它的文件：
 
 + 試跑找出的範本缺口，回到指導文件修正後重新試跑。
-+ 延伸文件列出的待補憲章條目，回補原則字典，再重新產生憲章的生成描述。
++ 延伸文件列出的待補憲章與知識，回補原則字典，再重新產生憲章的生成描述。
 + 編程技能的產出是最終的驗證，其結果回饋延伸文件與指導文件。
 
-範本缺口的修正與待補憲章條目的回補，目前以對話逐項確認，尚未技能化。技能化時須保留審查與修訂的流程：先產出草稿與修訂建議，經審閱確認後才寫入文件，如原則字典技能先將草稿寫入快取，待使用者審閱完畢才寫入字典。
+延伸文件與指導文件由延伸文件技能各自產出草稿，經審閱完畢才寫入。待補憲章與知識的回補，由延伸文件技能列出回補計畫，經同意後產生增補來源，再交給原則字典技能整理與審閱；技能不直接修改字典。試跑找出的範本缺口，目前仍以對話逐項確認，尚未技能化；技能化時同樣須保留審查與修訂的流程：先產出草稿與修訂建議，經審閱確認後才寫入文件。
 
 ---
 
@@ -129,8 +129,8 @@ flowchart LR
 
 | 缺口 | 說明 |
 |---|---|
-| 指導文件的審查尚未技能化 | 範本的修正與組合檢查以對話逐項確認（04） |
+| 試跑的範本缺口尚未技能化 | 指導文件由延伸文件技能生成並審閱；試跑找出的缺口仍以對話逐項確認，再以 **詮釋** 重新執行技能（04） |
 | 編程技能尚未實作 | 預計實作於 `coding-agent`、`software-design` 插件，兩者目前只有規則檔；實作前無法做端到端的驗證，延伸文件的運作細則以其實作為準 |
-| 待補憲章條目的回補尚未技能化 | 以對話逐項確認後修訂原則字典（04）；測試、資安、響應式範式等缺口目前停留在延伸文件 |
+| 待補憲章與知識尚未回補 | 回補流程已由延伸文件技能與原則字典技能承接（04）；測試、資安、響應式範式等缺口尚未執行回補，目前停留在延伸文件 |
 | 預存指南 `guideline/python.md` 早於語言範式指南 | 須依目前的指導文件重新生成後再收錄 |
 | `guideline/` 尚無生成描述 | 指南預案尚未依指導文件建立 |
