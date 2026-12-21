@@ -58,7 +58,7 @@
 | 文件 | 承接的憲章條目 |
 |---|---|
 | [ALLOCATION_DOCUMENT_1] | [ALLOCATION_ENTRIES_1] |
-<!-- Example: | 模組規約 | SD-2.7、SD-2.8 ●、SD-2.9 | ；條目只有細則為必須時，寫為「CW-5.5（持有鎖期間的 I/O 為 ●）」 -->
+<!-- Example: | 模組規約 | SD-2.7、SD-2.8 ●、SD-2.9 | ；條目只有細則為必須時，寫為「CW-5.5（持有鎖期間的 I/O 為 ●）」；依面向分配時，同一條目的各面向分別列於承接的文件，寫為「HCI-1.6 ●（對比門檻）」 -->
 
 + [ALLOCATION_RULE]
 + [UNALLOCATED_ENTRIES]
