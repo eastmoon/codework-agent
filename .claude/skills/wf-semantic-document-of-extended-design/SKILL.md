@@ -1,6 +1,6 @@
 ---
-name: "workkit-generate-semantic-document-of-extended-design"
-description: 依據應用概念文件補全語意編程的延伸文件，再以延伸文件生成指導文件，並於結束時詢問是否將待補的憲章與知識回補至最相依的原則字典；於將三層文獻套用至新的應用領域，或修訂既有延伸文件與指導文件時使用；需已有主文件與原則字典；兩份文件的草稿先寫入快取，各自經使用者審閱完畢才寫入；整理原則字典本身時改用 workkit-generate-semantic-document-of-principles-dictionary。
+name: "wf-semantic-document-of-extended-design"
+description: 依據應用概念文件補全語意編程的延伸文件，再以延伸文件生成指導文件，並於結束時詢問是否將待補的憲章與知識回補至最相依的原則字典；於將三層文獻套用至新的應用領域，或修訂既有延伸文件與指導文件時使用；需已有主文件與原則字典；兩份文件的草稿先寫入快取，各自經使用者審閱完畢才寫入；整理原則字典本身時改用 wf-semantic-document-of-principles-dictionary。
 allowed-tools: Read, Write, Glob, Grep, Bash(cp -- *)
 user-invocable: true
 disable-model-invocation: true
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## 規範
 
-+ 降低幻覺規範 : `${CLAUDE_PLUGIN_ROOT}/rules/reduce-hallucination.md`
++ 降低幻覺規範 : `plugins/agentic-engineering/rules/reduce-hallucination.md`
   - 知識邊界與零外推原則適用於兩份文件的內容：領域的邏輯只取自應用概念文件、舊版延伸文件與指導文件、輸入的 **詮釋** 與審閱時的 **調整**；主文件只提供結構與規則，原則字典只提供條目；指導文件另取自寫入的延伸文件與生成技能的輸入格式。
   - 引用的條目編號須存在於原則字典，引用時的類型與強度依字典；不得引用字典沒有的條目，也不得將知識條目當作要求的依據。
   - 框架版本、法規、外部標準等會隨時間改變的外部事實，只沿用上述來源的寫法，不依模型的記憶補寫，記入外部事實清單，於總結列出供查證。
@@ -46,7 +46,7 @@ $ARGUMENTS
   - EXTENSION_GUIDANCE_FOLDER : 為 {{EXTENSION_GUIDANCE_PATH}} 檔案所在的目錄
 + EXTENSION_DICTIONARY_PATHS : 為 {{ARGUMENTS}} 中的 **原則字典** 路徑，可為多個；為空時以搜尋工具列出 `{{EXTENSION_DOCUMENT_FOLDER}}/principles-dictionary-for-*.md`，依檔名排序
   - 若任一指定路徑的檔案不存在 → 停止進程 → 列印 `⛔ 原則字典不存在。`，並列出該路徑
-  - 若 {{EXTENSION_DICTIONARY_PATHS}} 為空 → 停止進程 → 列印 `⛔ 找不到原則字典，請先以 workkit-generate-semantic-document-of-principles-dictionary 建立。`
+  - 若 {{EXTENSION_DICTIONARY_PATHS}} 為空 → 停止進程 → 列印 `⛔ 找不到原則字典，請先以 wf-semantic-document-of-principles-dictionary 建立。`
 + EXTENSION_DESC : 為 {{ARGUMENTS}} 中的 **詮釋**，補充應用概念文件未寫明的內容，例如方向與情境、方向的組合方式、條目的承接文件、回補的字典，或要求重寫特定章節；選填
 + EXTENSION_SKILL_NAME : `${CLAUDE_SKILL_DIR}` 的最後一層目錄名稱，轉為小寫，`a-z`、`0-9` 以外的字元改為 `-`，並去除首尾的 `-`
 + EXTENSION_CACHE_DIR : `${CLAUDE_PROJECT_DIR}/.claude/cache/{{EXTENSION_SKILL_NAME}}`，路徑分隔符號統一為 `/`
@@ -207,7 +207,7 @@ $ARGUMENTS
 
 + 依樣板 `template-guidance.md` 撰寫指導文件草稿，將寫入的延伸文件展開為生成技能所需的描述範本：
   - 領域的內容只取自延伸文件與舊版指導文件；延伸文件已說明的設計理由不重述，以「見延伸文件 0N」引用。
-  - 描述範本的格式依 `${CLAUDE_PLUGIN_ROOT}/skills/wf-guideline/README.md` 與 `${CLAUDE_PLUGIN_ROOT}/skills/wf-convention/README.md` 的「來源文件格式」，以及 `${CLAUDE_PLUGIN_ROOT}/skills/workkit-generate-guideline/README.md` 與 `${CLAUDE_PLUGIN_ROOT}/skills/workkit-generate-convention/README.md` 開頭的輸入格式與注意事項；樣板與這些格式不一致時，以這些格式為準。
+  - 描述範本的格式依 `plugins/agentic-engineering/skills/wf-guideline/README.md` 與 `plugins/agentic-engineering/skills/wf-convention/README.md` 的「來源文件格式」，以及 `plugins/agentic-engineering/skills/workkit-generate-guideline/README.md` 與 `plugins/agentic-engineering/skills/workkit-generate-convention/README.md` 開頭的輸入格式與注意事項；樣板與這些格式不一致時，以這些格式為準。
 + 定位與方向 ( 01、02 ) : 取自延伸文件 01 至 03；每個軸一列。適用邊界取自延伸文件，以及 {{EXTENSION_GUIDANCE_FOLDER}} 中其他指導文件的文件標題與 01。
 + 文件清單與生成順序 ( 03 ) : 延伸文件 02 的每份知識、指南與規約一列，依賴依延伸文件 03 的文獻流向；被其他文件依賴的類型為必要，缺少時的後果依主文件 06 的來源角色寫出。生成步驟依樣板，延伸文件 03 有核對步驟時加入。
 + 憲章條目分配 ( 03 ) :
@@ -225,7 +225,7 @@ $ARGUMENTS
   - 規約參考本文件的指南時，名稱為該指南的類型，路徑沿用該指南描述範本的輸出文件寫法；一份描述範本參考多種指南時，代號加上指南類型以區分。
   - 04 的撰寫規則依其「適用」欄寫入對應的描述範本，{{EXTENSION_ALLOCATION}} 寫入參考該憲章的每一份描述範本，皆寫於詮釋段落，不能只寫在 04 ( 主文件 05「規則寫入範本」 )。
   - 參考文件段落的每個名稱，皆於詮釋段落以相同名稱指名；未被指名的文件不會載入。
-  - 指南描述範本參考多份憲章時，依 `${CLAUDE_PLUGIN_ROOT}/skills/workkit-generate-guideline/README.md`「多份憲章」寫明每個章節的條目來源與取用範圍；承接的條目屬於哪個章節，延伸文件與調整未寫明時，比對條目的陳述與章節的內容決定，於步驟 6 列出供確認；比對不到時記入 {{EXTENSION_GAPS}}，類別為「來源不足」。
+  - 指南描述範本參考多份憲章時，依 `plugins/agentic-engineering/skills/workkit-generate-guideline/README.md`「多份憲章」寫明每個章節的條目來源與取用範圍；承接的條目屬於哪個章節，延伸文件與調整未寫明時，比對條目的陳述與章節的內容決定，於步驟 6 列出供確認；比對不到時記入 {{EXTENSION_GAPS}}，類別為「來源不足」。
   - 指南名稱、輸出文件、方向、情境等每個專案不同的內容，以 `TODO(<代號>): <說明>` 標記，說明附上取自延伸文件的範例；其餘內容寫為定稿，不留待辦標記。
   - 尚未補滿的缺陷，在描述範本的對應處寫為 `TODO(GAP_<缺陷序號>): 待補充：<須補充的內容>`，使 07 組合檢查與工作流的待辦標記檢查能攔下；只寫「待補充」不屬於待辦標記，會被當成要求。承接文件為「待補充」的條目，於每一份參考其所屬憲章的描述範本的 [ALLOCATION_INSTRUCTION] 處寫入此標記。無法決定對應的描述範本時 ( 如沒有描述範本參考該憲章 )，寫入每一份描述範本，使缺陷補滿前每份描述範本都會被攔下。描述範本以外的內容寫為「待補充：<須補充的內容>」。
   - 07 的項目依其「補入前」的處理寫入或排除，作為撰寫規則時不寫為條目，也不附條目編號。
@@ -295,7 +295,7 @@ $ARGUMENTS
   - 回覆 **回補** 而有項目未寫入 ( 「未定」或「缺內容」 ) 時，列出這些項目與原因，並提示可於下次執行時以 **詮釋** 指定字典、學科與章節，或補充內容。
   - 有寫入的增補來源時，列出 {{SUPPLEMENT_RESULTS}}，以及每本字典的整理指令：
     ```markdown
-    /agentic-engineering:workkit-generate-semantic-document-of-principles-dictionary
+    /wf-semantic-document-of-principles-dictionary
     + 輸出文件 : <字典路徑>
     + 增補來源 : <增補來源路徑>
     ```

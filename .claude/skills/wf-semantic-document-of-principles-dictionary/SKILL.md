@@ -1,5 +1,5 @@
 ---
-name: "workkit-generate-semantic-document-of-principles-dictionary"
+name: "wf-semantic-document-of-principles-dictionary"
 description: 依據學科知識地圖將原則與知識混雜的內容整理為原則字典，逐條標示原則或知識、強度、學科歸屬與衝突仲裁；於建立或修訂原則字典時使用；需逐字列出來源文件或已有舊版字典；草稿先寫入快取，經使用者審閱完畢才寫入輸出文件，再經同意拆分為憲章與知識的文獻預案；撰寫單份憲章或知識文件時改用 workkit-generate-constitution 或 workkit-generate-knowledge。
 allowed-tools: Read, Write, Glob, Bash(rm -- *)
 user-invocable: true
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## 規範
 
-+ 降低幻覺規範 : `${CLAUDE_PLUGIN_ROOT}/rules/reduce-hallucination.md`
++ 降低幻覺規範 : `plugins/agentic-engineering/rules/reduce-hallucination.md`
   - 知識邊界與零外推原則適用於條目的範圍與仲裁：不增補來源文件、增補來源、舊版字典、輸入的 **詮釋** 與審閱時的 **調整** 未提及的原則或知識，仲裁只取自上述內容的文字；文獻預案的條目只取自寫入的字典。
   - 類型、強度、學科歸屬與衝突的判定，可依該概念通行的性質與違反後果推論；除步驟 3 明定記入待確認的情況外，推論所依據的情境或後果來源未寫明，且依該概念另一種常見的使用情境會得出不同判定時，才記入待確認。
   - 步驟 3.8 所列的補充 ( 理由、適用邊界、出處 ) 與事實修正，是本技能明定的例外，不受「不加入額外脈絡說明」限制；皆記入變更記錄，於步驟 6 列出供使用者審閱。
@@ -299,8 +299,8 @@ $ARGUMENTS
 + PRESET_CONSTITUTION_DIR : `{{DICTIONARY_DOCUMENT_FOLDER}}/constitution`，憲章文獻預案的目錄
 + PRESET_KNOWLEDGE_DIR : `{{DICTIONARY_DOCUMENT_FOLDER}}/knowledge`，知識文獻預案的目錄
 + 讀取下列檔案，作為文獻預案的格式依據：
-  - `${CLAUDE_PLUGIN_ROOT}/skills/wf-constitution/README.md` 的「來源文件格式」與 `${CLAUDE_PLUGIN_ROOT}/skills/wf-constitution/definition.md`
-  - `${CLAUDE_PLUGIN_ROOT}/skills/wf-knowledge/README.md` 的「來源文件格式」與 `${CLAUDE_PLUGIN_ROOT}/skills/wf-knowledge/definition.md`
+  - `plugins/agentic-engineering/skills/wf-constitution/README.md` 的「來源文件格式」與 `plugins/agentic-engineering/skills/wf-constitution/definition.md`
+  - `plugins/agentic-engineering/skills/wf-knowledge/README.md` 的「來源文件格式」與 `plugins/agentic-engineering/skills/wf-knowledge/definition.md`
   - 樣板 `${CLAUDE_SKILL_DIR}/preset-constitution.md` 與 `${CLAUDE_SKILL_DIR}/preset-knowledge.md`；樣板與來源文件格式不一致時，以來源文件格式為準。
 + 以搜尋工具列出 {{PRESET_CONSTITUTION_DIR}} 與 {{PRESET_KNOWLEDGE_DIR}} 中的 `*.md`，並讀取每個檔案：
   - PRESET_OWNED : 第一行以 `<!-- 憲章文獻預案 : 依據 {{DICTIONARY_DOCUMENT_PATH}}「` 或 `<!-- 知識文獻預案 : 依據 {{DICTIONARY_DOCUMENT_PATH}}「` 開頭的檔案，為本字典先前拆分的預案；「」內為其學科名稱。這些檔案的全文作為舊版。

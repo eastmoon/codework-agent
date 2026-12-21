@@ -1,6 +1,8 @@
 ## 延伸文件生成工具
 
-使用 `/agentic-engineering:workkit-generate-semantic-document-of-extended-design`，依據應用概念文件補全語意編程的延伸文件，再以延伸文件生成指導文件，並於結束時詢問是否將待補的憲章與知識回補至最相依的原則字典；於將三層文獻套用至新的應用領域，或修訂既有延伸文件與指導文件時使用；兩份文件的草稿先寫入快取，各自經審閱完畢才寫入；整理原則字典本身時改用 [`workkit-generate-semantic-document-of-principles-dictionary`](../workkit-generate-semantic-document-of-principles-dictionary/README.md)。
+本專案維護語意編程文件用的本地技能，不隨插件發佈；僅於本 repo 工作時可用。
+
+使用 `/wf-semantic-document-of-extended-design`，依據應用概念文件補全語意編程的延伸文件，再以延伸文件生成指導文件，並於結束時詢問是否將待補的憲章與知識回補至最相依的原則字典；於將三層文獻套用至新的應用領域，或修訂既有延伸文件與指導文件時使用；兩份文件的草稿先寫入快取，各自經審閱完畢才寫入；整理原則字典本身時改用 [`wf-semantic-document-of-principles-dictionary`](../wf-semantic-document-of-principles-dictionary/README.md)。
 
 主文件 `semantic-programming.md` 的「延伸至其他領域」要求套用至一個領域時，依序建立原則字典與憲章、知識、延伸文件、指導文件，再試跑生成。本工具負責其中的延伸文件與指導文件：
 
@@ -10,7 +12,7 @@
 + 工具只依格式展開、找出展開時的邏輯缺陷，缺陷由使用者回答補滿；兩份文件的邏輯都來自使用者的輸入。
 
 ```markdown
-/agentic-engineering:workkit-generate-semantic-document-of-extended-design
+/wf-semantic-document-of-extended-design
 + 延伸文件 : [主文件目錄下的 semantic-programming-with-<名稱>.md]
 + 應用概念文件 : [一或多個路徑]
 + 指導文件 : [選填，預設為 <延伸文件目錄>/guidance/<名稱>.md]
@@ -54,7 +56,7 @@
 + 為了與調整一致而連帶修改的內容，標示為「依調整推導」，重新列出時寫明修改前後的內容。
 + 補滿的缺陷不從審閱記錄移除，標示為「已補滿」與補滿它的調整，以便追溯；只補滿一部分時標示為「部分補滿」，並寫明其餘部分的去處。
 + 審閱指導文件時的回答涉及延伸文件，會先修正並重新寫入延伸文件，再寫入指導文件。
-+ 快取目錄 `.claude/cache/workkit-generate-semantic-document-of-extended-design/`，每次執行覆寫，只保留最近一次：
++ 快取目錄 `.claude/cache/wf-semantic-document-of-extended-design/`，每次執行覆寫，只保留最近一次：
   - `prompt.md`：本次呼叫技能的完整輸入
   - `extension-original.md`、`guidance-original.md`：舊版的備份，可用於還原；無舊版時為空
   - `extension-draft.md`、`guidance-draft.md`：兩份文件的草稿
@@ -81,7 +83,7 @@
 + 憲章條目分配依主文件 05：每個條目只由一份文件承接，強制約束皆須有文件承接；延伸文件無法決定承接文件的條目，以字典章節合併為缺陷詢問，強度為必須的條目只詢問承接的文件。
 + 生成指導文件時發現延伸文件漏寫、但依其已寫明的內容即可確定的項目，補入延伸文件並於審閱指導文件時列出修改前後；須取自其他來源者列為缺陷。
 + 撰寫規則依其適用範圍寫入對應描述範本的詮釋段落，因為生成技能只看得到單一描述；適用範圍取自樣板的固定行、來源寫明的文件或章節，或依據條目的承接文件，無法決定時列為來源不足。
-+ 參考文件段落的每個名稱都須在詮釋段落指名，否則不會載入；指南參考多份憲章時，依[指南生成工具](../workkit-generate-guideline/README.md)的「多份憲章」寫明每個章節的條目來源；條目屬於哪個章節未寫明時，比對條目與章節的內容決定並於審閱時列出確認，比對不到才列為來源不足。
++ 參考文件段落的每個名稱都須在詮釋段落指名，否則不會載入；指南參考多份憲章時，依[指南生成工具](../../../plugins/agentic-engineering/skills/workkit-generate-guideline/README.md)的「多份憲章」寫明每個章節的條目來源；條目屬於哪個章節未寫明時，比對條目與章節的內容決定並於審閱時列出確認，比對不到才列為來源不足。
 + 描述範本中每個專案不同的內容以 `TODO(<代號>)` 標記，由使用者複製後填寫。
 
 ## 回補原則字典
@@ -101,9 +103,9 @@
 + 字典以 **增補來源** 整理時，只新增或重新判定配對的條目，其餘條目不列為「來源未再提及」：
 
 ```markdown
-/agentic-engineering:workkit-generate-semantic-document-of-principles-dictionary
+/wf-semantic-document-of-principles-dictionary
 + 輸出文件 : docs/principles-dictionary-for-hci-design.md
-+ 增補來源 : .claude/cache/workkit-generate-semantic-document-of-extended-design/supplement-principles-dictionary-for-hci-design.md
++ 增補來源 : .claude/cache/wf-semantic-document-of-extended-design/supplement-principles-dictionary-for-hci-design.md
 ```
 
 字典審閱完畢後，拆分文獻預案並以 `wf-constitution`、`wf-knowledge` 生成憲章與知識，再重新執行本工具，更新延伸文件 07 與指導文件的條目分配。
@@ -113,7 +115,7 @@
 以使用者介面設計的構想筆記建立延伸文件與指導文件：
 
 ```markdown
-/agentic-engineering:workkit-generate-semantic-document-of-extended-design
+/wf-semantic-document-of-extended-design
 + 延伸文件 : docs/semantic-programming-with-ui-design.md
 + 應用概念文件 : docs/notes/ui-design-in-3-layer-documents.md
 + 指導文件 : docs/guidance/user-interface-design.md

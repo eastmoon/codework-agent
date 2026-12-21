@@ -91,9 +91,9 @@ flowchart LR
 
 | 步驟 | 產出 | 執行方式 |
 |---|---|---|
-| 1. 原則字典 | `principles-dictionary-for-*.md` | `workkit-generate-semantic-document-of-principles-dictionary` |
+| 1. 原則字典 | `principles-dictionary-for-*.md` | `/wf-semantic-document-of-principles-dictionary` |
 | 2. 憲章與知識的生成描述 | `constitution/`、`knowledge/` | 依字典的學科撰寫 |
-| 3. 延伸文件 | `semantic-programming-with-*.md` | `workkit-generate-semantic-document-of-extended-design`，依應用概念文件回答主文件 05 的五個項目 |
+| 3. 延伸文件 | `semantic-programming-with-*.md` | `/wf-semantic-document-of-extended-design`，依應用概念文件回答主文件 05 的五個項目 |
 | 4. 指導文件 | `guidance/*.md` | 同上，延伸文件審閱完畢後，以其為基礎撰寫描述範本 |
 | 5. 指南與規約的生成描述 | `guideline/`、`convention/` | 複製描述範本並取代待辦標記 |
 | 6. 試跑生成 | 本 repo `.claude/memory/` 下的文獻（不納入版本控管） | `wf-constitution`、`wf-knowledge`、`wf-guideline`、`wf-convention` |

@@ -1,11 +1,13 @@
 ## 原則字典生成工具
 
-使用 `/agentic-engineering:workkit-generate-semantic-document-of-principles-dictionary`，依據學科知識地圖將原則與知識混雜的內容整理為原則字典，逐條標示原則或知識、強度、學科歸屬與衝突仲裁；於建立或修訂原則字典時使用；草稿先寫入快取，經審閱完畢才寫入輸出文件，再經同意拆分為憲章與知識的文獻預案；撰寫單份憲章或知識文件時改用 [`workkit-generate-constitution`](../workkit-generate-constitution/README.md) 或 [`workkit-generate-knowledge`](../workkit-generate-knowledge/README.md)。
+本專案維護語意編程文件用的本地技能，不隨插件發佈；僅於本 repo 工作時可用。
 
-學科知識地圖常把「須遵循的原則」與「須理解的原理」寫在同一層條列，例如在 SOLID 旁列出 CAP 定理，或在描述熔斷機制時夾帶「應設定超時」的要求，也常把條目放在不屬於它的學科。原則字典把它們拆成可引用的條目，作為 `wf-constitution` 與 `wf-knowledge` 的上游來源：憲章定義引用字典的原則章節，知識定義引用字典的知識章節。原則與知識的區分見 [知識文件](../../README.md#知識文件)。
+使用 `/wf-semantic-document-of-principles-dictionary`，依據學科知識地圖將原則與知識混雜的內容整理為原則字典，逐條標示原則或知識、強度、學科歸屬與衝突仲裁；於建立或修訂原則字典時使用；草稿先寫入快取，經審閱完畢才寫入輸出文件，再經同意拆分為憲章與知識的文獻預案；撰寫單份憲章或知識文件時改用 [`workkit-generate-constitution`](../../../plugins/agentic-engineering/skills/workkit-generate-constitution/README.md) 或 [`workkit-generate-knowledge`](../../../plugins/agentic-engineering/skills/workkit-generate-knowledge/README.md)。
+
+學科知識地圖常把「須遵循的原則」與「須理解的原理」寫在同一層條列，例如在 SOLID 旁列出 CAP 定理，或在描述熔斷機制時夾帶「應設定超時」的要求，也常把條目放在不屬於它的學科。原則字典把它們拆成可引用的條目，作為 `wf-constitution` 與 `wf-knowledge` 的上游來源：憲章定義引用字典的原則章節，知識定義引用字典的知識章節。原則與知識的區分見 [知識文件](../../../plugins/agentic-engineering/README.md#知識文件)。
 
 ```markdown
-/agentic-engineering:workkit-generate-semantic-document-of-principles-dictionary
+/wf-semantic-document-of-principles-dictionary
 + 輸出文件 : [指定檔案目錄與檔案名稱]
 + 來源文件 : [一或多個學科知識地圖的路徑]
 + 增補來源 : [選填，為既有字典新增條目的來源]
@@ -19,7 +21,7 @@
 + 此技能僅能由使用者以指令叫用，模型不會自行觸發；技能本身也不叫用其他技能或子代理人，字典與文獻預案產出後，由使用者另行執行下游工作流。
 + **輸出文件** 為必要資訊不可為空；檔案已存在時，以舊版字典為參考基礎，既有條目保留編號；審閱完畢前不寫入。
 + **來源文件** 須逐字列出，未列出的檔案不讀取；輸出文件不存在時為必要資訊。只修訂既有字典時可省略，例如以新的判定規則重新整理舊版。
-+ **增補來源** 只能用於既有字典，格式與來源文件相同，學科與章節依名稱對應字典；其中的陳述只用於新增條目，或重新判定配對到的既有條目，其餘條目不因此列為「來源未再提及」。延伸文件生成工具 [`workkit-generate-semantic-document-of-extended-design`](../workkit-generate-semantic-document-of-extended-design/README.md) 回補待補的憲章條目時，產生這類檔案。
++ **增補來源** 只能用於既有字典，格式與來源文件相同，學科與章節依名稱對應字典；其中的陳述只用於新增條目，或重新判定配對到的既有條目，其餘條目不因此列為「來源未再提及」。延伸文件生成工具 [`wf-semantic-document-of-extended-design`](../wf-semantic-document-of-extended-design/README.md) 回補待補的憲章條目時，產生這類檔案。
 + **學科** 的代號為 2 至 3 個大寫英文字母，`AR` 保留給衝突與仲裁；未提供時以來源文件的標題為學科並自訂代號，於審閱時列出供確認。
   - **範圍** 描述該學科約束或描述的對象，是判定條目是否放錯學科的依據；未提供時取來源中該學科標題下的說明文字，皆無時不判定學科歸屬。
 + **詮釋** 可指定只整理特定學科、主定義或條目所在的學科、提供衝突的仲裁依據，或要求重新判定、刪除條目；字典不自行決定仲裁，未提供依據的衝突以 `TODO(ARBITRATION)` 標記。
@@ -38,7 +40,7 @@
 + 調整視同使用者的判定，優先於技能的判定規則；受影響的條目仍會同步更新情態用語、編號與引用。例：`調整：FD-1.6 強度改為建議；DE-1.2 移至前端開發領域；待確認第 3 項確認`。
 + 待確認項目在審閱時編有序號，序號於審閱期間固定；調整處理或明確確認的項目不寫入字典的「待確認」段落，審閱完畢時仍未處理的項目才寫入。
 + 調整改變強度時，陳述的情態用語與適用邊界一併更新，例如改為必須時移除與必須矛盾的例外。
-+ 快取目錄 `.claude/cache/workkit-generate-semantic-document-of-principles-dictionary/`，每次執行覆寫，只保留最近一次：
++ 快取目錄 `.claude/cache/wf-semantic-document-of-principles-dictionary/`，每次執行覆寫，只保留最近一次：
   - `prompt.md`：本次呼叫技能的完整輸入
   - `original.md`：舊版字典的備份，可用於還原；無舊版時為空
   - `draft.md`：字典草稿
@@ -46,7 +48,7 @@
 
 ## 文獻預案
 
-字典寫入後，技能列出拆分計畫，詢問是否將字典拆分為憲章與知識的文獻預案。文獻預案是 [`wf-constitution`](../wf-constitution/README.md) 與 [`wf-knowledge`](../wf-knowledge/README.md) 的來源文件，格式依兩者的「來源文件格式」：
+字典寫入後，技能列出拆分計畫，詢問是否將字典拆分為憲章與知識的文獻預案。文獻預案是 [`wf-constitution`](../../../plugins/agentic-engineering/skills/wf-constitution/README.md) 與 [`wf-knowledge`](../../../plugins/agentic-engineering/skills/wf-knowledge/README.md) 的來源文件，格式依兩者的「來源文件格式」：
 
 | 回覆 | 處理 |
 |---|---|
@@ -111,7 +113,7 @@
 呼叫：
 
 ```markdown
-/agentic-engineering:workkit-generate-semantic-document-of-principles-dictionary
+/wf-semantic-document-of-principles-dictionary
 + 輸出文件 : `docs/principles-dictionary.md`
 + 來源文件 : `docs/maps/backend.md`
 + 學科 :
