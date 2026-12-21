@@ -75,7 +75,7 @@
   - SE-3.1 版本控制與協作 : Git 底層物件模型（Blob、Tree、Commit、DAG 有向無環圖）、分支策略（Trunk-Based Development、GitHub Flow）。
   - SE-3.2 自動化測試金字塔 : 單元測試（隔離外部依賴、Mock/Stub）、整合測試、端對端測試（E2E）、契約測試（Contract Testing），以及測試驅動開發（TDD）的「紅－綠－重構」循環。
   - SE-3.3 CI/CD 持續整合與部署 : 不可變基礎設施（Immutable Infrastructure）、藍綠部署（Blue-Green）、金絲雀發布（Canary Release）與功能開關（Feature Flags）。
-  - SE-3.4 可觀測性三大支柱（Observability） : 指標、日誌與分散式追蹤三類觀測資料。
+  - SE-3.4 可觀測性三大支柱（Observability） : 指標、日誌與分散式追蹤三類觀測資料：
     + 子條目 :
       - Metrics（指標） : 聚合數值監控（延遲、流量、錯誤率、飽和度，即四大黃金訊號）。
       - Logs（日誌） : 結構化離散事件紀錄。
