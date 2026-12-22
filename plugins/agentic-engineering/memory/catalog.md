@@ -4,7 +4,7 @@
 
 + 代號 : 小寫英數與 `-`，於同一種類內唯一；不同種類可使用相同代號。
 + 種類 : `constitution`、`guideline`、`convention` 或 `knowledge`；複製至專案的 `.claude/memory/<種類>/`。
-+ 領域 : 預存所屬的領域，不寫入預存文獻；收錄時取自本 repo 生成預存所用的描述 `docs/constitution/*-domain.md`、`docs/knowledge/*-domain.md` 開頭的 `+ 領域 :`，依章節的輸出文件對應；不來自描述的預存沿用既有的值，未分類時為 `—`。記憶定義範本的預存勾選清單依此欄分組，領域依本表中首次出現的順序排列，未標示者列於「未分類」之下。
++ 領域 : 預存所屬的領域，不寫入預存文獻；收錄時取自本 repo 生成預存所用的描述 `docs/constitution/*-domain.md`、`docs/knowledge/*-domain.md`、`docs/guideline/*.md` 開頭的 `+ 領域 :`，依章節的輸出文件對應；不來自描述的預存沿用既有的值，未分類時為 `—`。記憶定義範本的預存勾選清單依此欄分組，領域依本表中首次出現的順序排列，未標示者列於「未分類」之下。
 + 識別 : `<種類>/<代號>`，即檔案路徑去除 `.md`；依賴欄與預存記憶腳本 `shell/memory.sh` 以識別指稱預存。
 + 檔案 : 相對於插件 `memory/` 目錄的路徑。
 + 依賴 : 以 `,` 分隔的識別；無依賴時為 `—`。取自預存指南與預存規約一級標題後的 `+ 依據 : <名稱>, ...`，對應為名稱相同的預存文獻：指南對應憲章或知識，規約對應指南、憲章或知識；複製或改寫時，依賴的預存一併複製。
@@ -22,7 +22,6 @@
 | `fault-tolerance-evolvability-and-simplicity` | constitution | 軟體設計領域 | 容錯、可演進性與簡潔性原理憲章 | `constitution/fault-tolerance-evolvability-and-simplicity.md` | — | 為失敗而設計、冪等性、可測試性、可觀測性與 KISS、YAGNI、DRY，及全面容錯與適度設計、預留擴充與不預先抽象的取捨 |
 | `interface-contract-and-abstraction-design` | constitution | 軟體設計領域 | 介面、契約與抽象設計原理憲章 | `constitution/interface-contract-and-abstraction-design.md` | — | 資訊隱藏與封裝、契約式設計、最小驚訝原則、CQS、CQRS 與 Postel 法則，及寬容輸入與快速失敗的取捨 |
 | `module-component-and-object-oriented-design` | constitution | 軟體設計領域 | 模組、元件與物件導向設計原理憲章 | `constitution/module-component-and-object-oriented-design.md` | — | 高內聚低耦合、SRP、OCP、LSP、ISP、DIP、包內聚三原則、無環依賴、穩定依賴與穩定抽象、組合優於繼承與迪米特法則 |
-| `single-responsibility` | constitution | 軟體設計領域 | 單一職責原則憲章 | `constitution/single-responsibility.md` | — | 範例；職責界定、變更理由與拆分時機 |
 | `system-architecture-and-macro-structure` | constitution | 軟體設計領域 | 系統架構與巨觀結構原理憲章 | `constitution/system-architecture-and-macro-structure.md` | — | 關注點分離、分層與依賴方向控制、限界上下文與模組化邊界及架構權衡與適度設計 |
 | `clean-code-and-readability` | constitution | 程式編寫領域 | 整潔程式碼與可讀性原理憲章 | `constitution/clean-code-and-readability.md` | — | 意圖導向命名、童子軍規則、早返回衛語句、單一抽象層級、解釋性變數與自我文件化註解 |
 | `code-smell-detection-and-refactoring` | constitution | 程式編寫領域 | 程式碼壞味道識別與重構原理憲章 | `constitution/code-smell-detection-and-refactoring.md` | — | 膨脹類、物件導向濫用、變更阻礙與耦合過緊四類壞味道的識別與重構 |
@@ -54,4 +53,7 @@
 | `motion-and-interaction-tokens` | knowledge | 使用者介面工程領域 | 互動代幣知識 | `knowledge/motion-and-interaction-tokens.md` | — | 時間持續比例尺、動態插槽抽象機制、多模態回饋參數與合成層渲染效能模型 |
 | `rendering-physics` | knowledge | 使用者介面工程領域 | 渲染物理知識 | `knowledge/rendering-physics.md` | — | FLIP（First、Last、Invert、Play）動畫渲染原理 |
 | `state-model` | knowledge | 使用者介面工程領域 | 狀態模型知識 | `knowledge/state-model.md` | — | 有限狀態機與互動元件的八種生命週期狀態 |
-| `python` | guideline | — | Python 程式指南 | `guideline/python.md` | `constitution/single-responsibility` | 範例；以單一職責原則展開的 Python 函式、類別與模組撰寫指南 |
+| `python-code-summarization` | guideline | Python | Python 程式摘要指南 | `guideline/python-code-summarization.md` | `constitution/abstraction-lifting`, `constitution/data-flow-state-transition-and-side-effect-tracking`, `constitution/control-flow-simplification-and-edge-case-capture`, `constitution/pattern-and-idiom-recognition`, `constitution/fidelity-and-structuring`, `knowledge/design-pattern-application` | 將 Python 程式碼還原為邏輯描述的抽象層級、資料流與副作用、控制流與邊界條件、模式與慣用法，及忠實度與表達 |
+| `python-programming-paradigms-prototype` | guideline | Python | Python 語言範式指南（原型） | `guideline/python-programming-paradigms-prototype.md` | `constitution/module-component-and-object-oriented-design`, `constitution/defensive-programming-error-handling-and-resource-safety`, `knowledge/software-design-principles-and-programming-paradigms` | 原型等級，用於驗證想法與一次性腳本；四種範式的實踐與安全底線，同一專案只選用一個等級 |
+| `python-programming-paradigms-standard` | guideline | Python | Python 語言範式指南（標準） | `guideline/python-programming-paradigms-standard.md` | `constitution/module-component-and-object-oriented-design`, `constitution/functions-control-flow-and-local-structure`, `constitution/clean-code-and-readability`, `constitution/defensive-programming-error-handling-and-resource-safety`, `knowledge/software-design-principles-and-programming-paradigms` | 標準等級，用於一般工具與內部服務；四種範式與通用寫法，同一專案只選用一個等級 |
+| `python-programming-paradigms-strict` | guideline | Python | Python 語言範式指南（嚴謹） | `guideline/python-programming-paradigms-strict.md` | `constitution/module-component-and-object-oriented-design`, `constitution/functions-control-flow-and-local-structure`, `constitution/clean-code-and-readability`, `constitution/defensive-programming-error-handling-and-resource-safety`, `constitution/design-pattern-application`, `knowledge/software-design-principles-and-programming-paradigms`, `knowledge/design-pattern-application` | 嚴謹等級，用於長期維護、多人協作的系統；四種範式、通用寫法與設計模式，同一專案只選用一個等級 |

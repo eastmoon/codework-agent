@@ -75,19 +75,19 @@
 
 ```markdown
 + 預存指南 : ( 勾選需要的項目 )
-  - [ ] Python 程式指南 ( python )
+  - [ ] Python 語言範式指南（標準） ( python-programming-paradigms-standard )
 
-# Python 3.10 程式指南
+# Python 3.12 程式指南
 
 ## 宣告
 
 + 輸出文件 : `.claude/memory/guideline/python.md`
-+ 基礎 : 預存 python
-+ PROGRAM_LANGUAGE : Python 3.10
++ 基礎 : 預存 python-programming-paradigms-standard
++ PROGRAM_LANGUAGE : Python 3.12
 
 ## 詮釋指南
 
-+ 依據 **{{PROGRAM_LANGUAGE}}** 修正語法與標準函式庫的細節，例如型別提示使用 `X | Y` 聯集語法。
++ 依據 **{{PROGRAM_LANGUAGE}}** 修正語法與標準函式庫的細節，例如字串列舉使用 `enum.StrEnum`。
 ```
 
 + 只使用預存指南時，可刪除所有章節，僅保留勾選區塊。

@@ -8,7 +8,7 @@
 #        memory.sh copy "<專案目錄>" <識別>... [--force]
 #        memory.sh seed "<專案目錄>" <識別> "<目標路徑>"
 #
-#   識別       : `<種類>/<代號>`，例如 constitution/single-responsibility；代號於同一種類內唯一，
+#   識別       : `<種類>/<代號>`，例如 constitution/clean-code-and-readability；代號於同一種類內唯一，
 #                不同種類可使用相同代號；識別即 catalog 檔案欄去除 .md
 #   list       : 每行一筆，以 Tab 分隔 : 識別、種類、領域、名稱、檔案、依賴、版本；未標示領域時領域為 —
 #   checkboxes : 指定種類的勾選清單，供定義範本使用；種類由定義決定
@@ -32,7 +32,7 @@ readonly USAGE='用法 : memory.sh list [constitution|guideline|convention|knowl
        memory.sh info <識別>
        memory.sh copy "<專案目錄>" <識別>... [--force]
        memory.sh seed "<專案目錄>" <識別> "<目標路徑>"
-       識別 : <種類>/<代號>，例如 constitution/single-responsibility'
+       識別 : <種類>/<代號>，例如 constitution/clean-code-and-readability'
 readonly CODE_PATTERN='[a-z0-9]+(-[a-z0-9]+)*'
 readonly REF_PATTERN="^(constitution|guideline|convention|knowledge)/$CODE_PATTERN\$"
 

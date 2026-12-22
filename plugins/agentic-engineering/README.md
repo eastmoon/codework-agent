@@ -176,9 +176,9 @@
 
 | 種類 | 預存內容 | 勾選於 |
 |---|---|---|
-| `constitution` | 各類設計原理憲章，及範例 `single-responsibility` | 憲章定義 `constitution.md` |
+| `constitution` | 各類設計原理憲章 | 憲章定義 `constitution.md` |
 | `knowledge` | 各類軟體工程原理知識 | 知識定義 `knowledge.md` |
-| `guideline` | 範例 `python`，依據 `constitution/single-responsibility` | 指南定義 `guideline.md` |
+| `guideline` | Python 語言範式指南（原型、標準、嚴謹，同一專案只選用一份）與 Python 程式摘要指南 | 指南定義 `guideline.md` |
 | `convention` | 尚無；依據的指南、憲章與知識隨之複製 | 規約定義 `convention.md` |
 
 + 完整清單與欄位說明見 [`memory/catalog.md`](memory/catalog.md)。
@@ -229,7 +229,7 @@
 + 種類取自文獻所在的目錄 ( `constitution`、`knowledge`、`guideline`、`convention` )，代號為檔名，收錄至 `memory/<種類>/<代號>.md`。
 + 預存已存在時依版本處理：來源較新為覆寫；版本相同且內容一致為略過；版本相同但內容不同，或來源較舊，則停止。
 + 指南與規約 `+ 依據 :` 所列名稱須對應到預存或本次收錄的文獻：指南對應憲章或知識，規約對應指南、憲章或知識；未記錄依據者於計畫中標示「未記錄」，收錄後不帶入依賴。
-+ 領域取自 `docs/constitution/*-domain.md`、`docs/knowledge/*-domain.md` 開頭的 `+ 領域 :`，依章節輸出文件的上層目錄與檔名對應至識別；未對應的文獻於計畫中標示「未對應」，彙整目錄時沿用既有的領域，新增的預存列為未分類。
++ 領域取自 `docs/constitution/*-domain.md`、`docs/knowledge/*-domain.md`、`docs/guideline/*.md` 開頭的 `+ 領域 :`，依章節輸出文件的上層目錄與檔名對應至識別；未對應的文獻於計畫中標示「未對應」，彙整目錄時沿用既有的領域，新增的預存列為未分類。
 + 文獻含待辦標記、缺少一級標題或版本行時停止；版本行接受 `**Version**` 與繁體中文寫法 `**版本**`。
 
 **技能執行流程**

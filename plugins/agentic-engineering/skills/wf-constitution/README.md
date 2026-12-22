@@ -61,15 +61,15 @@
   - 軟體分析領域
     - [ ] 問題空間與系統思維原理憲章 ( problem-space-and-systems-thinking )
   - 軟體設計領域
-    - [x] 單一職責原則憲章 ( single-responsibility )
+    - [x] 模組、元件與物件導向設計原理憲章 ( module-component-and-object-oriented-design )
     - [ ] 系統架構與巨觀結構原理憲章 ( system-architecture-and-macro-structure )
 
-# 專案單一職責原則憲章
+# 專案模組與元件設計憲章
 
 ## 宣告
 
-+ 輸出文件 : `.claude/memory/constitution/project-srp.md`
-+ 基礎 : 預存 single-responsibility
++ 輸出文件 : `.claude/memory/constitution/project-module-and-component-design.md`
++ 基礎 : 預存 module-component-and-object-oriented-design
 
 ## 原則
 
