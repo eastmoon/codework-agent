@@ -31,7 +31,8 @@
 #     + 不含待辦標記 ( --hook 時略過，待辦標記須由人工補齊，不交由代理人自行填入 )
 #   annotate : 於預存指南或規約的一級標題後寫入或取代 `+ 依據 : <名稱>, <名稱>`；名稱為可依據的預存文獻的一級標題
 #   domains  : 列出領域參考源的對應，每行一筆，以 Tab 分隔 : 識別、領域、描述檔；依描述檔與章節的順序
-#     + 領域參考源為生成預存所用的描述 docs/constitution/*-domain.md 與 docs/knowledge/*-domain.md
+#     + 領域參考源為生成預存所用的描述 docs/constitution/*-domain.md、docs/knowledge/*-domain.md 與 docs/guideline/*.md
+#     + 指南描述未宣告領域時不提供對應，不視為問題
 #     + 描述檔第一個一級標題之前的 `+ 領域 : <名稱>` 為該檔所有章節的領域；工作流不執行一級標題之前的內容
 #     + 章節的 `+ 輸出文件 :` 路徑以上層目錄為種類、檔名為代號，組成識別；不依路徑的其餘部分對應
 #     + 有任一問題時不輸出，於標準錯誤逐行列出問題並以結束代碼 1 結束 :
@@ -53,7 +54,7 @@ readonly USAGE='用法 : preset.sh plan <檔案或目錄>...
        preset.sh hook'
 readonly MEMORY_REL="plugins/agentic-engineering/memory"
 # 領域參考源 : 生成預存所用的描述檔
-readonly DOMAIN_SOURCES="docs/constitution/*-domain.md docs/knowledge/*-domain.md"
+readonly DOMAIN_SOURCES="docs/constitution/*-domain.md docs/knowledge/*-domain.md docs/guideline/*.md"
 # 收錄與輸出的種類順序 : 依賴在前
 readonly KINDS="constitution knowledge guideline convention"
 readonly CODE_PATTERN='^[a-z0-9]+(-[a-z0-9]+)*$'
@@ -339,6 +340,8 @@ load_domains() {
     # 沒有章節的描述不提供對應
     [ ${#outputs[@]} -gt 0 ] || continue
     if [ "$count" -eq 0 ]; then
+      # 指南描述可不宣告領域，其文獻為未對應
+      case "$file" in docs/guideline/*) continue ;; esac
       add_problem "$file: 第一個一級標題之前缺少 + 領域 : 行"
       continue
     elif [ "$count" -gt 1 ]; then

@@ -6,7 +6,7 @@
 + 預存規約 : `plugins/agentic-engineering/memory/convention/` 下的所有 `.md` 檔案
 + 預存知識 : `plugins/agentic-engineering/memory/knowledge/` 下的所有 `.md` 檔案
 + 預存記憶目錄 : `plugins/agentic-engineering/memory/catalog.md`
-+ 領域對應 : 執行 `bash ".claude/scripts/preset.sh" domains` 的輸出，每行以 Tab 分隔識別、領域、描述檔；取自生成預存所用的描述 `docs/constitution/*-domain.md` 與 `docs/knowledge/*-domain.md`
++ 領域對應 : 執行 `bash ".claude/scripts/preset.sh" domains` 的輸出，每行以 Tab 分隔識別、領域、描述檔；取自生成預存所用的描述 `docs/constitution/*-domain.md`、`docs/knowledge/*-domain.md` 與 `docs/guideline/*.md`
 
 ## 彙整
 
@@ -17,7 +17,7 @@
 + 領域 : **領域對應** 中該識別 `<種類>/<代號>` 的領域，原樣填入；未對應的項目沿用 **預存記憶目錄** 中同一種類、同一代號既有的領域，新增的項目為 `—`。
 + 名稱 : 檔案的一級標題文字。
 + 檔案 : 相對於 **預存目錄** 的路徑，例如 `guideline/python.md`。
-+ 依賴 : 預存指南與預存規約的 `+ 依據 :` 所列名稱，對應為名稱相同的預存文獻的識別 `<種類>/<代號>`，例如 `` `constitution/single-responsibility` ``，依 `+ 依據 :` 的順序以 `, ` 分隔；預存指南對應預存憲章或預存知識，預存規約對應預存指南、預存憲章或預存知識；預存憲章、預存知識與未列依據的預存指南或預存規約為 `—`。
++ 依賴 : 預存指南與預存規約的 `+ 依據 :` 所列名稱，對應為名稱相同的預存文獻的識別 `<種類>/<代號>`，例如 `` `constitution/clean-code-and-readability` ``，依 `+ 依據 :` 的順序以 `, ` 分隔；預存指南對應預存憲章或預存知識，預存規約對應預存指南、預存憲章或預存知識；預存憲章、預存知識與未列依據的預存指南或預存規約為 `—`。
 + 說明 : 沿用 **預存記憶目錄** 中同一種類、同一代號既有的說明；新增的項目以一句話概述其涵蓋的原則、條目或知識。
 + 列的順序 : 依憲章、知識、指南、規約的順序；同種類依領域分組，同領域依代號排序。
   - 領域的順序沿用 **預存記憶目錄** 中該種類既有的順序；新增的領域接在既有領域之後。
