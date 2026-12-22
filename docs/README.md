@@ -29,7 +29,7 @@ plugins/agentic-engineering/memory/     預存文獻，供專案勾選
 | `constitution/<學科>-domain.md` | 以字典中一個學科類型為原則的條目，組成憲章的生成描述 | 如 `constitution/coding-domain.md` |
 | `knowledge/<學科>-domain.md` | 以字典中一個學科類型為知識的條目，組成知識的生成描述 | 如 `knowledge/coding-domain.md` |
 | `guidance/<領域>.md` | 各指南與規約的描述範本、來源角色、憲章條目分配與組合檢查 | [程式設計指導](guidance/program-design.md)、[使用者介面設計指導](guidance/user-interface-design.md) |
-| `guideline/` | 依指導文件填寫的指南生成描述 | 尚無 |
+| `guideline/` | 依指導文件填寫的指南生成描述，一種語言一份檔案，每個章節生成一份指南 | [Python](guideline/python.md)：語言範式指南（原型、標準、嚴謹）與程式摘要指南 |
 | `convention/` | 依指導文件填寫的規約生成描述 | 尚無，目錄尚未建立 |
 
 + 主文件不列出延伸文件；新增應用領域時不需修改主文件，以檔名前綴 `semantic-programming-with-` 查找。
@@ -129,5 +129,7 @@ flowchart LR
 
 | 缺口 | 說明 |
 |---|---|
-| 預存指南 `guideline/python.md` 早於語言範式指南 | 須依目前的指導文件重新生成後再收錄 |
-| `guideline/` 尚無生成描述 | 指南預案尚未依指導文件建立 |
+| Python 指南的生成描述尚未試跑 | 四份指南尚未生成；生成技能須為 `agentic-engineering` 3.1.0 以上，才會將沒有憲章涵蓋的知識條目寫為實踐 |
+| 預存指南 `guideline/python.md` 早於語言範式指南 | 新指南以各等級的代號另行收錄，不會覆寫此檔；收錄後決定是否移除 |
+| 預存的防禦性編程憲章未收錄 CW-5.7、CW-5.8 | 本機的 `.claude/memory/` 已重新生成為 1.1.0，審閱後須收錄預存，否則專案選用的預存憲章缺少測試結構與安全編碼的原則 |
+| 預存選用不會阻擋同時勾選多個等級 | 目前只以文字說明擇一選用 |
