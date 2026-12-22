@@ -58,12 +58,12 @@
 + 範例 : 以參數物件封裝建立訂單所需的參數。
   ```ts
   interface CreateOrderParams {
-    customerId: string;
-    items: OrderItem[];
-    shippingAddress: Address;
-    billingAddress: Address;
-    couponCode?: string;
-    note?: string;
+    readonly customerId: string;
+    readonly items: readonly OrderItem[];
+    readonly shippingAddress: Address;
+    readonly billingAddress: Address;
+    readonly couponCode?: string;
+    readonly note?: string;
   }
   function createOrder(params: CreateOrderParams): Order { /* ... */ }
   ```
@@ -71,7 +71,7 @@
   ```ts
   function createOrder(
     customerId: string,
-    items: OrderItem[],
+    items: readonly OrderItem[],
     shippingAddress: Address,
     billingAddress: Address,
     couponCode?: string,
@@ -142,7 +142,7 @@
 + 適用邊界 :
   - 本條目的上位為 SD-4.2「不可變性優先」—將資料結構與值物件設計為不可變（建立後狀態不可更改，修改時回傳新實例）；本條目為其在程式編寫層級的實現，內容須與上位一致，不一致時以上位為準。
   - 可變變數僅用於確實需要變更的情形，其作用域應限縮至需要變更的區塊。
-  - 修改資料結構或值物件時，依上位 SD-4.2 回傳新實例，不直接修改既有實例。
+  - 修改資料結構或值物件時，應依上位 SD-4.2 回傳新實例，不應直接修改既有實例。
 + 範例 : 以不可變宣告就近宣告變數，修改時回傳新實例。
   ```ts
   function summarizePaid(orders: readonly Order[]): Summary {
@@ -184,12 +184,12 @@
   }
 
   if (attempts >= MAX_LOGIN_ATTEMPTS) lockAccount();
-  if (order.status === OrderStatus.Shipped) notifyCustomer(order);
+  if (order.status === OrderStatus.Shipped) notifyShipment(order);
   ```
 + 反例 : 閾值與狀態碼以字面值散落各處。
   ```ts
   if (attempts >= 5) lockAccount();                      // 閾值未具名
-  if (order.status === 'SHIPPED') notifyCustomer(order); // 狀態碼以字串字面值散落各處
+  if (order.status === 'SHIPPED') notifyShipment(order); // 狀態碼以字串字面值散落各處
   ```
 
 ## 強度標示
@@ -217,5 +217,6 @@
 + 版本紀錄 :
   - 1.0.0 : 初版，收錄 CW-2.1～CW-2.4 核心原則。
   - 1.0.1 : 依範本版面改寫，條目、鐵律與強度未變更：各條目改以欄位清單撰寫並加入強度欄位；CW-2.1 的細則因強度與條目不同，改以四級標題分列，並各自補充理由、範例與反例；CW-2.1 補充串接流程函式的適用邊界；CW-2.3 的上位 SD-4.2 併入適用邊界；強度標示段落移至核心原則之後；治理新增版本紀錄。
+  - 1.0.2 : 修正範例與措詞，條目、鐵律與強度未變更：CW-2.1「參數物件」的範例與反例改用 `readonly` 宣告，與 CW-2.3 一致；CW-2.3 適用邊界的情態用語改為與強度「應」一致；CW-2.4 範例與反例的通知函式更名為 `notifyShipment`，避免與 CW-2.1 範例的 `notifyCustomer` 簽章不一致。
 
-**版本**: 1.0.1 | **通過日期**: 2026-12-08 | **最後修訂**: 2026-12-08
+**版本**: 1.0.2 | **通過日期**: 2026-12-08 | **最後修訂**: 2026-12-22
