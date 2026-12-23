@@ -8,7 +8,11 @@
 
 + 等級 : 標準。
 + 用途 : 一般工具與內部服務，要求行為穩定且易於局部理解與修改。
-+ 語言版本 : TypeScript 5.2。
++ 語言版本 : TypeScript 6。
+  - 型別檢查的敘述以 `strict` 啟用為前提；TypeScript 6 未指定 `strict` 時預設為啟用。
+  - 範例使用 ES2025 的標準函式庫；TypeScript 6 未指定 `target` 時預設為 ES2025，未指定 `lib` 時隨 `target` 載入對應的標準函式庫與 DOM。
+  - `using` 所需的 `Disposable` 等型別不在 ES2025 內，`lib` 需另外加入 `esnext.disposable`；指定 `lib` 後不再載入預設內容，`ES2025` 與 `DOM` 需一併列出。
+  - `target` 與 `lib` 只決定語法轉換與型別宣告，不為執行環境補上缺少的 API；編譯選項與執行環境版本由規約決定。
 + 選用 : 同一次產出只指定一個等級，不同時指定其他等級的 TypeScript 語言範式指南；專案可存放多個等級。
 
 ### 不採用的條目
@@ -44,7 +48,9 @@
   - 修改物件或陣列時應回傳新實例，如 `{ ...reading, celsius }`、`[...items, item]`；不應以 `push`、`sort`、`splice` 或屬性指派修改傳入的實例。
 + 寫法細節 :
   - `const` 只固定變數的綁定，不固定物件內容；物件內容的唯讀由 `readonly` 表達。
-  - `sort`、`reverse` 會改寫原陣列，複製後再排序的寫法為 `[...items].sort(compare)`；`toSorted` 需要 `lib` 包含 ES2023 且執行環境支援。
+  - `sort`、`reverse`、`splice` 會改寫原陣列；回傳新陣列的對應方法為 `toSorted`、`toReversed`、`toSpliced`，替換單一元素使用 `with(index, value)`（ES2023）。
+  - `readonly T[]` 不具有 `push`、`sort` 等改寫方法，但仍可呼叫 `toSorted` 等回傳新陣列的方法。
+  - `Set` 的 `union`、`intersection`、`difference` 回傳新的 `Set`，不改寫原集合（ES2025）。
 + 理由 : 降低意外修改的風險。
 + 範例 :
   ```ts
@@ -64,6 +70,10 @@
   function calibrate(reading: Reading, offsetCelsius: number): Reading {
     return { ...reading, celsius: reading.celsius + offsetCelsius };
   }
+
+  function sortByCelsius(readings: readonly Reading[]): readonly Reading[] {
+    return readings.toSorted((left, right) => left.celsius - right.celsius);
+  }
   ```
 + 反例 :
   ```ts
@@ -81,6 +91,7 @@
   - 同一業務值於多處使用時，應引用同一具名常數或列舉成員；即使型別為字串字面值聯集，比較時亦不應散落字面值。
 + 寫法細節 :
   - `switch` 以列舉為判斷對象時，於 `default` 將剩餘值傳入 `never` 參數，新增列舉成員而漏寫分支時產生編譯錯誤。
+  - `enum` 於編譯後產生執行期物件，不屬於可直接移除的型別語法；專案啟用 `erasableSyntaxOnly`，或由執行環境直接移除型別後執行時，使用 `as const` 物件搭配聯集型別。
   - 走訪元素使用 `for...of`；`for...in` 走訪的是字串鍵，並包含原型鏈上的可列舉屬性。
 + 理由 : 確保單一修改點與語意清晰。
 + 範例 :
@@ -177,6 +188,7 @@
 + 實踐 :
   - TypeScript 編譯為 JavaScript 執行，記憶體由執行環境的垃圾回收管理，語言不提供指標或手動配置與釋放。
   - 替代寫法為以 `ArrayBuffer` 配置連續的位元組區段，經由 `Float64Array`、`Uint8Array` 等型別化陣列或 `DataView` 讀寫；效能敏感的數值迴圈以此取得固定的元素型別與連續配置。
+  - 型別化陣列以型別參數標示底層緩衝區：`Float64Array` 等同 `Float64Array<ArrayBufferLike>`，可能以 `SharedArrayBuffer` 為底層；`Float64Array<ArrayBuffer>` 則排除共享記憶體。
   - 迴圈累計使用函式內的區域變數，可變狀態不離開該函式。
 + 範例 :
   ```ts
@@ -251,7 +263,7 @@
   - 不得以型別斷言（`as`）或 `@ts-expect-error` 掩蓋子型別與父型別不相容的編譯錯誤。
 + 寫法細節 :
   - 覆寫成員時標註 `override`，父類別成員更名或移除時產生編譯錯誤；`noImplicitOverride` 是否啟用由規約決定。
-  - 以方法語法宣告的成員，其參數採雙變（bivariant）檢查，子類別縮小參數型別仍可通過編譯；以函式型別屬性宣告（如 `readonly handle: (message: Message) => void`）時，`strictFunctionTypes` 才會檢查參數。
+  - 以方法語法宣告的成員，其參數採雙變（bivariant）檢查，子類別縮小參數型別仍可通過編譯；以函式型別屬性宣告（如 `readonly handle: (message: Message) => void`）時，`strictFunctionTypes`（包含於 `strict`）才會以逆變檢查參數。
 + 理由 : 呼叫端依父型別的契約撰寫；子型別違反該契約時，呼叫端會在不知情的情況下取得錯誤的行為。
 + 範例 :
   ```ts
@@ -331,16 +343,12 @@
     return rules.reduce((currentCents, rule) => rule.applyTo(currentCents), subtotalCents);
   }
 
-  function groupBy<Item, Key>(
+  // 參數多型 : 回傳的 Map 保留呼叫端的鍵與元素型別
+  function indexBy<Item, Key>(
     items: readonly Item[],
     selectKey: (item: Item) => Key,
-  ): ReadonlyMap<Key, readonly Item[]> {
-    const groups = new Map<Key, readonly Item[]>();
-    for (const item of items) {
-      const key = selectKey(item);
-      groups.set(key, [...(groups.get(key) ?? []), item]);
-    }
-    return groups;
+  ): ReadonlyMap<Key, Item> {
+    return new Map(items.map((item): readonly [Key, Item] => [selectKey(item), item]));
   }
   ```
 
@@ -382,11 +390,12 @@
 + 要求（CW-2.2） :
   - 核心業務計算應寫成純函式：相同輸入永遠產生相同輸出，且不修改外部狀態，包含模組層級變數與傳入的物件。
   - 資料庫讀寫、網路請求、系統時間讀取與檔案 I/O 應集中推移至程式邊界；核心計算需要這些資料時，優先由邊界取得後以參數傳入。
-  - 核心計算內不應呼叫 `new Date()`、`Date.now()`、`Math.random()`、`crypto.randomUUID()`、`fetch`，或讀取環境變數。
+  - 核心計算內不應呼叫 `new Date()`、`Date.now()`、`Temporal.Now` 的方法、`Math.random()`、`crypto.randomUUID()`、`fetch`，或讀取環境變數。
 + 寫法細節 :
   - 核心計算以同步函式撰寫；回傳型別為 `Promise` 時，通常表示其中含有 I/O。
   - 型別系統不標示函式是否具有副作用，是否為純函式由審查確認。
   - `Date` 為可變物件，`setDate` 等方法會改寫傳入的實例，計算新日期時建立新的 `Date`。
+  - `Temporal` 的日期時間物件不可變，運算回傳新實例；型別宣告位於 `lib` 的 `esnext.temporal`，不包含於 ES2025，且需執行環境支援。
 + 理由 : 純函式的結果僅取決於輸入，閱讀與驗證時不需追蹤外部狀態。
 + 範例 :
   ```ts
@@ -463,10 +472,12 @@
 
 + 實踐 :
   - 轉換、篩選與彙總以 `map`、`filter`、`reduce` 表達，回呼為不產生副作用的函式；只為執行副作用而走訪時使用 `for...of`。
-  - TypeScript 5.2 不會由 `filter` 的回呼自動推導型別述詞；篩選後縮小元素型別時，於回呼標註 `candidate is T`。
+  - 未標註回傳型別、只有單一 `return` 且未改寫參數的函式，編譯器可由判斷式推導型別述詞；`filter((value) => value !== undefined)` 因此將元素型別由 `T | undefined` 縮小為 `T`。
+  - 以真值判斷 `number` 或 `string`（如 `filter((count) => !!count)`）不會推導型別述詞；依屬性判斷而物件型別不是可辨識聯集時亦同，於函式標註 `candidate is T`。
+  - 分組使用標準函式庫的 `Map.groupBy` 或 `Object.groupBy`（ES2024）。
   - 柯里化以回傳函式的函式撰寫，用於預先固定部分引數。
   - 語言沒有管線運算子，標準函式庫也沒有函數組合函式；替代寫法為方法串接，或以具名的 `const` 承接各步驟結果。
-  - 惰性求值以產生器函式 `function*` 撰寫，元素於被取用時才計算。
+  - 惰性求值以產生器函式 `function*` 撰寫，元素於被取用時才計算；迭代器的 `map`、`filter`、`take` 同為惰性，以 `toArray` 取得陣列（ES2025）。
 + 範例 :
   ```ts
   interface Article {
@@ -492,6 +503,23 @@
       .filter(isPublished)
       .filter(createTagMatcher(tag))
       .map((article) => `${article.title} : ${article.publishedAt.toISOString()}`);
+  }
+
+  // 篩選的回呼由編譯器推導型別述詞
+  function listPublicationDates(articles: readonly Article[]): readonly Date[] {
+    return articles
+      .map((article) => article.publishedAt)
+      .filter((publishedAt) => publishedAt !== undefined);
+  }
+
+  // 惰性求值 : 找到足夠的筆數後不再計算其餘元素
+  function listFirstTitles(articles: readonly Article[], tag: string, limit: number): readonly string[] {
+    return articles
+      .values()
+      .filter(createTagMatcher(tag))
+      .map((article) => article.title)
+      .take(limit)
+      .toArray();
   }
   ```
 
@@ -681,6 +709,7 @@
 + 實踐 :
   - `for await...of` 於處理完目前元素後才取用下一個元素，非同步產生器因此依消費速度產生資料。
   - 事件與觀察者的推送不具需求訊號，來源速度高於處理速度時元素持續累積；替代寫法為轉為 `ReadableStream`，以 `highWaterMark` 界定緩衝上限，由 `pull` 於緩衝有餘裕時取得資料。
+  - TypeScript 6 的 `DOM` 型別宣告已包含非同步迭代，`ReadableStream` 可直接以 `for await...of` 消費，`lib` 不需另列 `dom.asynciterable`。
   - 緩衝上限的數值由規約決定。
 + 範例 :
   ```ts
@@ -749,6 +778,7 @@
   - 避免以層層巢狀的條件分支包覆主要流程。
 + 寫法細節 :
   - 衛語句返回後，控制流分析會將 `T | undefined` 縮小為 `T`，主要流程不需非空斷言 `!`。
+  - 縮小後的型別於箭頭函式與函式表達式內仍保留，條件為被判斷的 `let` 變數或參數在該函式建立後不再重新指派；函式宣告因提升而不保留。
   - 迴圈內以 `continue` 作為衛語句。
   - 以 `=== undefined` 或 `=== null` 檢查缺值；`!quantity` 會將 `0` 與空字串一併視為缺值。
 + 理由 : 無效條件在開頭處理完畢後，閱讀主要流程時無需記住外層的條件分支。
@@ -958,7 +988,7 @@
   - 不得於 `finally` 區塊使用 `return`、`break` 或 `continue`，其會取代進行中的異常。
   - 只能拋出 `Error` 或其子類別的實例，不得拋出字串或純物件，以保留堆疊資訊。
 + 寫法細節 :
-  - `catch` 變數標註為 `unknown`，讀取屬性前以 `instanceof` 縮小型別。
+  - `strict` 啟用時，未標註的 `catch` 變數型別為 `unknown`；範例明確標註 `unknown`，使其不受編譯選項影響。讀取屬性前以 `instanceof` 縮小型別。
   - 於 `try` 區塊內回傳 `Promise` 時寫為 `return await`；省略 `await` 時，拒絕不會進入同一函式的 `catch`。
 + 理由 : 異常被吞沒後，錯誤狀況不再可見，程式在錯誤狀態下繼續執行。
 + 範例 :
@@ -1046,8 +1076,11 @@
   - 資源型別未實作 `Symbol.dispose` 或 `Symbol.asyncDispose` 時，須包裝為實作該方法的物件後再以 `using` 宣告。
   - 於 `using` 所在函式回傳使用該資源的 `Promise` 時，必須寫為 `return await`；省略 `await` 時，資源於操作完成前即被釋放。
 + 寫法細節 :
-  - `using` 為 TypeScript 5.2 新增的語法，`lib` 需包含 `esnext.disposable`；執行環境未提供 `Symbol.dispose` 或 `Symbol.asyncDispose` 時，於程式進入點最先載入其補充定義。
+  - `target` 為 ES2025 以下時，`using` 轉換為 `try...finally` 結構；`target` 為 `ESNext` 時保留原語法，由執行環境支援。
+  - `Disposable`、`AsyncDisposable` 的型別宣告位於 `lib` 的 `esnext.disposable`；執行環境未提供 `Symbol.dispose` 或 `Symbol.asyncDispose` 時，於程式進入點最先載入其補充定義。
   - 同一作用域的多個資源依宣告的相反順序釋放。
+  - 作用域內已拋出異常而釋放時又拋出異常者，以 `SuppressedError` 拋出，`error` 為釋放時的異常，`suppressed` 為原先的異常。
+  - 執行環境支援 `DisposableStack` 時，以 `adopt` 或 `defer` 登記未實作 `Symbol.dispose` 的資源；非同步釋放使用 `AsyncDisposableStack`。
   - 計時器與事件訂閱同樣可包裝為 `Disposable`。
 + 理由 : 若釋放動作只存在於正常執行路徑，異常發生時釋放即被跳過，資源持續被佔用。
 + 範例 :
@@ -1098,6 +1131,7 @@
 + 寫法細節 :
   - 單一事件迴圈內，兩個 `await` 之間的同步程式碼不會被其他工作插入；讀取、`await`、寫入同一狀態的流程則會交錯。更新可於同一段同步程式碼內完成時，不需要鎖。
   - 標準函式庫沒有行程內的非同步互斥鎖；替代寫法為下列以 `Promise` 串接的 `Mutex`，取得的鎖為 `Disposable`，以 `using` 釋放（見 CW-5.4）。
+  - `Promise.withResolvers` 同時取得 `Promise` 與其 `resolve`、`reject`（ES2024），不需於建構函式外宣告 `let` 變數承接。
   - 使用 `SharedArrayBuffer` 時，以 `Atomics` 讀寫共享的元素。
 + 理由 : 共享可變狀態是併發競爭的來源；不共享即無須以鎖協調。
 + 範例 :
@@ -1116,10 +1150,8 @@
 
     async acquire(): Promise<Disposable> {
       const previousRelease = this.#lastRelease;
-      let release = (): void => {};
-      this.#lastRelease = new Promise<void>((resolve) => {
-        release = () => resolve();
-      });
+      const { promise: currentRelease, resolve: release } = Promise.withResolvers<void>();
+      this.#lastRelease = currentRelease;
       await previousRelease;
       return { [Symbol.dispose]: () => release() };
     }
@@ -1227,10 +1259,11 @@
     + 查詢 : 查詢文字與參數須分離傳遞，不得以樣板字串或 `+` 將外部資料併入查詢文字。
     + 程式碼 : 不得將外部資料傳入 `eval`、`new Function`，或以字串作為 `setTimeout`、`setInterval` 的處理函式。
     + 系統指令 : 須以執行檔與引數陣列分離的介面執行（如 Node.js 的 `execFile`），不得經由殼層執行含有外部資料的指令字串。
-    + 正規表示式 : 外部資料作為 `RegExp` 的樣式時，須先跳脫特殊字元。
+    + 正規表示式 : 外部資料作為 `RegExp` 的樣式時，須先以 `RegExp.escape` 跳脫特殊字元；執行環境未提供時，須以集中實作的具名函式跳脫。
 + 寫法細節 :
   - 標籤樣板函式分別接收固定文字與插入值，可用於將插入值轉為查詢參數。
-  - TypeScript 5.2 的標準函式庫沒有 HTML 編碼與正規表示式跳脫函式，以具名函式集中實作。
+  - 標準函式庫沒有 HTML 編碼函式，以具名函式集中實作。
+  - `RegExp.escape` 的型別宣告包含於 ES2025；編譯通過不代表執行環境已提供。
 + 理由 : 未編碼的輸出與未隔離的外部資料會被當成程式碼或指令執行，造成注入與跨站腳本等漏洞。
 + 範例 :
   ```ts
@@ -1260,8 +1293,8 @@
       .replaceAll("'", '&#39;');
   }
 
-  function escapeRegExp(plainText: string): string {
-    return plainText.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function createKeywordPattern(keyword: string): RegExp {
+    return new RegExp(RegExp.escape(keyword), 'iu');
   }
 
   function buildSearchUrl(baseUrl: URL, keyword: string): URL {
@@ -1282,7 +1315,7 @@
 
 ## Governance
 
-+ 效力 : 本指南為憲章於 TypeScript 5.2 的展開；同一事項另有規約規範時，以規約為準；規約未規範的事項，先依本指南，再依憲章。
++ 效力 : 本指南為憲章於 TypeScript 6 的展開；同一事項另有規約規範時，以規約為準；規約未規範的事項，先依本指南，再依憲章。
 + 強制約束 : 標示 `NON-NEGOTIABLE` 的要求不適用「以較細的一層為準」，規約僅能加嚴，不得放寬或覆寫。
 + 強度用語 : 「必須、須、只能、不得、嚴禁、絕不」為必須；「應、不應、優先、避免」為應；「可、盡量」且標示（可選手法）者為建議；「實踐」與「寫法細節」為描述，不具強度。
 + 偏離 : 「不採用的條目」與規約對強度為應之要求的偏離，須於規約設計時說明衝突與理由，並於規約中制定規範；標示為可選手法者可自行取捨，無須說明。
@@ -1295,5 +1328,6 @@
 + 版本紀錄 :
   - 1.0.0 : 初版，收錄四種程式設計範式與通用寫法。
   - 1.0.1 : 澄清等級的選用以一次產出為單位，專案可存放多個等級；條目與要求不變。
+  - 1.1.0 : 語言版本由 TypeScript 5.2 改為 TypeScript 6；補充編譯選項預設值與標準函式庫的前提，寫法細節與範例改用 ES2023～ES2025 的標準函式庫；CW-2.2 的禁止呼叫清單加入 `Temporal.Now`，CW-5.8 的正規表示式跳脫指定 `RegExp.escape`。條目、等級與不採用條目不變，既有要求未放寬，故遞增次要版本。
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23
+**Version**: 1.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23

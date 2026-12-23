@@ -4,7 +4,9 @@
 
 ## 抽象層級
 
-本指南規範如何將既有的 TypeScript 5.2 程式碼解讀並還原為邏輯描述，不規範程式碼的撰寫方式。範例的程式碼為解讀對象，部分刻意包含待揭露的缺陷，並於範例註明。
+本指南規範如何將既有的 TypeScript 6 程式碼解讀並還原為邏輯描述，不規範程式碼的撰寫方式。範例的程式碼為解讀對象，部分刻意包含待揭露的缺陷，並於範例註明。
+
+範例以 `strict` 啟用、`lib` 為 `esnext` 與 `dom` 為前提。辨識表所列的標準函式庫用法，其型別是否可用取決於被解讀專案的 `target` 與 `lib`，實際行為由執行環境提供。
 
 條目的要求沿用憲章的條目編號；要求句末以括號列出多個編號者，為多份憲章共同規範的同一事項，只寫於該處。
 
@@ -15,15 +17,19 @@
   - 摘要應以業務意圖陳述程式碼所做的事，避免描述宣告、遍歷、條件判斷與寫入容器等語法操作。
   - 陣列方法鏈應合併為一個意圖，不應逐一轉述每個方法呼叫。
   - 僅作用於編譯期的語法（`interface`、`type`、泛型參數、`satisfies`、`as const`）不應寫成執行步驟；其承載的限制屬於對外契約時，依 SM-1.2 的介面層陳述。
+  - `enum`、含值的 `namespace`、建構子的參數屬性（如 `constructor(private readonly x: X)`）會產生執行期程式碼，不應視為僅作用於編譯期的語法；參數屬性應解讀為欄位的初始化。
   - 資料結構的選用屬於設計決策時，應於 SM-1.2 的實作細節層陳述，並說明選用的目的。
 + 辨識與表述 :
 
   | 語法結構 | 摘要表述 |
   | --- | --- |
-  | `filter` / `map` / `flatMap` 鏈 | 「篩選出……並轉為……」，以領域條件取代述詞 |
+  | 陣列的 `filter` / `map` / `flatMap` 鏈 | 「篩選出……並轉為……」，以領域條件取代述詞 |
+  | 迭代器輔助方法鏈，如 `values().filter(...).map(...).take(n)` | 同樣合併為一個意圖；延遲求值依 SM-2.1 陳述 |
+  | `Object.groupBy`、`Map.groupBy` | 「依……分組」 |
   | `reduce`、累加的 `for...of` | 依累積結果陳述：「加總」「分組」「合併」，不寫「逐一累加」 |
   | `new Map(...)`、`Object.fromEntries(...)`、`Record<K, V>` 的填入 | 「建立以……查詢的索引」 |
   | `new Set(...)` | 用於去重時寫「去除重複的……」；用於 `has` 時寫「判斷是否屬於……」 |
+  | `Set` 的 `union`、`intersection`、`difference`、`symmetricDifference`、`isSubsetOf` | 「合併……」「同時屬於……」「屬於……但不屬於……」「只屬於其中一方的……」「……皆包含於……」；前四者產生新的 `Set`，不修改來源 |
   | 解構、展開 `...`、選擇性串連 `?.` | 不單獨敘述；`?.` 改變結果時依 SM-3.4 列為邊界行為 |
 
 + 範例 :
@@ -68,6 +74,7 @@
 
   - 多載應摘要為一份契約，並列出各簽章的輸入與輸出對應；行為以實作簽章的本體為準。
   - 型別標註只在編譯期檢查，前置條件應區分「型別宣告的限制」與「執行期檢查的限制」。
+  - TypeScript 6 的 `strict` 預設啟用；`tsconfig.json` 明確關閉 `strict` 或 `strictNullChecks` 時，型別未列出 `null` 與 `undefined` 不表示已排除，不應據以寫成前置條件。無法得知編譯設定時，依 SM-5.4 標註。
 + 範例 : 含待揭露的缺陷，註解與並行呼叫時的行為不符。
 
   ```ts
@@ -150,6 +157,7 @@
     3. 組成報價 : 回傳品項與總額。
   - 副作用 : 無（純粹運算）。
   - 失敗反應 : 降級處理：無；重試或補償：無；向上拋出：上述兩種 `RangeError`。
+  - 邊界行為 : 捨入前以 `number` 計算，單價或稅率含小數時可能帶有浮點誤差（依據：`subtotal * (1 + taxRate)`）。
   - 隱含假設 : 單價與數量為有效數值（依據：未檢查 `unitPrice` 與 `quantity`）。
 
 ## 資料流與副作用
@@ -169,13 +177,15 @@
   | --- | --- |
   | `JSON.parse(s) as T`、`(await res.json()) as T` | 「將 JSON 字串解析後視為 `T`，未驗證結構」 |
   | `unknown` 經 `typeof`、`in`、`instanceof` 或 `x is T` 函式縮窄 | 「驗證……後作為 `T` 使用」，寫出實際檢查的欄位 |
+  | 未標註回傳型別而由編譯器推斷為型別述詞的函式，如 `filter((x) => x !== undefined)` | 「排除……」；述詞由本體推斷，與明寫的 `x is T` 不同，依本體的條件陳述即可 |
   | 物件展開 `{ ...a, x }`、`Array.from`、`slice` | 「建立……的淺層複本並改變……」；巢狀物件仍與來源共用 |
   | `structuredClone(a)` | 「建立……的深層複本」 |
   | `toSorted`、`toReversed`、`toSpliced`、`with` | 「產生新陣列」；對應的 `sort`、`reverse`、`splice` 為就地修改，依 SM-2.3 標註 |
   | `Number(s)`、`parseInt`、`new Date(s)`、`String(x)` | 寫明轉換前後的型別；無效輸入的結果依 SM-3.4 陳述 |
   | `function*`、`async function*` | 「依序產出 `T`」，不寫成一次回傳集合 |
+  | `Iterator.from(...)`、`values()` 之後的 `map`、`filter`、`take`、`drop`、`flatMap` | 「取用時才逐項……」，輸出形態寫為迭代器並註明只能取用一次；以 `toArray`、`reduce`、`forEach`、`some`、`every`、`find` 或 `for...of` 取用時才執行 |
 
-+ 範例 :
++ 範例 1 : 形態轉換。
 
   ```ts
   interface InvoiceDto {
@@ -215,6 +225,35 @@
   - 邊界行為 :
     - 金額無法解析時為 `NaN`，空字串為 0，皆不報錯（依據：`Number(dto.amount)`）。
     - 開立時間無法解析時得到無效的 `Date`，不報錯（依據：`new Date(dto.issued_at)`）。
+
++ 範例 2 : 延遲求值。
+
+  ```ts
+  interface Reading {
+    readonly sensorId: string;
+    readonly celsius: number | null;
+  }
+
+  export function firstOverheated(
+    readings: Iterable<Reading>,
+    limit: number,
+  ): IteratorObject<string> {
+    return Iterator.from(readings)
+      .filter((r) => r.celsius !== null && r.celsius > limit)
+      .map((r) => r.sensorId)
+      .take(3);
+  }
+  ```
+
+  摘要 :
+  - 目的 : 依來源順序提供前三筆溫度超過上限的讀數所屬的感測器編號。
+  - 資料形態 : `Iterable<Reading>` → 篩選溫度超過上限者並取前三筆 → 感測器編號的迭代器 `IteratorObject<string>`。
+  - 〔副作用：未確認〕取用結果時會推進傳入的 `readings`；來源為陣列時不受影響，為產生器等一次性的迭代器時其進度會改變。實際來源由呼叫端決定，無法從此處確認。
+  - 失敗反應 : 降級處理：無；重試或補償：無；向上拋出：無顯式拋出，讀取來源時的失敗於取用結果時傳給取用端。
+  - 邊界行為 :
+    - 呼叫時不篩選，取用結果時才逐項執行，且結果只能取用一次（依據：迭代器輔助方法為延遲求值）。
+    - 沒有溫度的讀數靜默略過（依據：`r.celsius !== null`）。
+    - 同一感測器有多筆超溫讀數時，編號會重複出現（依據：未去除重複）。
 
 ### SM-2.2 狀態變遷顯性化（Explicit State Transition Extraction）
 
@@ -293,6 +332,7 @@
   | 類別 | 語法結構或標準函式庫用法 | 摘要表述 |
   | --- | --- | --- |
   | 傳入物件的就地修改 | 對參數屬性賦值、`delete`、`Object.assign(param, ...)`、`sort`、`reverse`、`splice`、`push`、`pop`、`shift`、`unshift`、`fill`、`copyWithin`，以及 `Map` / `Set` 的 `set`、`add`、`delete`、`clear` | 「〔副作用〕就地修改傳入的……」 |
+  | 讀取時寫入 | `Map` / `WeakMap` 的 `getOrInsert`、`getOrInsertComputed` | 「〔副作用〕鍵不存在時寫入……」，不得只寫為查詢；容器為函式內部建立且未傳出者除外 |
   | 經共用參考的修改 | `filter`、`slice`、展開產生淺層複本後，修改其中的元素物件 | 「〔副作用〕修改與傳入資料共用的……」 |
   | 模組層級與全域狀態 | 模組頂層的 `let`、可變的 `const` 容器、`static` 欄位、`globalThis`、閉包外部的變數 | 「〔副作用〕更新模組層級的……」 |
   | 執行個體狀態 | 方法中對 `this` 欄位的賦值、`set` 存取子、會寫入狀態的 `get` 存取子 | 「〔副作用〕更新物件的……」 |
@@ -301,8 +341,10 @@
   | 儲存 | `localStorage`、`sessionStorage`、`indexedDB`、`document.cookie`、執行環境的檔案 API | 「〔副作用〕寫入……」；IndexedDB 以 `transaction` 的範圍作為交易邊界 |
   | 排程與註冊 | `setTimeout`、`setInterval`、`addEventListener` | 「〔副作用〕排定……」「〔副作用〕註冊……」，寫明是否有對應的清除 |
   | 模組載入 | 頂層執行陳述式、`import "./x"`、動態 `import()` | 「〔副作用〕載入模組時……」；看不到來源時標示未確認 |
+  | 延遲的模組執行 | `import defer * as ns from "./x"` | 「〔副作用〕首次存取 `ns` 的成員時執行該模組……」；看不到來源時標示未確認 |
 
-  - `readonly`、`ReadonlyArray`、`Readonly<T>` 只在編譯期限制，不得作為「不會被修改」的依據；`Object.freeze` 於執行期生效，但只限第一層。
+  - `import type` 於編譯後移除，不會載入模組，不得列為模組載入的副作用；啟用 `verbatimModuleSyntax` 時，`import { type A } from "./x"` 仍會載入模組。
+  - `readonly`、`ReadonlyArray`、`Readonly<T>` 只在編譯期限制，不得作為「不會被修改」的依據；`Object.freeze` 於執行期生效，但只限第一層，於模組中對凍結物件的屬性賦值會拋出 `TypeError`。
   - 傳入的回呼函式視為無法確認的被呼叫函式，除非其本體在摘要範圍內。
 + 範例 : 含待揭露的缺陷，函式名稱為「檢查」但實際保留座位。
 
@@ -471,13 +513,15 @@
 
   | 語法結構 | 摘要表述 |
   | --- | --- |
-  | `catch (e)` 未以 `instanceof` 或欄位縮窄 | 「攔截所有錯誤」；`catch` 無法依型別分流，須依本體的判斷寫出各類型的去向 |
+  | `catch (e)` 未以 `instanceof` 或欄位縮窄 | 「攔截所有錯誤」；`catch` 無法依型別分流，`strict` 啟用時 `e` 的型別為 `unknown`，須依本體的判斷寫出各類型的去向 |
   | `catch {}`、`.catch(() => {})` | 「靜默忽略所有錯誤」 |
   | `.catch(() => v)`、`catch { return v; }` | 「任何錯誤皆降級為 `v`」 |
   | `throw new Error(m, { cause: e })` | 「包裝為……後向上拋出，並保留原始錯誤」；沒有 `cause` 時寫明原始錯誤未保留 |
   | `finally` | 寫出成功與失敗皆會執行的動作；`finally` 內有 `return` 或 `throw` 時，須寫明原結果或原錯誤被取代 |
+  | `using` / `await using` 的釋放動作拋出錯誤 | 本體成功時，釋放的錯誤向上拋出；本體也失敗時，拋出 `SuppressedError`，其 `error` 為釋放的錯誤，`suppressed` 為本體的錯誤 |
   | `try { return p; }`（`p` 為 `Promise`，未 `await`） | `p` 的拒絕不會被該 `catch` 攔截，須列為向上傳遞 |
   | 未 `await`、未回傳且未接 `.catch` 的 `Promise`，含 `void p` 與 `forEach(async ...)` | 「失敗不會傳回呼叫端，成為未處理的拒絕」 |
+  | `Promise.try(f)` | `f` 同步拋出的錯誤也轉為拒絕，與非同步失敗循同一去向 |
   | `Promise.all` | 「任一失敗即整體失敗；其餘作業不會被取消」 |
   | `Promise.allSettled` | 「個別失敗不中斷」，並寫出 `rejected` 結果的去向 |
   | `Promise.any` / `Promise.race` | 「採用最先成功者，全部失敗時拋出 `AggregateError`」／「採用最先完成者，不論成敗」 |
@@ -534,7 +578,7 @@
   | 面向 | 語法結構或標準函式庫用法 | 應檢視的行為 |
   | --- | --- | --- |
   | 型別斷言 | `as T`、`x!`、`any`、`@ts-ignore` | 編譯期略過檢查，執行期不驗證；列為「假設……」 |
-  | 索引存取 | `arr[i]`、`record[key]` | 不存在時為 `undefined`，不報錯；未啟用 `noUncheckedIndexedAccess` 時型別不會顯示 |
+  | 索引存取 | `arr[i]`、`record[key]` | 不存在時為 `undefined`，不報錯；`noUncheckedIndexedAccess` 不包含於 `strict`，須另行啟用，未啟用時型別不會顯示 |
   | 空值 | `?.`、`??`、`\|\|`、參數預設值 | `??` 只取代 `null` 與 `undefined`；`\|\|` 另取代 0、`""`、`NaN`、`false`；參數預設值只對 `undefined` 生效 |
   | 排序 | `sort()` / `toSorted()` 未傳比較函式 | 依字串順序比較，數值 10 排在 9 之前 |
   | 空集合 | `reduce` 無初始值、`Math.max(...[])` | 前者拋出 `TypeError`；後者為 `-Infinity` |
@@ -542,6 +586,8 @@
   | 精度 | `number` 的小數運算、大於 `Number.MAX_SAFE_INTEGER` 的整數 | 浮點誤差與整數失真 |
   | 字串轉數值 | `Number("")`、`parseInt("12px", 10)` | 前者為 0；後者為 12，忽略後段 |
   | 時間 | `new Date("2024-01-01")`、`new Date("2024-01-01T00:00:00")`、`getMonth()`、`getDate()` | 僅日期的字串以 UTC 解析，含時間而無時區者以本地時區解析；`getMonth()` 由 0 起算；`get*` 為本地時區，`getUTC*` 為 UTC |
+  | 時間（`Temporal`） | `Temporal.PlainDate`、`PlainDateTime`、`Instant`、`ZonedDateTime` | `Plain*` 不含時區，列為「假設時區由他處決定」；`month` 由 1 起算；無法解析的字串拋出 `RangeError`，與 `Date` 不同；`add({ months: 1 })` 超過月底時預設調整為該月最後一日，不報錯 |
+  | 延遲求值 | 迭代器輔助方法、`function*` | 未取用時回呼不執行；再次取用已用盡的迭代器得到空結果，不報錯 |
   | 序列化 | `JSON.stringify` | 物件中的 `undefined` 與函式屬性被捨去，`Date` 轉為字串，`bigint` 拋出 `TypeError` |
   | 交錯執行 | `await` 前讀取、`await` 後依舊值寫入 | 等待期間其他呼叫可能已改變狀態；列為「假設期間無其他修改」 |
 
@@ -597,6 +643,7 @@
   - `@decorator` 語法是在類別定義時套用的函式，不等同裝飾者模式；取代方法並轉送原方法、增添行為時，才以裝飾者模式稱之，否則描述其實際作用。
   - `new Proxy` 只是手段；處理器僅增添行為而不控制存取時，依實際目的描述。
   - `switch` 或 `if` 直接計算各分支結果時不是策略模式，依 SM-5.3 以決策表呈現。
+  - 以單一函式依參數分支建立產品，或以靜態方法取代建構子時，不稱為工廠方法模式，分別以「簡單工廠」「靜態工廠方法（Static Factory Method）」稱之。
   - 模組層級的 `export const` 物件不具私有建構子與存取點，描述為「模組共用的單一執行個體」。
 + 範例 :
 
@@ -635,7 +682,8 @@
   | --- | --- | --- |
   | 互斥 | `Promise` 鏈（`tail = tail.then(...)`）、`navigator.locks.request` | 「以……使……依序執行，防止……交錯」 |
   | 原子操作 | `Atomics.compareExchange`、`Atomics.add` 搭配 `SharedArrayBuffer` | 「以原子操作確保多個執行緒更新……的一致性」 |
-  | 等待與喚醒 | `Atomics.wait` / `Atomics.notify` | 「使執行緒等待……成立」 |
+  | 等待與喚醒 | `Atomics.wait` / `Atomics.notify` | 「使執行緒等待……成立」；`Atomics.waitAsync` 以 `Promise` 等待，不阻塞執行緒 |
+  | 等待外部事件 | `Promise.withResolvers()` | 「等待……發生後才繼續」，寫出完成與拒絕各由何處觸發 |
   | 通道傳遞 | `MessageChannel`、`Worker` 的 `postMessage`、`ReadableStream`、`async function*` | 「以……將……由……傳遞至……」；使用轉移清單時寫明所有權移轉 |
   | 資源釋放 | `using` / `await using`、`Symbol.dispose` / `Symbol.asyncDispose`、`DisposableStack`、`try...finally` | 「確保離開範圍時釋放……，不論成功或失敗」；多個 `using` 依宣告的相反順序釋放 |
   | 合併重複請求 | 將進行中的 `Promise` 存入 `Map` | 「合併同時發生的相同請求，避免重複……」 |
@@ -677,7 +725,9 @@
     - 降級處理 : 等待鏈靜默忽略前一次呼叫的失敗，使後續呼叫照常執行。
     - 重試或補償 : 無；核准失敗時尚未扣用，無須還原。
     - 向上拋出 : `approve` 的失敗傳給該次呼叫的呼叫端。
-  - 隱含假設 : `approve` 必定會完成；未完成時，後續呼叫皆持續等待（依據：未設定逾時）。
+  - 隱含假設 :
+    - `approve` 必定會完成；未完成時，後續呼叫皆持續等待（依據：未設定逾時）。
+    - 扣用量不為負；為負時配額增加（依據：未檢查 `units`）。
 
 + 範例 2 : 資源釋放。
 
@@ -994,7 +1044,7 @@
 
 ## 治理
 
-+ 效力 : 本指南為上列憲章於 TypeScript 5.2 的展開；規約另有規範時以規約為準，本指南未規範的事項依憲章。
++ 效力 : 本指南為上列憲章於 TypeScript 6 的展開；規約另有規範時以規約為準，本指南未規範的事項依憲章。
 + 強制約束 : 標示 `NON-NEGOTIABLE` 的條目，規約只能維持或加嚴，不得放寬或覆寫。
 + 修訂程序 : 憲章或設計模式應用原理知識修訂時，重新生成本指南；條目須對應至憲章的條目編號，不於本指南自行新增原則。TypeScript 版本變更時，檢視各條目的辨識對象與範例。
 + 版本控制 : 版本號依語意版本控制遞增：
@@ -1004,5 +1054,6 @@
 + 合規審查 : 審查摘要時，逐條核對適用的條目；至少確認外部狀態變更皆已標註（SM-2.3）、失敗反應的三項皆已回答（SM-3.3），以及名實不符皆已揭露（SM-5.1）。
 + 版本紀錄 :
   - 1.0.0 : 初版，收錄 SM-1.1～SM-5.4 共 17 個條目。
+  - 1.1.0 : 方向由 TypeScript 5.2 改為 TypeScript 6，條目與強度不變。新增範例的編譯前提；增列迭代器輔助方法、`Set` 集合運算、分組、`getOrInsert`、`import defer`、`Promise.try`、`Promise.withResolvers`、`Temporal` 與 `SuppressedError` 的辨識對象；補充 `strict` 預設啟用對前置條件與 `catch` 的影響、具執行期程式碼的 TypeScript 語法、推斷的型別述詞，以及簡單工廠與靜態工廠方法的稱呼；SM-2.1 新增延遲求值的範例，SM-1.3 與 SM-4.2 的範例摘要補列邊界行為與隱含假設。
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-22
+**Version**: 1.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23

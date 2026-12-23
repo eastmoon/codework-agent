@@ -6,7 +6,7 @@
 
 + 等級 : 嚴謹。
 + 用途 : 用於長期維護、多人協作的系統，要求結構可擴充且變更影響可控。
-+ 語言版本 : TypeScript 5.2。
++ 語言版本 : TypeScript 6。
 + 不採用的條目 : 無。
 + 選用限制 : 同一次產出只指定一個等級，不同時指定其他等級的 TypeScript 語言範式指南；專案可存放多個等級。
 
@@ -15,7 +15,13 @@
 + 要求保留憲章的條目編號；標題加註（NON-NEGOTIABLE）者為必須，加註（可選手法）者為建議，未標示者為應。細則另行標示時，以細則的標示為準。
 + 標題以「實踐」開頭的條目沒有憲章條目涵蓋，只描述語言上的寫法，不構成要求。
 + 範例為片段；以 `import` 引入的模組代表專案內的其他檔案，內容不在範例中展開。
-+ 範例以 `strict` 編譯選項為前提。使用 `using`、`await using` 與 `DisposableStack` 時，`lib` 需包含 `ESNext.Disposable`；執行環境未內建 `Symbol.dispose`、`Symbol.asyncDispose`、`DisposableStack` 或 `SuppressedError` 時，需由 polyfill 提供。
++ 範例以 TypeScript 6 的下列預設值為前提；專案覆寫預設值時，需使範例用到的功能仍可使用：
+  - `strict` 預設為 `true`，包含 `strictFunctionTypes` 與 `useUnknownInCatchVariables`；`noImplicitOverride` 不包含在內，需另行啟用。
+  - `target` 預設為 `ES2025`，未指定 `lib` 時載入對應的標準函式庫型別，涵蓋範例使用的 `toSorted`、`Error` 的 `cause`、`Promise.withResolvers`、迭代器輔助方法與 `RegExp.escape`。
+  - `types` 預設為空陣列，不自動載入 `node_modules/@types` 的全域型別；需要執行環境的全域型別時明確列出。
++ `using`、`await using` 與 `DisposableStack` 的型別不在 `ES2025` 之內，`lib` 需另外包含 `ESNext.Disposable`。指定 `lib` 會取代預設清單，需一併列出 `ES2025` 與所需的其他項目。
++ `lib` 只提供型別，不提供實作；執行環境未內建 `Symbol.dispose`、`Symbol.asyncDispose`、`DisposableStack`、`AsyncDisposableStack`、`SuppressedError` 或上述 ES2024、ES2025 的方法時，需由 polyfill 提供。
++ 範例的相對匯入路徑帶有 `.js` 副檔名，在 `moduleResolution` 為 `bundler`（TypeScript 6 的預設值）或 `nodenext` 時皆可解析。
 
 ## 範式
 
@@ -34,6 +40,7 @@
   - 機能相關、操作相同資料或因同一原因修改的程式碼，應集中於同一模組，即同一個 ES Module 檔案。
   - 模組間的互動應限於窄小、穩定的介面；避免跨模組直接依賴內部細節而引發連鎖修改。
 + 寫法 :
+  - 以 ES Module 檔案劃分模組，避免以 `namespace` 在檔案內另行分組；以 `module Name {}` 宣告命名空間的舊寫法於 TypeScript 6 列為棄用並產生編譯錯誤。
   - 只 `export` 其他模組實際使用的函式與型別；輔助函式與常數保留在模組內，不加 `export`。
   - 避免 `export let` 與匯出可變物件；其他模組讀到的值會隨匯出端改寫而改變，形成隱含的耦合。
   - 只用於型別的匯入以 `import type` 或 `import { type Name }` 表示，與執行期依賴區隔。
@@ -161,7 +168,8 @@
   - 變數預設為 `const`；需要重新指派時才使用 `let`；不使用 `var`，其函式作用域無法限縮至區塊。
   - `const` 只固定變數的綁定，不固定內容；物件欄位以 `readonly`、陣列以 `readonly TItem[]`、集合以 `ReadonlyMap` 與 `ReadonlySet` 宣告。
   - `readonly` 與 `Readonly<T>` 只作用於一層且僅於編譯期檢查；巢狀結構逐層宣告，常數資料以 `as const` 使各層皆為唯讀。
-  - 產生新實例時使用展開語法、`map`、`filter`、`slice`；排序、反轉與取代元素使用 `toSorted`、`toReversed`、`with`（`lib` 需包含 `ES2023`），避免以 `sort`、`reverse`、`splice` 改寫傳入的陣列。
+  - 產生新實例時使用展開語法、`map`、`filter`、`slice`；排序、反轉與取代元素使用 `toSorted`、`toReversed`、`with`，避免以 `sort`、`reverse`、`splice` 改寫傳入的陣列。
+  - 集合的合併與比對使用 `Set` 的 `union`、`intersection`、`difference`（ES2025），結果為新的 `Set`；避免以 `add`、`delete` 改寫傳入的集合。
   - 展開語法為淺層複製，巢狀物件逐層展開。
 + 理由 : 降低意外修改的風險。
 + 範例 :
@@ -196,6 +204,7 @@
   - 狀態碼與種類碼以字串 `enum` 表達，成員值明確指定；避免數值 `enum` 的自動編號，其值會隨成員順序改變。
   - 可辨識聯合（Discriminated Union）的辨識欄位具業務含義時，以 `enum` 成員作為其型別，仍可正常縮窄。
   - `switch` 於 `default` 以 `satisfies never` 檢查是否涵蓋所有成員，新增成員而未處理時產生編譯錯誤。
+  - 專案啟用 `erasableSyntaxOnly` 時，`enum` 會產生編譯錯誤；改以 `as const` 物件搭配由其值推導的聯合型別表達列舉，使用端仍引用物件的具名成員。範例以未啟用此選項為前提。
 + 適用邊界 : 不具業務含義的字面值（如累加起始值 `0`、`typeof` 的比較字串）不在此限。
 + 範例 :
   ```ts
@@ -329,7 +338,7 @@
 + 寫法 :
   - 編譯器只檢查成員的型別，不檢查行為；數值範圍、順序與會拋出的異常屬於契約時，須寫於父型別的文件註解。
   - 介面中的函式成員須以屬性形式宣告（`readonly run: (input: Input) => Output`）。方法形式的參數以雙變（bivariant）檢查，實作將參數型別縮小時不會產生編譯錯誤；屬性形式在 `strictFunctionTypes` 下會被檢出。
-  - 覆寫父類別成員須標示 `override`，並啟用 `noImplicitOverride` 檢查。
+  - 覆寫父類別成員須標示 `override`，並啟用 `noImplicitOverride` 檢查；`strict` 不包含此選項。
   - 不得以拋出「不支援此操作」的方式實作介面成員；無法支援的操作依 SD-2.5 拆分介面。
   - 不得以 `as` 斷言或 `@ts-ignore` 使不相容的物件通過型別檢查。
 + 理由 : 呼叫端依父型別的契約撰寫；子型別違反契約時，呼叫端會在不知情的情況下取得錯誤的行為。
@@ -554,7 +563,7 @@
 + 寫法 :
   - 核心函式為同步函式；回傳型別出現 `Promise` 通常表示混入了 I/O。
   - `new Date()`、`Date.now()`、`Math.random()` 與環境變數的讀取放在邊界，核心只接收其結果。
-  - 時間以毫秒數或字串傳入；`Date` 物件可被 `setTime` 等方法改寫，避免作為核心計算的共用輸入。
+  - 時間以毫秒數或字串傳入；`Date` 物件可被 `setTime` 等方法改寫，避免作為核心計算的共用輸入。`Temporal` 的物件不可變，`lib` 包含 `ESNext.Temporal` 且執行環境支援時，亦可作為輸入；`Temporal.Now` 的讀取同樣放在邊界。
   - 參數以 `readonly` 型別宣告，使改寫輸入的程式碼於編譯期被檢出。
   - 模組頂層不執行 I/O；`import` 時執行的副作用無法由呼叫端控制。
 + 適用邊界 : 程式邊界的外殼層負責執行副作用，不要求寫成純函式。
@@ -591,7 +600,8 @@
 
 + 函式型別以 `type` 別名命名，使參數的用途出現在簽章中。
 + TypeScript 沒有內建的管線運算子與自動柯里化；組合以逐步命名的 `const` 或自訂的組合函式表達，柯里化以回傳函式的函式表達。
-+ `reduce` 用於累計單一結果；轉換與篩選以 `map`、`filter` 表達。
++ `reduce` 用於累計單一結果；轉換與篩選以 `map`、`filter` 表達；依鍵分組以 `Map.groupBy`（ES2024）表達。
++ `filter` 的回呼為 `(candidate) => candidate !== undefined` 之類的單一判斷時，編譯器推論其為型別述詞，結果陣列的元素型別隨之排除 `undefined`，不需要 `as` 斷言。
 + 範例 :
   ```ts
   type TextTransform = (text: string) => string;
@@ -617,7 +627,8 @@
 
 #### 實踐 : 惰性求值與遞迴
 
-+ 陣列方法立即求值；惰性求值以產生器函式（`function*`）表達，元素於被取用時才計算。
++ 陣列方法立即求值；惰性求值以迭代器輔助方法（ES2025）或產生器函式（`function*`）表達，元素於被取用時才計算。
++ `map`、`filter`、`take`、`drop`、`flatMap` 可直接用於產生器與 `values()` 等內建迭代器，其他可迭代物件以 `Iterator.from` 轉換；以 `toArray()` 取得陣列。迭代器只能走訪一次。
 + 尾端呼叫最佳化不受主要執行環境普遍支援；深度取決於資料量的遞迴以迴圈改寫，深度有限的樹狀結構以遞迴表達。
 + 單子等高階型別結構沒有語言層級的表達方式；失敗與缺值以可辨識聯合與 `undefined` 聯合型別表達（見 CW-5.3）。
 + 範例 :
@@ -629,12 +640,22 @@
     }
   }
   ```
+  ```ts
+  const COMMENT_PREFIX = '#';
+
+  function takeFirstStatements(lines: Iterable<string>, limit: number): readonly string[] {
+    return Iterator.from(lines)
+      .filter((line) => !line.startsWith(COMMENT_PREFIX))
+      .take(limit)
+      .toArray();
+  }
+  ```
 
 依據 : 軟體設計原則與程式設計範式知識「函數式」
 
 ### SE-1.1 響應式（Reactive）
 
-響應式以資料流與變化傳播描述計算。ECMAScript 標準函式庫沒有可觀察序列（Observable）；TypeScript 以 `AsyncIterable` 表示資料流、以 `async function*` 撰寫運算子、以 `for await...of` 消費元素作為替代寫法。需要同時通知多個訂閱者時，見 CW-3.3 Observer。
+響應式以資料流與變化傳播描述計算。ECMAScript 標準函式庫沒有可觀察序列（Observable）；TypeScript 以 `AsyncIterable` 表示資料流、以 `async function*` 撰寫運算子、以 `for await...of` 消費元素作為替代寫法；ES2025 的迭代器輔助方法只適用於同步迭代器，不適用於 `AsyncIterable`。需要同時通知多個訂閱者時，見 CW-3.3 Observer。
 
 適用要求 : SD-2.1、CW-2.1、CW-2.3、CW-2.4（見命令式）、SD-2.11（見物件導向）、CW-2.2（見函數式）。
 
@@ -740,7 +761,7 @@
   - 修改既有檔案時，可順手改善一處模糊命名、抽出一段重複邏輯或移除死碼。
   - 改善限於本次變更涉及的程式碼，不擴大變更範圍。
 + 寫法 :
-  - 可啟用 `noUnusedLocals`、`noUnusedParameters`，並將 `allowUnreachableCode` 設為 `false`，由編譯器指出死碼。
+  - 可啟用 `noUnusedLocals`、`noUnusedParameters`，並將 `allowUnreachableCode` 設為 `false`，由編譯器指出死碼；這些選項不包含於 `strict`，需另行設定。
   - 可將本次變更觸及的 `any` 改為具體型別或 `unknown`。
   - 重新命名盡量使用編輯器的符號重新命名功能；匯出名稱會影響其他模組，超出本次變更範圍時不處理。
 + 範例 : 修改稅率邏輯時，將同一函式內的 `tmp` 改名為 `taxableAmountInCents`。
@@ -911,9 +932,9 @@
   - 絕不撰寫空的 `catch` 區塊。
   - 捕捉異常後，至少須記錄完整上下文日誌，或轉換為具備業務語意的領域異常向上傳遞。
 + 寫法 :
-  - 捕捉的變數型別須為 `unknown`（`strict` 包含 `useUnknownInCatchVariables`），以 `instanceof` 縮窄後再使用。
+  - 捕捉的變數型別須為 `unknown`（TypeScript 6 預設啟用的 `strict` 包含 `useUnknownInCatchVariables`），以 `instanceof` 縮窄後再使用。
   - 只能拋出 `Error` 或其子類別；字串與一般物件不含堆疊資訊。
-  - 轉換異常時須以 `cause` 保留原始異常（`lib` 需包含 `ES2022`）。
+  - 轉換異常時須以 `cause` 保留原始異常。
   - Promise 的拒絕同屬異常：每個 Promise 須被 `await`、回傳，或接上會記錄或轉換異常的 `catch`；不得撰寫 `.catch(() => {})`。
   - `Promise.allSettled` 不會因個別 Promise 遭拒絕而拋出異常，須逐一處理狀態為 `rejected` 的結果。
   - 於 `try` 內回傳 Promise 時須寫為 `return await`，否則拒絕不會進入該處的 `catch`。
@@ -1036,7 +1057,7 @@
   - 不含 `await` 的同步區塊不會被同一執行緒的其他流程交錯執行，不需要鎖；優先將讀取與寫回放在同一段同步程式碼中。
   - 平行的非同步工作各自回傳結果，再由 `Promise.all` 彙整，不應各自寫入外層的變數。
   - 工作執行緒之間優先以複製的訊息傳遞資料；避免以 `SharedArrayBuffer` 共享記憶體，必須使用時以 `Atomics` 存取。
-  - ECMAScript 標準函式庫沒有非同步互斥鎖；以 Promise 鏈實作，並回傳 `Disposable` 使釋放符合 CW-5.4。
+  - ECMAScript 標準函式庫沒有非同步互斥鎖；以 Promise 鏈實作，以 `Promise.withResolvers`（ES2024）取得釋放函式，並回傳 `Disposable` 使釋放符合 CW-5.4。
 + 範例 : 各工作回傳自己的結果，完成後才彙整。
   ```ts
   async function countAllVisits(
@@ -1075,10 +1096,8 @@ export class Mutex {
 
   async acquire(): Promise<Disposable> {
     const previousRelease = this.#lastRelease;
-    let release = (): void => {};
-    this.#lastRelease = new Promise<void>((resolve) => {
-      release = () => resolve();
-    });
+    const { promise: currentRelease, resolve: release } = Promise.withResolvers<void>();
+    this.#lastRelease = currentRelease;
     await previousRelease;
     return { [Symbol.dispose]: () => release() };
   }
@@ -1120,7 +1139,7 @@ export async function transferStock({ source, target, sku, quantity }: StockTran
   - 改變外部可觀察行為的變更不屬於重構，不得混入重構的提交。
 + 寫法 :
   - 型別檢查不得取代測試：`tsc --noEmit` 只能驗證型別相容，無法驗證行為。
-  - 每次提交前須同時通過 `tsc --noEmit` 與單元測試。
+  - 每次提交前須同時通過 `tsc --noEmit` 與單元測試；型別檢查須依專案的 `tsconfig.json` 執行，不得於命令列只指定個別檔案。TypeScript 6 在目錄含有 `tsconfig.json` 而命令列另指定檔案時會產生錯誤。
   - 重構期間不得以 `any`、`as` 或 `@ts-ignore` 暫時消除編譯錯誤；型別錯誤代表仍有未更新之處。
   - 修改匯出的函式簽章時，須分步進行：新增新函式、逐一改寫呼叫端、移除舊函式，每一步各為一次提交。
 + 範例 : 將 `completeOrder` 中的計價邏輯抽為 `calculateTotal`。
@@ -1143,9 +1162,9 @@ export async function transferStock({ source, target, sku, quantity }: StockTran
   - 不得將外部資料傳入 `eval`、`new Function`，或以字串形式傳入 `setTimeout`。
   - 系統指令的引數須以陣列逐項傳遞，不得經由 shell 解譯拼接後的字串。
   - 以外部資料作為鍵時須使用 `Map`，不得直接寫入一般物件，以免 `__proto__` 等鍵改變原型。
-  - 外部資料須先跳脫正規表示式的特殊字元，才能傳入 `new RegExp`。
+  - 外部資料須先以 `RegExp.escape`（ES2025）跳脫，才能傳入 `new RegExp`。
 + 適用邊界 : 本條目只涵蓋語言與標準函式庫層面的寫法；框架提供的機制由框架規約規範。
-+ 範例 : 插入值成為查詢參數，文字輸出至 HTML 前先行編碼。參數標記的形式（此處為 `$1`）依資料庫驅動而定。
++ 範例 : 插入值成為查詢參數，文字輸出至 HTML 前先行編碼，關鍵字跳脫後才組成正規表示式。參數標記的形式（此處為 `$1`）依資料庫驅動而定。
   ```ts
   // query.ts
   export interface ParameterizedQuery {
@@ -1181,6 +1200,12 @@ export async function transferStock({ source, target, sku, quantity }: StockTran
 
   export function renderComment(comment: string): string {
     return `<p>${encodeHtml(comment)}</p>`;
+  }
+  ```
+  ```ts
+  // keyword-pattern.ts
+  export function createKeywordPattern(keyword: string): RegExp {
+    return new RegExp(RegExp.escape(keyword), 'iu');
   }
   ```
 
@@ -1386,7 +1411,7 @@ export async function transferStock({ source, target, sku, quantity }: StockTran
 + 引入時機（CW-3.4） : 附加職責的組合已有第二或第三種，且每次調整皆修改原類別。只有一種附加職責時，直接寫於呼叫處或原類別。
 + 寫法 :
   - 以高階函式包裝：參數與回傳值為同一介面，組裝順序決定執行順序，最外層最先執行。
-  - TypeScript 5.0 起支援的 `@decorator` 語法於類別定義時套用，無法逐一物件組合，與本模式為不同機制；需於執行期組合職責時使用函式包裝。
+  - ECMAScript 裝飾器的 `@decorator` 語法於類別定義時套用，無法逐一物件組合，與本模式為不同機制；需於執行期組合職責時使用函式包裝。
 + 範例 : 匯率查詢依使用情境組合快取與查詢紀錄。
   ```ts
   type FetchRate = (currencyCode: string) => Promise<number>;
@@ -1745,5 +1770,6 @@ export async function transferStock({ source, target, sku, quantity }: StockTran
 + 版本紀錄 :
   - 1.0.0 : 初版。
   - 1.0.1 : 澄清等級的選用以一次產出為單位，專案可存放多個等級；條目與要求不變。
+  - 1.1.0 : 次要版本，語言版本由 TypeScript 5.2 改為 TypeScript 6；依其預設編譯選項與 ES2025 標準函式庫補充寫法與範例。條目、強度與憲章要求不變。
 
-**版本**: 1.0.1 | **通過日期**: 2026-12-22 | **最後修訂**: 2026-12-23
+**版本**: 1.1.0 | **通過日期**: 2026-12-22 | **最後修訂**: 2026-12-23

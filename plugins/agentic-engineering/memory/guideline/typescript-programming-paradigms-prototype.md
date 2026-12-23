@@ -14,8 +14,9 @@
 + 不採用的理由 : 程式生命週期短，結構與可讀性的投入難以回收。
 + 底線 : 標示 `NON-NEGOTIABLE` 的要求不因原型等級而放寬。
 + 範例前提 :
-  - 語言版本為 TypeScript 5.2，開啟 `strict`，`target` 為 `ES2022`，`lib` 含 `ES2022` 與 `ESNext.Disposable`，模組格式為 ES 模組。
-  - TypeScript 沒有自己的執行期函式庫；檔案、行程與網路的範例使用 Node.js 20 內建模組（`node:` 前綴）與其型別宣告。其他執行環境以對等的內建 API 替換，要求不變。
+  - 語言版本為 TypeScript 6，`strict` 維持預設的開啟，`target` 為 `ES2025`，`lib` 為 `ES2025` 與 `ESNext.Disposable`，`module` 為 `NodeNext`，`package.json` 的 `type` 為 `module`，模組格式為 ES 模組。
+  - TypeScript 6 的 `types` 預設為空陣列，不再自動載入所有 `@types` 套件；範例以 `"types": ["node"]` 載入 Node.js 的型別宣告。
+  - TypeScript 沒有自己的執行期函式庫，`target` 與 `lib` 也不會補上執行環境缺少的內建 API；檔案、行程與網路的範例使用 Node.js 24 內建模組（`node:` 前綴）。其他執行環境以對等的內建 API 替換，要求不變。
 
 ## 範式
 
@@ -62,7 +63,7 @@ for (const [word, count] of countWords("to be or not to be")) {
 + TypeScript 的落實方式 :
   - 適用對象 : TypeScript 採結構化型別，`extends` 的子類別、`implements` 的類別，以及結構相符而被指派給該型別的物件字面值與函式，都是子型別，皆受本要求約束。
   - 編譯通過不等於符合 : 編譯器只比對成員與型別，不檢查數值範圍、回傳內容的語意與拋出的異常；這些契約須以註解寫在父型別上，實作須逐項遵守。
-  - 參數型別 : 以方法語法（`load(name: string): T`）宣告的成員，參數採雙變檢查，實作把參數收窄仍可通過編譯。供他人實作的介面須以函式屬性語法（`load: (name: string) => T`）宣告，讓 `strict` 所含的 `strictFunctionTypes` 擋下收窄的參數。
+  - 參數型別 : 以方法語法（`load(name: string): T`）宣告的成員，參數採雙變檢查，實作把參數收窄仍可通過編譯。供他人實作的介面須以函式屬性語法（`load: (name: string) => T`）宣告，讓 `strict` 所含的 `strictFunctionTypes` 擋下收窄的參數；TypeScript 6 預設開啟 `strict`，不得將兩者關閉。
   - 異常 : 非同步方法回傳的 Promise 遭拒絕，等同拋出異常，同樣須在父型別契約之內。底層異常不在契約內時，須轉換為契約所列的異常。
   - 未支援的操作 : 不得以拋出「尚未實作」的覆寫充當實作；做不到的成員不列入該型別的宣告。
 + 理由 : 呼叫端依父型別的契約撰寫；子型別違反契約時，呼叫端會在不知情的情況下取得錯誤的行為。
@@ -70,7 +71,7 @@ for (const [word, count] of countWords("to be or not to be")) {
 #### 實踐
 
 + 封裝 : `#field` 在執行期也無法由外部存取；`private` 只在編譯期檢查，輸出的 JavaScript 仍可讀寫。需要維持不變條件的狀態用 `#field`，只讀的公開資料用 `readonly`。
-+ 繼承 : `extends` 為單一繼承；覆寫的成員加上 `override`，配合 `noImplicitOverride` 可在父類別改名時得到編譯錯誤。只為共用一小段程式碼時，抽成一般函式更直接。
++ 繼承 : `extends` 為單一繼承；覆寫的成員加上 `override`，配合不含於 `strict` 的 `noImplicitOverride`，可在父類別改名時得到編譯錯誤。只為共用一小段程式碼時，抽成一般函式更直接。
 + 多型 : 呼叫端的參數型別寫成 `interface`，具體物件依實際實作動態分派；泛型 `<T>` 提供參數多型。
 + 替代寫法 : TypeScript 不支援同名方法各有獨立實作的多載。多個多載簽章共用一個實作，或把參數宣告為聯集型別，在函式內窄化後分支。
 + 類別與原型 : `class` 建立在 JavaScript 的原型委派上。方法從實例取出後單獨傳遞會失去 `this`，傳遞時以箭頭函式包裝，或把該成員寫成箭頭函式屬性。`JSON.parse` 還原的物件沒有類別的原型，也就沒有其方法。
@@ -146,14 +147,15 @@ class ShortNameSource implements TextSource {
 + 實踐 :
   - 純函數 : 計算寫成只依賴參數的函式；目前時間、亂數與環境變數由呼叫端取得後以參數傳入，同一份輸入就能重現結果。
   - 不可變性 : 參數型別標為 `readonly T[]` 或 `Readonly<T>`，以展開語法 `{ ...item, price }` 產生新值。兩者皆為編譯期檢查且只涵蓋一層；`Object.freeze` 在執行期生效，同樣只涵蓋一層。
-  - 排序 : `sort` 與 `reverse` 會改寫原陣列，先以 `[...items]` 複製再排序；`toSorted` 的型別在 TypeScript 5.2 需要 `lib` 含 `ES2023`。
+  - 排序 : `sort` 與 `reverse` 會改寫原陣列；`toSorted` 與 `toReversed` 回傳新陣列，型別已含於 `ES2025`。
+  - 分組與集合運算 : `Map.groupBy` 依鍵分組並回傳新的 `Map`；`Set` 的 `union`、`intersection`、`difference` 回傳新的 `Set`，皆不改寫來源。
   - 高階函式 : 用 `map`、`filter`、`flatMap`、`reduce` 表達轉換。`reduce` 的初始值為空物件或空陣列時，以型別參數標明累加型別；累加邏輯難以一眼看懂時，改用迴圈更直接。
   - 非同步轉換 : `map` 搭配 `async` 回呼得到的是 Promise 陣列，以 `await Promise.all(...)` 收集；`filter` 的 `async` 回呼回傳的 Promise 恆為真值，會失去過濾效果。
   - 副作用 : 讀檔、網路與輸出集中在模組頂層或 `main` 函式，中間的計算維持純函數。
 + 替代寫法 :
   - 函數組合與柯里化 : 沒有管線運算子與自動柯里化；組合以具名的中間變數或巢狀呼叫表達，柯里化以回傳箭頭函式的閉包表達。
   - 單子 : 沒有通用的單子語法；非同步結果以 `Promise` 與 `async`/`await` 表達，多種結果以可辨識聯集表達。
-  - 惰性求值 : 陣列方法會立即求值；需要逐項產生時用產生器函式 `function*` 與 `yield`。
+  - 惰性求值 : 陣列方法會立即求值；需要逐項產生時用產生器函式 `function*` 與 `yield`，再以迭代器的 `map`、`filter`、`take` 逐項轉換，以 `toArray` 收集；這些方法的型別含於 `ES2025`。
   - 遞迴 : 執行環境不保證尾呼叫最佳化，深度隨資料量增加的遞迴改寫為迴圈。
 + 範例 :
 
@@ -197,10 +199,10 @@ console.log(totalByCategory(lines.filter(atLeast(100)))); // Map(1) { 'book' => 
 + 實踐 :
   - 非同步事件傳播 : 元素於可用時經由事件迴圈送達，等待期間不阻塞其他工作；長時間的同步計算仍會阻塞同一個事件迴圈，移至 Worker 執行。
   - 結束與取消 : `for await...of` 迴圈以 `break`、`return` 或異常離開時，會呼叫來源的 `return()`，產生器中的 `finally` 與 `using` 隨之執行。由外部取消時傳入 `AbortSignal`。
-+ 替代寫法 : TypeScript 5.2 的語言與標準函式庫沒有可觀察序列（Observable），各機制以下列寫法替代。
++ 替代寫法 : TypeScript 6 的語言與標準函式庫沒有可觀察序列（Observable），各機制以下列寫法替代。
   - 資料流 : 以 `AsyncIterable<T>` 表達，由非同步產生器 `async function*` 產生元素，`for await...of` 消費。
   - 訂閱與推送 : 來源主動推送且有多個消費者時，用 `EventTarget` 的 `addEventListener`，以 `{ signal }` 選項統一取消訂閱。
-  - 運算子組合 : `map`、`filter`、`take` 等運算子各寫成接收並回傳 `AsyncIterable<T>` 的產生器函式，只寫用得到的幾個。
+  - 運算子組合 : `map`、`filter`、`take` 等運算子各寫成接收並回傳 `AsyncIterable<T>` 的產生器函式，只寫用得到的幾個；`ES2025` 的迭代器方法只適用於同步迭代器。
   - 背壓 : 非同步產生器由消費者拉取，處理完一個元素才要求下一個，生產速度自然受限；`EventTarget` 沒有背壓，元素多於處理能力時改用拉取式來源或 `ReadableStream`。
   - 排程 : 沒有排程器抽象；以 `queueMicrotask` 或 `setTimeout` 決定在事件迴圈中的執行時機。
   - 相依值的自動重算 : 沒有內建機制；相依關係少時以 getter 在讀取時重算，或在變更事件的監聽函式中重算。
@@ -375,13 +377,14 @@ const text = await readFile(path, "utf8").catch(() => null); // 無日誌也未�
   - 資源釋放必須在發生異常時仍獲得保證。
 + TypeScript 的落實方式 :
   - 同步釋放的資源（實作 `Symbol.dispose`）須以 `using` 宣告，非同步釋放的資源（實作 `Symbol.asyncDispose`）須以 `await using` 宣告；離開區塊時依宣告的相反順序釋放，異常離開時亦同。
-  - 取得資源的運算式須直接寫在 `using` 宣告中，兩者之間不插入可能拋出異常的敘述。
-  - 資源型別只有 `close()` 之類的方法時，須包裝為 `Disposable` 或 `AsyncDisposable` 物件後再以 `using` 管理，不得以手動呼叫代替。
+  - 取得資源的運算式須直接寫在 `using` 宣告，或 `DisposableStack`、`AsyncDisposableStack` 的 `use`、`adopt` 引數中；取得與登記之間不插入可能拋出異常的敘述。
+  - 資源型別只有 `close()` 之類的方法時，須以 `adopt` 將釋放動作登記於 `DisposableStack` 或 `AsyncDisposableStack`，並以 `using` 或 `await using` 宣告該堆疊，不得以手動呼叫代替。
   - 以回呼界定範圍、並於回呼結束或異常時自動釋放的 API（如 Web Locks 的 `navigator.locks.request`）視為自動釋放機制，可直接使用。
   - 在 `using` 的範圍內回傳使用該資源的 Promise 時，須寫 `return await`，否則資源會先於工作完成而釋放。
   - 資源持有期間不得呼叫 `process.exit()`，它會略過釋放；需要指定結束代碼時設定 `process.exitCode`。
   - 只需整份內容時，優先使用自行開關檔案的 `readFile` 與 `writeFile`，不取得控制代碼。
-  - 執行前提 : `target` 低於 `ESNext` 時 `using` 由編譯器轉譯，執行環境仍須提供 `Symbol.dispose` 與 `Symbol.asyncDispose`；缺少時須在使用前補上定義。
+  - 型別前提 : `ES2025` 不含資源管理的型別，`lib` 須另列 `ESNext.Disposable`。
+  - 執行前提 : `target` 為 `ES2025` 時 `using` 由編譯器轉譯，但 `Symbol.dispose`、`Symbol.asyncDispose`、`DisposableStack` 與 `AsyncDisposableStack` 須由執行環境提供；Node.js 24 已內建，其他執行環境缺少時須在使用前補上定義。
 + 理由 : 若釋放動作只存在於正常執行路徑，異常發生時釋放即被跳過，資源持續被佔用。
 + 範例 :
 
@@ -394,21 +397,16 @@ async function readSignature(path: string): Promise<string> {
   return buffer.toString("hex", 0, bytesRead);
 }
 
-// 只提供 close() 的資源，包裝後以 await using 管理。
-function closing<T extends { readonly close: () => Promise<void> }>(
-  value: T,
-): AsyncDisposable & { readonly value: T } {
-  return { value, [Symbol.asyncDispose]: () => value.close() };
-}
-
 interface Connection {
   readonly ping: () => Promise<string>;
   readonly close: () => Promise<void>;
 }
 
 async function pingOnce(connect: () => Promise<Connection>): Promise<string> {
-  await using connection = closing(await connect());
-  return await connection.value.ping();
+  await using stack = new AsyncDisposableStack();
+  // Connection 只提供 close()，以 adopt 登記釋放動作。
+  const connection = stack.adopt(await connect(), (opened) => opened.close());
+  return await connection.ping();
 }
 ```
 
@@ -486,7 +484,7 @@ const status = await fetchStatus(url, maxLength); // 其他等待者隨外部回
   - 重構必須以小步提交進行，並持續驗證。
 + TypeScript 的落實方式 :
   - 重構是在不改變外部可觀察行為的前提下改善內部結構；改變行為的變更不屬於重構。原型沒有測試時，可以新增或改變功能，但不得進行結構重構。
-  - 型別檢查不等於測試 : `tsc --noEmit` 通過只代表型別相容，不能取代單元測試。
+  - 型別檢查不等於測試 : `tsc --noEmit` 通過只代表型別相容，不能取代單元測試。專案有 `tsconfig.json` 時，TypeScript 6 的 `tsc` 在引數另外指定檔案時會回報錯誤（除非加上 `--ignoreConfig`）；須不帶檔名執行 `tsc --noEmit`，使專案的編譯選項生效。
   - 目標程式碼寫在模組頂層而無法單獨匯入時，測試前的調整只限於加上 `export` 與把頂層執行移入另一個進入點檔案，其餘結構在測試通過後才變更。
   - 每次提交只含一項重構（如抽出一個函式、把回呼改為 `async`/`await`），提交前須執行 `tsc --noEmit` 與單元測試並全數通過。
   - 測試須以自動化方式執行，以 `console.log` 人工比對輸出不算保護網。測試框架的選用與寫法由規約決定，範例使用 Node.js 內建的 `node:test`。
@@ -523,6 +521,7 @@ await test("空白字串沒有單字", () => {
   - JSON : 以 `JSON.stringify` 產生，不得手動拼接；嵌入 `<script>` 時另須把 `<` 取代為 `\u003c`。
   - SQL : 敘述與值須分開傳給驅動程式的參數化查詢；資料表與欄位名稱無法參數化，須從程式內的固定清單選取。
   - 外部命令 : 須使用 `execFile` 或 `spawn`，以陣列傳遞引數且不開啟 `shell`，不得以 `exec` 執行含外部資料的命令字串；被呼叫的程式支援時，以 `--` 隔開選項與外部資料。
+  - 正規表示式 : 外部文字組入 `new RegExp()` 的樣式前，須以 `RegExp.escape` 編碼；其型別含於 `ES2025`，執行環境須提供該方法。
   - 動態程式碼 : 外部資料不得傳入 `eval`、`new Function`、字串形式的 `setTimeout`，也不得作為 `import()` 的模組路徑。
 + 理由 : 未編碼的輸出與未隔離的外部資料會被當成程式碼或指令執行，造成注入與跨站腳本等漏洞。
 + 範例 :
@@ -587,5 +586,6 @@ element.innerHTML = `<p>${comment}</p>`;
 + 版本紀錄 :
   - 1.0.0 : 初版，收錄適用等級、四種範式與六項安全底線。
   - 1.0.1 : 澄清等級的選用以一次產出為單位，專案可存放多個等級；條目與要求不變。
+  - 1.1.0 : 次要版本，方向由 TypeScript 5.2 改為 TypeScript 6，條目與鐵律不變；範例前提改為 `ES2025` 與 Node.js 24，並寫明 `types` 的預設值；函數式補充分組、集合運算與迭代器方法；CW-5.4 改以 `DisposableStack` 與 `AsyncDisposableStack` 管理只有 `close()` 的資源；CW-5.6 補充 `tsc` 的執行方式；CW-5.8 新增正規表示式的編碼。
 
-**版本**: 1.0.1 | **通過日期**: 2026-12-22 | **最後修訂**: 2026-12-23
+**版本**: 1.1.0 | **通過日期**: 2026-12-22 | **最後修訂**: 2026-12-23
