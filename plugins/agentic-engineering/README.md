@@ -178,7 +178,7 @@
 |---|---|---|
 | `constitution` | 各類設計原理憲章 | 憲章定義 `constitution.md` |
 | `knowledge` | 各類軟體工程原理知識 | 知識定義 `knowledge.md` |
-| `guideline` | Python 語言範式指南（原型、標準、嚴謹，同一專案只選用一份）與 Python 程式摘要指南 | 指南定義 `guideline.md` |
+| `guideline` | Python、TypeScript、Rust、C#、C++ 的語言範式指南（原型、標準、嚴謹，同一次產出只指定一份）與程式摘要指南 | 指南定義 `guideline.md` |
 | `convention` | 尚無；依據的指南、憲章與知識隨之複製 | 規約定義 `convention.md` |
 
 + 完整清單與欄位說明見 [`memory/catalog.md`](memory/catalog.md)。
