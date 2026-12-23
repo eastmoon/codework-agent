@@ -8,7 +8,7 @@
 
 + 等級 : 原型。
 + 用途 : 驗證想法與一次性腳本，以最直接的寫法完成功能。
-+ 語言版本 : Python 3.10；範例只使用該版本的語法與標準函式庫。
++ 語言版本 : Python 3.11；範例只使用該版本的語法與標準函式庫。
 + 同一次產出只指定一個等級，不同時指定其他等級的 Python 語言範式指南；專案可存放多個等級。
 
 ### 不採用的條目
@@ -34,8 +34,8 @@ Python 是多範式語言，同一支程式可混用下列範式。標為「實�
 + 實踐 :
   - 可變狀態 : 變數是綁定到物件的名稱，指派改變的是綁定，不是複製物件；`b = a` 之後修改同一個 `list`，兩個名稱都看得到變化，需要獨立副本時使用 `a.copy()` 或 `copy.deepcopy(a)`。
   - 預設引數 : 預設值只在函式定義時求值一次，`def f(items=[])` 的串列會跨呼叫共用；常見寫法是預設為 `None`，在函式內建立新串列。
-  - 條件分支 : 簡單條件使用 `if`／`elif`；依資料形狀分支時，3.10 起可用 `match`，同時完成比對與拆解。`case` 中的單純名稱是綁定而非比較，比對常數時使用字面值或帶點名稱（如 `Color.RED`）。
-  - 迴圈 : `for` 直接走訪可迭代物件；需要索引時用 `enumerate()`，並行走訪用 `zip()`，加上 `strict=True`（3.10）時長度不一致會拋出 `ValueError`。
+  - 條件分支 : 簡單條件使用 `if`／`elif`；依資料形狀分支時使用 `match`，同時完成比對與拆解。`case` 中的單純名稱是綁定而非比較，比對常數時使用字面值或帶點名稱（如 `Color.RED`）。
+  - 迴圈 : `for` 直接走訪可迭代物件；需要索引時用 `enumerate()`，並行走訪用 `zip()`，加上 `strict=True` 時長度不一致會拋出 `ValueError`。
   - 程序抽象 : 重複的步驟抽成模組層級的 `def` 函式；腳本入口放在 `if __name__ == "__main__":` 之下，匯入時便不會執行。
   - 記憶體配置 : Python 不提供直接控制記憶體位置的語法；需要緊湊的數值或位元組資料時，以 `array.array`、`bytearray` 與 `memoryview` 替代。
 
@@ -76,17 +76,18 @@ if __name__ == "__main__":
   - `def` 方法不得覆寫為 `async def`，因為呼叫端會取得協程而非結果。
 + 不得拋出父類別契約未涵蓋的例外 :
   - 子類別實作產生的其他例外，須轉換為契約所列的例外或其子類別。
+  - 子類別改以 `asyncio.TaskGroup` 實作時，失敗會以 `ExceptionGroup` 拋出，原本捕捉契約例外的 `except` 攔不到；父類別契約未列出 `ExceptionGroup` 時，須在方法內轉換。
   - 不得以 `raise NotImplementedError` 或將方法設為 `None` 的方式停用父類別已提供的行為。
 + 理由 : 呼叫端依父型別的契約撰寫；Python 執行時不檢查覆寫是否相容，違反契約的子型別要到呼叫時才會出錯，或默默產生錯誤結果。
 
 #### 實踐
 
 + 封裝 : Python 沒有強制的存取修飾詞，以單底線前綴（`_total`）表示內部屬性；雙底線前綴只做名稱改寫，用於避免子類別撞名。需要在存取時加入邏輯時，以 `@property` 取代公開屬性，呼叫端寫法不變。
-+ 資料類別 : 以保存資料為主的類別使用 `@dataclass`，自動產生 `__init__`、`__repr__` 與 `__eq__`；可變的欄位預設值寫為 `field(default_factory=list)`。
++ 資料類別 : 以保存資料為主的類別使用 `@dataclass`，自動產生 `__init__`、`__repr__` 與 `__eq__`；可變的欄位預設值寫為 `field(default_factory=list)`；3.11 起，不可雜湊的預設值會在定義類別時拋出 `ValueError`。
 + 繼承 : 以 `class Child(Base):` 宣告，`super()` 依方法解析順序（MRO）呼叫上層實作。
 + 多型 :
   - 鴨子型別 : 呼叫端只使用物件的方法，不要求共同父類別；要把介面寫成型別時，用 `typing.Protocol`（結構相符即可）或 `abc.ABC` 加 `@abstractmethod`（缺少實作時無法建立實例）。
-  - 泛型 : 3.10 以 `TypeVar` 搭配 `Generic[T]` 撰寫；型別標註不影響執行。
+  - 泛型 : 3.11 以 `TypeVar` 搭配 `Generic[T]` 撰寫；方法回傳自身型別的實例時標註 `typing.Self`（3.11）。型別標註不影響執行。
   - 多載 : 同名函式的後者會覆蓋前者，沒有依簽章分派的多載；以預設引數、`functools.singledispatch`（依第一個引數的型別分派）或 `match` 替代。
 + 類別與原型 : Python 以類別建立實例，沒有原型鏈。由既有物件產生新物件時，以 `dataclasses.replace()` 或 `copy.deepcopy()` 替代；需要委派給既有物件時，以 `__getattr__` 將找不到的屬性轉交給內部物件；需要沿後備來源查找值時，以 `collections.ChainMap` 替代。
 
@@ -167,8 +168,9 @@ print(total(map(partial(discount, percent=10), items)))  # 3600
 + 實踐 :
   - 資料流 : 以 `async def` 搭配 `yield` 的非同步生成器表示隨時間產生的序列，以 `async for` 消費；這是由消費端拉取的模型。
   - 訂閱與推送 : 生產端以 `await queue.put(item)` 推送至 `asyncio.Queue`，消費端等待 `await queue.get()`；一個佇列元素只會被一個消費端取得，要廣播時為每個訂閱者各建一個佇列。
-  - 完成與錯誤 : 以哨兵值（如 `None`）表示完成；3.10 沒有 `asyncio.TaskGroup`，以 `await asyncio.gather(...)` 同時等待生產端與消費端，任一方的例外都會傳回呼叫端。
+  - 完成與錯誤 : 以哨兵值（如 `None`）表示完成。生產端與消費端以 `asyncio.TaskGroup`（3.11）一起執行，離開 `async with` 區塊前會等待所有任務；任一任務失敗時取消其餘任務，並以 `ExceptionGroup` 拋出例外，以 `except*` 依類別處理。
   - 運算子組合 : map 與 filter 寫成接收並產生非同步序列的生成器；merge 由多個生產端寫入同一佇列達成；debounce 以 `asyncio.wait({task}, timeout=...)` 等待下一個元素，逾時由回傳的集合判斷，不產生例外。
+  - 逾時 : 以 `async with asyncio.timeout(seconds):`（3.11）限制一段等待的時間，逾時時在區塊外得到 `TimeoutError`。
   - 排程 : 協程在單一執行緒的事件迴圈中執行，`time.sleep()` 等阻塞呼叫會停住所有協程；等待改用 `asyncio.sleep()`，阻塞函式改以 `await asyncio.to_thread(func, ...)` 執行。
   - 背壓 : `asyncio.Queue(maxsize=n)` 滿載時 `put()` 會等待，使生產端配合消費端的速度；預設的 `maxsize=0` 沒有上限。
 
@@ -201,7 +203,9 @@ async def consume(queue: asyncio.Queue[int | None]) -> None:
 
 async def main() -> None:
     queue: asyncio.Queue[int | None] = asyncio.Queue(maxsize=2)
-    await asyncio.gather(produce(queue, range(6)), consume(queue))
+    async with asyncio.TaskGroup() as group:
+        group.create_task(produce(queue, range(6)))
+        group.create_task(consume(queue))
 
 
 if __name__ == "__main__":
@@ -223,8 +227,9 @@ if __name__ == "__main__":
 + Python 寫法 :
   - 型別 : 型別標註在執行時不檢查，必須以程式碼驗證。`bool` 是 `int` 的子類別，要排除 `True` 時使用 `type(value) is int`。
   - 長度 : 讀取前先限制大小，以 `read(limit + 1)` 判斷是否超過上限。
-  - 範圍 : 寫為 `if not (low <= value <= high)`，`NaN` 才會被拒絕；`json.loads()` 預設接受 `NaN` 與 `Infinity`。
+  - 範圍 : 寫為 `if not (low <= value <= high)`，`NaN` 才會被拒絕；`json.loads()` 預設接受 `NaN` 與 `Infinity`，`tomllib` 也接受 `nan` 與 `inf`。
   - 格式 : 使用 `re.fullmatch()`；`re.match()` 不檢查結尾，`$` 也允許結尾換行。
+  - 設定檔解析 : TOML 以標準函式庫的 `tomllib`（3.11）讀取，`tomllib.load()` 須傳入以 `"rb"` 開啟的檔案；解析成功只代表語法正確，欄位仍須逐一驗證。
   - 不得以 `assert` 驗證輸入，因為 `python -O` 會移除 `assert`。
 + 理由 : 避免髒資料污染內部狀態；及早失敗也讓錯誤停在來源處。
 
@@ -276,12 +281,16 @@ def load_config(path: Path) -> Config:
 + 捕捉例外後，至少須執行下列其中一項：
   - 以 `logger.exception()` 記錄堆疊與上下文（操作名稱、相關識別碼）。
   - 以 `raise DomainError(...) from exc` 轉換為具備業務語意的例外，保留原始例外。
++ `exc.add_note()`（3.11）可為例外附加識別碼等上下文，但不能替代上述的記錄或轉換。
 + 不得在捕捉後直接 `return None`、`continue` 或回傳預設值而未記錄。
 + 容易默默吞沒例外的寫法 :
-  - 裸 `except:` 與 `except BaseException:` 會攔下 `KeyboardInterrupt`、`SystemExit` 與 `asyncio.CancelledError`；須改為捕捉具體的例外類別，攔下上述例外時須重新拋出。
+  - 裸 `except:` 與 `except BaseException:` 會攔下 `KeyboardInterrupt`、`SystemExit` 與 `asyncio.CancelledError`；須改為捕捉具體的例外類別，攔下上述例外時須重新拋出。`asyncio.TaskGroup` 與 `asyncio.timeout()` 依靠取消運作，吞沒 `CancelledError` 會使其行為異常。
   - `finally` 區塊中的 `return`、`break`、`continue` 會丟棄傳遞中的例外，不得使用。
   - `__exit__()` 回傳真值會抑制例外，不得在未記錄時回傳真值。
-  - `executor.submit()` 的例外保存在 `Future` 中，須呼叫 `result()` 取得；`asyncio.create_task()` 的結果須以 `await` 取得；`gather(return_exceptions=True)` 的回傳值須逐一檢查例外。
+  - `executor.submit()` 的例外保存在 `Future` 中，須呼叫 `result()` 取得；`asyncio.create_task()` 的結果須以 `await` 取得，或改由 `asyncio.TaskGroup` 建立任務；`gather(return_exceptions=True)` 的回傳值須逐一檢查例外。
++ 例外群組 :
+  - `except*` 只處理符合類別的例外，其餘自動向上傳遞；每個 `except*` 區塊同樣須記錄或轉換，不得寫為 `except* ...: pass`。
+  - 在 `except*` 區塊中拋出的例外，在仍有未處理的例外或多個區塊都拋出例外時，會被包成 `ExceptionGroup`；只拋出一個且群組已全部處理時，3.11.4 起不再包裝。呼叫端因此無法依賴固定的型別；要轉換為單一領域例外時，使用 `except ExceptionGroup as exc:` 搭配 `raise DomainError(...) from exc`。
 + 沒有要補充的資訊時不必捕捉，讓例外終止腳本並印出堆疊，即符合本條。
 + 理由 : 例外被吞沒後錯誤不再可見，程式會在錯誤狀態下繼續執行，原型得出的結論也不可信。
 
@@ -322,7 +331,7 @@ def import_order(conn: sqlite3.Connection, order_id: int, cents: int) -> int:
   - `sqlite3` : `with conn:` 只負責提交或回復交易，不會關閉連線；必須另以 `contextlib.closing()` 關閉。
   - 只有 `close()` 的物件 : 以 `contextlib.closing()` 包裝。
   - 需要多個步驟釋放的資源 : 以 `@contextmanager` 或 `@asynccontextmanager` 包裝，釋放動作寫在 `finally`。
-  - 持有資源的非同步生成器 : 可能提前離開迴圈時，以 `contextlib.aclosing()`（3.10）包裝，否則清理時間不確定。
+  - 持有資源的非同步生成器 : 可能提前離開迴圈時，以 `contextlib.aclosing()` 包裝，否則清理時間不確定。
 + 理由 : 釋放動作只存在於正常路徑時，例外會跳過釋放，資源持續被佔用。
 
 ```python
@@ -417,7 +426,7 @@ if __name__ == "__main__":
 通過 CW-5.1 驗證的資料，用於查詢、指令或輸出時仍受本條約束。
 
 + 注入防禦 : 外部資料不得直接作為查詢或指令的一部分執行。
-  - SQL : 以參數化查詢傳值，`sqlite3` 使用 `?` 或 `:name`；不得以 f-string、`%` 或 `+` 將外部資料組入敘述。資料表與欄位名稱無法參數化，須由程式內的固定對照表選出。
+  - SQL : 以參數化查詢傳值，`sqlite3` 使用 `?` 或 `:name`；不得以 f-string、`%` 或 `+` 將外部資料組入敘述。資料表與欄位名稱無法參數化，須由程式內的固定對照表選出。接收敘述的函式參數可標註 `typing.LiteralString`（3.11），由型別檢查器找出非字面值組成的敘述；執行時不檢查，不能替代參數化查詢。
   - 外部指令 : `subprocess.run()` 以串列傳入引數，外部資料不得進入 `shell=True` 的字串，也不得傳給 `os.system()`；以 `--` 分隔選項與資料，避免資料被當成選項（該指令支援時）。
   - 動態執行 : 外部資料不得傳入 `eval()`、`exec()` 或 `pickle.loads()`；交換資料使用 `json`。
   - 正規表示式 : 外部文字作為比對內容時，先以 `re.escape()` 處理。
@@ -469,5 +478,6 @@ def git_log(path: str) -> str:
 + 版本紀錄 :
   - 1.0.0 : 初版。
   - 1.0.1 : 澄清等級的選用以一次產出為單位，專案可存放多個等級；條目與要求不變。
+  - 1.1.0 : 次要版本，語言版本由 Python 3.10 改為 3.11；補充 `asyncio.TaskGroup`、`asyncio.timeout()`、例外群組與 `except*`、`add_note()`、`tomllib`、`typing.Self` 與 `typing.LiteralString` 的寫法，響應式範例改用 `TaskGroup`。條目、強度與不採用範圍不變，故不列為主要版本；範例不再相容於 3.10。
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23
+**Version**: 1.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23

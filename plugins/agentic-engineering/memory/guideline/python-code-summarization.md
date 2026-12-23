@@ -4,7 +4,7 @@
 
 ## 適用範圍
 
-+ 本指南規範如何將既有的 Python 3.10 程式碼解讀並還原為邏輯描述，不規範程式碼的撰寫方式。
++ 本指南規範如何將既有的 Python 3.11 程式碼解讀並還原為邏輯描述，不規範程式碼的撰寫方式；辨識對象包含 3.11 新增的語法與標準函式庫，以及 3.11 仍支援的較早寫法。
 + 強度 : 標題加註（NON-NEGOTIABLE）的條目為必須，其餘條目為應；單項要求另有標示時，以該標示為準。
 + 合併的要求 : 同一事項由多個憲章條目規範時只寫於一處，並於該項要求標示所有條目編號。
 + 摘要標記 :
@@ -154,7 +154,8 @@
   | Python 寫法 | 摘要的表述 |
   | --- | --- |
   | `json.loads()`、`csv.DictReader` | 輸入為 JSON 字串或 CSV 列，轉換為 `dict`／`list`；CSV 欄位值為字串 |
-  | `TypedDict`、`@dataclass`、`NamedTuple` | 以該型別名稱指稱形態；`TypedDict` 於執行期為一般 `dict` |
+  | `tomllib.load()`、`tomllib.loads()` | 輸入分別為以二進位模式開啟的 TOML 檔案物件與 TOML 字串，轉換為 `dict`；日期時間轉為 `datetime` 模組的物件，小數預設轉為 `float` |
+  | `TypedDict`、`@dataclass`、`NamedTuple` | 以該型別名稱指稱形態；`TypedDict` 於執行期為一般 `dict`，以 `NotRequired` 註記的鍵寫為「可省略的……」 |
   | `dataclasses.replace()`、`dict` 展開 `{**a, **b}`、`a \| b` | 「產生新的……，其中……改為……」；巢狀物件仍與原物件共用 |
   | 產生器函式、產生器運算式、`map()`、`filter()` | 輸出為惰性迭代器，只能走訪一次，走訪時才執行轉換 |
   | 參數為 `Iterator` 或檔案物件 | 標示輸入在函式內被消耗，呼叫後無法再次走訪 |
@@ -252,7 +253,7 @@
     - 外部 API 呼叫、訊息佇列事件發布或檔案 I/O。
     - 全域變數、快取或傳入參考物件的就地修改。
   - 副作用經由被呼叫的函式間接發生時，同樣必須標註；無法確認被呼叫函式是否產生副作用時，必須標示 `〔未確認〕` 並寫明原因，不得標示為純粹運算（合併 SM-2.3、SM-5.4）。
-  - 日誌、指標與追蹤等基礎設施程式碼產生的外部狀態變更，同樣必須標註，並與核心業務的副作用分開列出（合併 SM-2.3、SM-4.3）。
+  - 日誌、指標與追蹤等基礎設施程式碼產生的外部狀態變更，同樣必須標註；應與核心業務的副作用分開列出（合併 SM-2.3、SM-4.3）。
   - 不因副作用的規模或發生頻率而豁免。
 + 辨識與表述 : Python 的參數傳遞共用同一物件，函式內對可變物件的修改呼叫端可見；重新指派參數名稱則不影響呼叫端。
 
@@ -268,6 +269,7 @@
   | `open()`、`Path.read_text()`、`Path.write_text()`、`shutil`、`os.remove()`、`print()` | 〔副作用〕檔案或標準輸出 I/O，標示讀取、覆寫（`"w"`）、附加（`"a"`）或刪除 |
   | `urllib.request`、`http.client`、`socket`、`smtplib`、`subprocess` | 〔副作用〕外部呼叫，標示對象與送出的內容 |
   | `os.environ[...] = ...`、`os.chdir()`、`sys.path` 的修改 | 〔副作用〕修改程序層級的狀態 |
+  | `with contextlib.chdir(path):` | 〔副作用〕於區塊內變更整個程序的工作目錄，離開時還原，包含發生例外時 |
   | 模組層級直接執行的陳述式 | 〔副作用〕於首次匯入模組時發生 |
   | 產生器函式內的副作用 | 標示於迭代時發生，未走訪則不發生 |
   | `sorted()`、`reversed()`、`copy.deepcopy()`、推導式，以及對函式內新建物件的修改 | 純粹運算，不標註；其中的回呼或迭代來源另行判斷 |
@@ -400,16 +402,21 @@
   | `except X: pass`、`contextlib.suppress(X)` | 靜默忽略 `X`；`suppress` 區塊內例外之後的陳述式不會執行 |
   | `except X: return default` | 降級處理：發生 `X` 時採用…… |
   | `dict.get(k, d)`、`getattr(o, n, d)`、`next(it, d)` | 降級處理：不存在時採用預設值，不拋出例外 |
-  | `except Exception`、`except:` | 前者不攔截 `KeyboardInterrupt`、`SystemExit`、`asyncio.CancelledError`；後者攔截所有例外，須寫明 |
+  | `except Exception`、`except:` | 前者不攔截 `KeyboardInterrupt`、`SystemExit`、`asyncio.CancelledError`，但會攔截整個 `ExceptionGroup`；後者攔截所有例外，須寫明 |
   | `raise`、`raise Y from e` | 前者將原例外繼續向上拋出；後者轉換為 `Y` 並保留原因 |
+  | `e.add_note(...)` 後接 `raise` | 向上拋出：為原例外附加說明文字，例外類型不變；未再拋出者仍依攔截後的行為描述 |
+  | `raise ExceptionGroup(msg, errors)` | 向上拋出：將多個例外合併為一個群組，寫出群組內的例外類型；一般的 `except ValueError` 不會攔截群組內的 `ValueError` |
+  | `except* X` | 只處理群組內屬於 `X` 的例外，寫出其降級行為；其餘例外仍以群組向上拋出。同一群組可依序觸發多個 `except*`；單獨拋出的 `X` 也會被攔截，並以群組形式綁定至 `as` 的名稱 |
   | `finally` | 無論成敗皆執行；其中有 `return`、`break` 或 `continue` 時，須寫明會丟棄進行中的例外 |
   | `try` 的 `else` | 僅於未發生例外時執行，其中的例外不受同一組 `except` 攔截 |
   | `__exit__()` 回傳真值 | 該上下文管理器吞下區塊內的例外，寫為靜默忽略或其降級行為 |
   | 迴圈包覆 `try`，搭配 `continue` 或 `time.sleep()` | 重試：寫出總嘗試次數、間隔與次數用盡後的行為 |
   | `with conn:`（`sqlite3`）、`conn.rollback()` | 補償：回滾的範圍；例外於回滾後仍向上拋出 |
-  | `Executor.submit()`、`asyncio.create_task()` | 例外保存於 `Future`／`Task`；未取用結果時，須寫明例外不會傳遞至呼叫端 |
-  | `asyncio.gather(..., return_exceptions=True)` | 例外成為結果清單的元素，不向上拋出 |
-  | `except TimeoutError` | Python 3.10 的 `asyncio.TimeoutError` 與 `concurrent.futures.TimeoutError` 是不同的類別，不受其攔截 |
+  | `Executor.submit()`、`asyncio.create_task()`（不含 `TaskGroup.create_task()`） | 例外保存於 `Future`／`Task`；未取用結果時，須寫明例外不會傳遞至呼叫端 |
+  | `asyncio.gather(..., return_exceptions=True)` | 例外成為結果清單的元素，不向上拋出；未指定時，第一個例外向上拋出，其餘工作不因此取消 |
+  | `async with asyncio.TaskGroup()` | 任一工作以 `asyncio.CancelledError` 以外的例外失敗時，取消其餘未完成的工作並等待全部結束，再以 `ExceptionGroup` 向上拋出，即使只有一個工作失敗也是群組；含有非 `Exception` 子類別的例外時為 `BaseExceptionGroup`，`KeyboardInterrupt` 與 `SystemExit` 則直接拋出 |
+  | `async with asyncio.timeout(s)` | 逾時時取消區塊內的執行，離開區塊時拋出 `TimeoutError`；只有區塊外的 `except TimeoutError` 能攔截。`s` 為 `None` 時不限時 |
+  | `except TimeoutError` | `asyncio.TimeoutError`、`concurrent.futures.TimeoutError` 與 `socket.timeout` 皆為內建 `TimeoutError` 的別名，同樣被攔截；`TimeoutError` 是 `OSError` 的子類別，`except OSError` 也會攔截 |
 
 + 理由 : 例外處理往往隱藏關鍵的業務規則；只描述正常路徑，會使讀者誤判系統在失敗時的行為。
 + 範例 :
@@ -437,6 +444,28 @@
   - 隱含假設與邊界行為 :
     - 假設 JSON 最外層為物件；為陣列等其他型別時照樣回傳，與宣告的回傳型別不符（依據：未檢查 `json.loads()` 的結果）。
     - `attempts` 不大於 0 時不讀取檔案，直接拋出 `RuntimeError`（依據：`range(attempts)` 為空）。
++ 範例（例外群組） : `Channel.send()` 是定義於未提供模組的協程函式。
+  ```python
+  import asyncio
+
+
+  async def notify_all(channels: list[Channel], text: str) -> bool:
+      delivered = True
+      try:
+          async with asyncio.TaskGroup() as group:
+              for channel in channels:
+                  group.create_task(channel.send(text))
+      except* ConnectionError:
+          delivered = False
+      return delivered
+  ```
+  - 正常路徑 : 透過 `asyncio.TaskGroup` 並行地將文字交給各通知管道傳送，等待全部結束後回傳 `True`；管道清單為空時同樣回傳 `True`。
+  - 副作用 : 〔未確認〕`Channel.send()` 的副作用，原始碼不在此範圍；`notify_all` 本身只修改區域變數。
+  - 降級處理 : 有傳送發生 `ConnectionError`（含其子類別）時，取消其餘未完成的傳送並等待全部結束；沒有其他類型的例外時回傳 `False`。
+  - 重試 : 無。
+  - 補償 : 無；此範圍內沒有撤回已完成傳送的處理。
+  - 向上拋出 : 傳送發生 `ConnectionError` 以外的 `Exception` 子類別時，同樣取消其餘傳送，並以 `ExceptionGroup` 向上拋出，群組不含已被攔截的 `ConnectionError`；其他例外未攔截。〔未確認〕`Channel.send()` 實際拋出的例外類型，原始碼不在此範圍。
+  - 邊界行為 : 回傳 `False` 時，其餘管道可能已完成傳送，也可能被取消，呼叫端無法由回傳值得知各管道的結果（依據：`except*` 區塊只設定 `delivered`）。
 + 反例 : 「讀取設定檔並回傳設定，失敗時會重試並處理錯誤。」——遺漏重試的條件與次數、檔案不存在時的降級結果，以及向上拋出的例外。
 
 ### SM-3.4 隱含假設與邊界行為識別（Implicit Assumptions & Edge Cases）
@@ -453,16 +482,17 @@
   | 順序與結構 | `itertools.groupby()` | 只合併相鄰的相同鍵，假設輸入已依該鍵排序 |
   | 順序與結構 | `zip()` | 長度不同時靜默捨棄較長者的多餘項目；`strict=True` 時拋出 `ValueError` |
   | 順序與結構 | `dict` 以重複的鍵建立、`set()` | 後者覆蓋前者；`set` 移除重複且不保證順序 |
-  | 順序與結構 | `match` 沒有相符的 `case` | 不執行任何分支，也不報錯 |
+  | 順序與結構 | `match` 沒有相符的 `case` | 不執行任何分支，也不報錯；以 `case _: assert_never(x)`（`typing`）收尾時，執行到該分支會拋出 `AssertionError`，不受 `python -O` 影響 |
   | 空值 | `items[0]`、`max(items)`、除以 `len(items)` | 假設不為空；為空時分別拋出 `IndexError`、`ValueError`、`ZeroDivisionError` |
   | 空值 | `if x:` 用於判斷是否有值 | `0`、空字串與空容器和 `None` 同樣視為無值 |
   | 數值 | `//`、`int()` | 前者向負無限大取整，後者向零捨去；負數時結果不同 |
   | 數值 | `round()` | 恰為中間值時取最接近的偶數 |
   | 數值 | `float` 運算、`Decimal(float)` | 二進位近似值的誤差；`Decimal(float)` 保留該近似值 |
-  | 時間 | `datetime.now()`、`datetime.utcnow()` | 皆不帶時區資訊；前者為系統本地時間，後者為 UTC 時間 |
+  | 字串轉換 | `enum` 成員用於 `str()` 或 f-string | `StrEnum`、`IntEnum` 得到成員的值；`class X(str, Enum)` 未自訂 `__str__()`、`__format__()` 時得到 `X.MEMBER` 形式的名稱 |
+  | 時間 | `datetime.now()`、`datetime.utcnow()` | 皆不帶時區資訊；前者為系統本地時間，後者為 UTC 時間；`datetime.now(UTC)` 則帶 UTC 時區（`datetime.UTC` 為 `timezone.utc` 的別名） |
   | 時間 | 對不帶時區的值呼叫 `astimezone()`、`timestamp()` | 假設該值為系統本地時間 |
   | 時間 | 帶時區與不帶時區的值相減或比較大小 | 拋出 `TypeError` |
-  | 時間 | `datetime.fromisoformat()` | Python 3.10 不接受 `Z` 結尾，拋出 `ValueError` |
+  | 時間 | `datetime.fromisoformat()` | 接受多數 ISO 8601 格式，無法解析時拋出 `ValueError`；`Z` 結尾得到帶 UTC 時區的值，沒有時差標示時得到不帶時區的值，只有日期時補為當日 0 時 |
 
 + 理由 : 未寫出的假設，在輸入改變時成為不易察覺的錯誤來源。
 + 範例 : 程式碼包含待揭露的缺陷，未結束的項目不計入等待時間，卻計入平均的分母。
@@ -501,7 +531,7 @@
 + 要求 :
   - 識別出設計模式時，應以模式名稱摘要其結構，並列中文名稱與英文原名，其後接該結構在此處承擔的用途；避免只留下模式名稱。
   - 不應逐一展開每個子類別的呼叫細節；各實作的副作用與例外不屬於可省略的呼叫細節，仍必須依 SM-2.3 與 SM-3.3 寫出。
-  - 模式的識別應依據程式碼呈現的結構；不得僅憑類別、函式或檔案的名稱推定（合併 SM-4.1、SM-5.1，此項依 SM-5.1 為 NON-NEGOTIABLE）。
+  - 模式的識別應依據程式碼呈現的結構，避免僅憑類別或檔案命名推定；不得僅憑函式名稱或註解推定（合併 SM-4.1、SM-5.1，後半依 SM-5.1 為 NON-NEGOTIABLE）。
   - 未識別出設計模式時，不應附會模式名稱。
 + 辨識與表述 : Python 的共同介面可由 `abc.ABC`、`typing.Protocol` 或只以相同方法名稱（鴨子型別）構成；函式與類別皆為一等物件，模式不一定以類別階層呈現。
 
@@ -560,10 +590,13 @@
   | `threading.Semaphore`、`asyncio.Semaphore` | 「將同時進行的……限制為 N 個」 |
   | `queue.Queue`、`asyncio.Queue` | 對應 Channel 傳遞：「以佇列在生產者與消費者之間傳遞……」；設有 `maxsize` 時，寫明佇列滿時生產者等待 |
   | `threading.Event`、`threading.Condition` | 「等待……成立後才繼續」 |
+  | `threading.Barrier`、`asyncio.Barrier` | 「等待 N 個……皆到達後才一起繼續」；前者用於執行緒，後者用於同一事件迴圈的協程 |
   | 以鎖包覆「檢查後更新」 | 對應 CAS 的用途：Python 標準函式庫未提供 CAS 原語，以鎖保障檢查與更新不被插入 |
   | `with` 搭配檔案、連線或 `contextlib.contextmanager` | 對應 `try-with-resources`／RAII：「確保……於離開時釋放，包含發生例外時」 |
   | `try`／`finally` 釋放資源 | 同上，並寫出釋放的對象 |
   | `with ThreadPoolExecutor(...)` | 「以至多 N 個執行緒並行……，並於離開時等待全部完成」 |
+  | `async with asyncio.TaskGroup()` | 「並行……，並確保離開區塊前所有工作皆已結束，任一失敗時取消其餘工作」；失敗的結果依 SM-3.3 寫出 |
+  | `async with asyncio.timeout(s)` | 「將……的等待時間限制為 s 秒」；逾時的結果依 SM-3.3 寫出 |
   | 寫入暫存檔後 `os.replace()` | 「以替換方式更新檔案，避免讀取端看到寫入一半的內容」 |
 
   - 未使用鎖的「讀取、計算、寫回」（如 `self.count += 1`），不應以全域直譯器鎖（GIL）為由描述為具有原子性。
@@ -636,7 +669,7 @@
 
 + 要求 :
   - 摘要必須 100% 基於程式碼實際行為。
-  - 名稱或註解與實際邏輯不符時，必須如實揭露實際行為，並明確指出兩者的矛盾。
+  - 函式名稱或註解與實際邏輯不符時，必須如實揭露實際行為，並明確指出兩者的矛盾。
   - 不得僅憑函式名稱或註解推測功能；名稱與註解只能作為理解意圖的線索。
   - 隱藏的狀態修改必須寫入摘要，標註方式見 SM-2.3。
 + 辨識與表述 :
@@ -644,13 +677,14 @@
   | Python 的線索 | 須核對的實作 |
   | --- | --- |
   | docstring、`#` 註解 | 逐項與函式本體比對；不符時寫為「docstring 稱……，實際……」 |
-  | 型別註記 | 執行期不強制；實際可能回傳註記以外的值時（如註記 `-> User` 卻有分支回傳 `None`），須指出 |
+  | 型別註記 | 執行期不強制；實際可能回傳註記以外的值時（如註記 `-> User` 卻有分支回傳 `None`），應指出 |
   | `get_`、`is_`、`find_` 等開頭的名稱 | 是否寫入、建立或刪除狀態 |
   | `@property` 與屬性存取 | 讀取屬性是否執行運算或修改狀態 |
   | 運算子與內建語法（`==`、`in`、`+=`、`with`） | 類別是否以 `__eq__()`、`__contains__()`、`__iadd__()`、`__exit__()` 等特殊方法改變其行為 |
   | 被裝飾的函式 | 實際行為為裝飾後的結果；裝飾器原始碼不在範圍內時依 SM-5.4 標註 |
   | 遮蔽內建名稱（如自訂 `open`、`sum`）與 `import ... as` | 以實際綁定的物件為準 |
   | `typing.Final`、全大寫常數、前導底線名稱 | 僅為慣例或型別檢查的標示，不得寫成執行期無法修改或存取 |
+  | `typing.LiteralString` | 只供型別檢查，執行期不檢查字串來源；不得據此寫成已防止注入 |
 
 + 理由 : 名稱與註解可能與實作脫節；以其為依據，會把不符實作的內容當成事實傳給讀者。
 + 範例 : 程式碼包含待揭露的缺陷，名稱與 docstring 皆與行為不符。
@@ -684,7 +718,7 @@
   | `snake_case` 變數、參數與屬性 | 轉為業務術語，首次出現時附註原名，如「顧客代碼（`cust_cd`）」 |
   | `dict` 的字串鍵、`TypedDict` 欄位、CSV 欄名 | 視為欄位名稱，同樣映射 |
   | SQL 字串內的資料表與欄位 | 同樣映射，並附註原名以供追溯 |
-  | `Enum` 成員與其值、`Literal` 的值 | 使用成員名稱所代表的狀態；程式碼只有代碼值時，寫出該值 |
+  | `Enum` 成員與其值、`Literal` 的值 | 使用成員名稱所代表的狀態；程式碼只有代碼值時，寫出該值；`StrEnum` 以 `auto()` 定義時，值為成員名稱的小寫 |
   | `NewType`、型別別名（`X: TypeAlias = ...`） | 以別名所表達的領域概念指稱，不只寫底層型別 |
   | 單字母迴圈變數、`_` | 不出現於摘要 |
 
@@ -714,11 +748,11 @@
   | Python 寫法 | 表達形式 |
   | --- | --- |
   | 依序執行的陳述式、`with` 區塊內的連續操作 | 編號步驟 |
-  | `match (a, b, c)`、多個條件組合的 `if`／`elif` 鏈、以 `tuple` 為鍵的 `dict` | 決策表；`case` 由上而下比對，表中的每一列須排除已由前面 `case` 處理的組合 |
+  | `match (a, b, c)`、多個條件組合的 `if`／`elif` 鏈、以 `tuple` 為鍵的 `dict` | 決策表；`case` 由上而下比對，表中的每一列應排除已由前面 `case` 處理的組合 |
   | `case ... if guard` | 決策表，將守衛條件列為獨立的條件欄 |
   | 單一 `return` 的布林運算式 | 可還原為一句規則時，依 SM-3.2 以敘述句陳述 |
   | 多個物件之間的方法呼叫、`queue.Queue` 的生產與消費、`await` 其他元件 | 循序描述，列出參與元件與傳遞的訊息 |
-  | `asyncio.gather()`、`Executor.map()` | 循序描述，標示並行的部分；不應以編號步驟暗示其執行順序 |
+  | `asyncio.gather()`、`TaskGroup.create_task()`、`Executor.map()` | 循序描述，標示並行的部分；不應以編號步驟暗示其執行順序 |
 
 + 理由 : 以對應形式呈現，讀者可逐一核對步驟順序、條件組合與互動。
 + 範例 :
@@ -806,5 +840,9 @@
 + 合規審查 : 撰寫規約時，核對其展開未經說明不偏離本指南；審查摘要時，對照原始程式碼逐條核對，`NON-NEGOTIABLE` 條目須逐項確認。
 + 版本紀錄 :
   - 1.0.0 : 初版，收錄 SM-1.1～SM-5.4 共 17 個條目。
+  - 1.1.0 : 目標版本由 Python 3.10 改為 3.11，條目未增減；增補具體指引，故為次要版本：
+    - 新增 3.11 的辨識對象 : 例外群組與 `except*`、`add_note()`、`asyncio.TaskGroup`、`asyncio.timeout()`、`asyncio.Barrier`、`StrEnum`、`tomllib`、`NotRequired`、`LiteralString`、`assert_never()`、`contextlib.chdir()`、`datetime.UTC`；SM-3.3 增加例外群組範例。
+    - 更正隨版本改變的行為 : `TimeoutError` 的別名關係、`datetime.fromisoformat()` 接受的格式。
+    - 強制範圍對齊憲章原文 : SM-2.3 日誌副作用的分列、SM-4.1 依類別或檔案命名的識別、SM-5.1 型別註記不符的指出，改為應；SM-5.1 的矛盾揭露限於函式名稱與註解。
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-22
+**Version**: 1.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23

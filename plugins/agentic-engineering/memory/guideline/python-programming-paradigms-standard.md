@@ -8,7 +8,7 @@
 
 + 等級 : 標準。
 + 用途 : 用於一般工具與內部服務，要求行為穩定且易於局部理解與修改。
-+ 語言版本 : Python 3.10；本指南的語法與標準函式庫以此版本可用者為限。
++ 語言版本 : Python 3.11；本指南的語法與標準函式庫以此版本可用者為限。
 + 選用 : 同一次產出只指定一個等級，不同時指定其他等級的 Python 語言範式指南；專案可存放多個等級。
 
 ### 不採用的條目
@@ -49,7 +49,7 @@
   - 不修改的參數以 `collections.abc` 的 `Sequence`、`Mapping` 標註，不標註為 `list`、`dict`。
   - 更新資料類別使用 `dataclasses.replace()`；更新字典使用 `{**original, key: value}` 或 `original | changes`。
   - 累加與篩選優先使用推導式、`sum()`、`any()`、`all()`；確實需要可變累加變數時，限縮於單一函式內，不以 `global` 或 `nonlocal` 改寫外層變數。
-  - 不應以 `[]`、`{}` 等可變物件作為參數預設值，該物件會由所有呼叫共用；改用 `()`、`None`，資料類別欄位使用 `field(default_factory=...)`。
+  - 不應以 `[]`、`{}` 等可變物件作為參數預設值，該物件會由所有呼叫共用；改用 `()`、`None`，資料類別欄位使用 `field(default_factory=...)`；3.11 起，不可雜湊的預設值會在定義類別時拋出 `ValueError`。
   - `if`、`for`、`with` 區塊不建立新作用域，區塊內指派的名稱在函式其餘部分仍可見；需要縮小作用域時抽出函式。
 + 理由 : 降低意外修改的風險。
 + 範例 :
@@ -101,16 +101,16 @@
   - 同一業務值於多處使用時，應引用同一具名常數或列舉。
 + Python 寫法 :
   - 單一數值或閾值定義為模組層級的 `UPPER_SNAKE_CASE` 常數，並以 `Final` 標註。
-  - 一組互斥的狀態碼定義為 `enum.Enum`，加上 `@unique` 防止重複值；需要與字串直接比較或序列化時繼承 `(str, Enum)`。`StrEnum` 自 Python 3.11 起提供，不可用。
+  - 一組互斥的狀態碼定義為 `enum.Enum`，加上 `@unique` 防止重複值；需要與字串直接比較或序列化時繼承 `enum.StrEnum`（3.11）。不以 `(str, Enum)` 替代，其成員在 f-string 中自 3.11 起輸出 `OrderStatus.SHIPPED` 形式的名稱，而非底層的值。
   - 列舉成員以 `is` 或 `match` 比較，不與其底層字面值比較。
   - `match` 的 `case` 引用常數時使用帶點的名稱（如 `OrderStatus.SHIPPED`）；單獨的名稱（如 `case MAX_ATTEMPTS:`）是擷取樣式，會匹配任何值。
 + 適用邊界 : 不具業務含義的字面值（如起始索引 `0`、空字串）不在約束範圍。
 + 理由 : 確保單一修改點與語意清晰。
-+ 實踐 : `for` 直接走訪元素，需要索引時搭配 `enumerate()`，平行走訪使用 `zip(..., strict=True)` 以在長度不一致時拋出 `ValueError`；`match` 用於依值或結構分派，兩三個簡單條件以 `if`／`elif` 表達。`match` 不在執行期檢查窮盡性，結尾的 `case _` 使未處理的成員立即顯現。
++ 實踐 : `for` 直接走訪元素，需要索引時搭配 `enumerate()`，平行走訪使用 `zip(..., strict=True)` 以在長度不一致時拋出 `ValueError`；`match` 用於依值或結構分派，兩三個簡單條件以 `if`／`elif` 表達。`match` 不在執行期檢查窮盡性，結尾以 `case _` 呼叫 `typing.assert_never()`（3.11），型別檢查器會指出未處理的成員，執行到該處時拋出 `AssertionError`。
 + 範例 :
   ```python
   from enum import Enum, unique
-  from typing import Final
+  from typing import Final, assert_never
 
   MAX_LOGIN_ATTEMPTS: Final = 5
 
@@ -132,7 +132,7 @@
           case OrderStatus.SHIPPED:
               return "已出貨"
           case _:
-              raise AssertionError(f"未處理的訂單狀態：{status!r}")
+              assert_never(status)
   ```
 + 反例 :
   ```python
@@ -330,6 +330,7 @@
   - 不得以 `async def` 覆寫 `def` 方法，或反向覆寫；兩者的回傳值不同。
   - 不得以 `raise NotImplementedError` 覆寫父類別已承諾的行為；尚未實作的抽象方法使用 `abc.ABC` 與 `@abstractmethod`，使未完成的子類別無法建立實例。
   - 子類別內部的異常若不在父類別契約內，必須轉換為契約涵蓋的異常。
+  - 子類別改以 `asyncio.TaskGroup` 實作時，失敗會以 `ExceptionGroup` 拋出，原本捕捉契約異常的 `except` 攔不到；父類別契約未列出 `ExceptionGroup` 時，必須在方法內轉換。
   - 本條同樣約束以 `typing.Protocol` 達成的結構子型別：型別檢查器只核對簽章，行為語意由實作者維持。
 + 理由 : 呼叫端依父型別的契約撰寫；子型別違反該契約時，呼叫端會在不知情的情況下取得錯誤的行為。
 + 實踐 : 子類別的 `__init__` 以 `super().__init__()` 完成父類別初始化；多重繼承依方法解析順序（MRO）決定呼叫次序，常見用途限於不帶狀態的 mixin。
@@ -387,7 +388,7 @@
 + 適用條目 : SD-2.4（NON-NEGOTIABLE），要求見「繼承」。
 + 實踐 :
   - 子型別多型 : Python 於執行期依物件的實際型別查找方法（鴨子型別）。共用實作時以 `ABC` 建立名義子型別；只約定方法形狀時以 `typing.Protocol` 描述，實作類別不需要繼承它。
-  - 參數多型 : 以 `TypeVar` 與 `Generic` 表達；`class Box[T]` 與 `def first[T]` 語法自 Python 3.12 起提供。
+  - 參數多型 : 3.11 以 `TypeVar` 搭配 `Generic[T]` 撰寫；`class Box[T]` 與 `def first[T]` 語法自 Python 3.12 起提供，不可用。方法回傳自身型別的實例時標註 `typing.Self`（3.11）。型別標註不影響執行。
   - 特設多型 : Python 不支援同名函式依簽章多載，後定義者取代先定義者。替代寫法為 `functools.singledispatch`（依第一個引數的型別分派，方法使用 `singledispatchmethod`）；`typing.overload` 只向型別檢查器描述多組簽章，執行期仍是單一實作。
   - 運算子多型 : 以 `__eq__`、`__lt__`、`__add__` 等特殊方法實作，遇到不支援的型別回傳 `NotImplemented`；定義 `__eq__` 而未定義 `__hash__` 的類別不可雜湊。
 + 範例 :
@@ -440,6 +441,7 @@
   from collections import ChainMap
   from collections.abc import Mapping
   from dataclasses import dataclass, replace
+  from typing import Final
 
 
   @dataclass(frozen=True, slots=True)
@@ -448,8 +450,8 @@
       font_size: int
 
 
-  BASE_STYLE = ReportStyle(font_name="Noto Sans", font_size=12)
-  HEADING_STYLE = replace(BASE_STYLE, font_size=20)
+  BASE_STYLE: Final = ReportStyle(font_name="Noto Sans", font_size=12)
+  HEADING_STYLE: Final = replace(BASE_STYLE, font_size=20)
 
 
   def layer_settings(overrides: Mapping[str, str], defaults: Mapping[str, str]) -> Mapping[str, str]:
@@ -629,7 +631,8 @@
 
 + 實踐 :
   - 推送的替代寫法為 `asyncio.Queue`：來源以 `await queue.put()` 送出，訂閱者以 `await queue.get()` 等待，不以輪詢檢查。
-  - 元素、完成與錯誤三種訊號各以一個凍結資料類別表達，訂閱端以 `match` 分派；`asyncio.Queue` 在 Python 3.10 沒有關閉方法，完成訊號由來源放入佇列。
+  - 元素與完成訊號各以一個凍結資料類別表達，訂閱端以 `match` 分派；`asyncio.Queue` 在 Python 3.11 沒有關閉方法，完成訊號由來源放入佇列。
+  - 錯誤由 `asyncio.TaskGroup` 傳遞，見「非同步事件傳播」；來源與訂閱端不在同一個 `TaskGroup` 時，錯誤訊號同樣以凍結資料類別放入佇列。
   - 多個訂閱者各持有一個佇列，來源逐一放入；共用同一佇列時，每個元素只會由其中一個訂閱者取得。
   - 相依值的自動重算沒有語言機制，替代寫法為訂閱來源後在收到元素時呼叫純函式重新計算。
 + 範例 : 見「背壓」。
@@ -641,7 +644,7 @@
 + 實踐 :
   - 標準函式庫沒有非同步資料流運算子；每個運算子寫成接收 `AsyncIterator`、回傳 `AsyncIterator` 的非同步生成器函式，以巢狀呼叫或具名中間變數組成管線。
   - 單純的 map 與 filter 以非同步生成器運算式表達（`(convert(item) async for item in items)`）。
-  - merge 的替代寫法為多個來源任務寫入同一佇列；debounce 的替代寫法為以 `asyncio.wait_for()` 等待下一個元素，逾時才送出最後一個元素。
+  - merge 的替代寫法為多個來源任務寫入同一佇列；debounce 的替代寫法為以 `asyncio.wait({task}, timeout=...)` 等待下一個元素，逾時由回傳的集合判斷，不產生異常，此時才送出最後一個元素。
 + 範例 : 篩選運算子見「背壓」的 `select_overheated()`。
 
 依據 : 軟體設計原則與程式設計範式知識「響應式（Reactive）：運算子組合」
@@ -650,9 +653,10 @@
 
 + 實踐 :
   - 事件迴圈由進入點的 `asyncio.run()` 建立；協程只在 `await` 處讓出執行權。
-  - 阻塞式 I/O 會停住整個事件迴圈，以 `asyncio.to_thread()` 移至執行緒；運算密集的工作以 `loop.run_in_executor()` 搭配 `ProcessPoolExecutor` 移至其他行程。
-  - 事件迴圈只保留任務的弱參照，`asyncio.create_task()` 的回傳值由呼叫端保存並等待。
-  - `asyncio.TaskGroup` 與 `asyncio.timeout()` 自 Python 3.11 起提供；3.10 以 `asyncio.gather()` 與 `asyncio.wait_for()` 替代。`gather()` 拋出第一個異常時，其餘任務繼續執行，由呼叫端取消。
+  - 阻塞式 I/O 會停住整個事件迴圈，以 `asyncio.to_thread()` 移至執行緒，取消等待不會中止已在執行緒中執行的函式；運算密集的工作以 `loop.run_in_executor()` 搭配 `ProcessPoolExecutor` 移至其他行程。
+  - 事件迴圈只保留任務的弱參照，`asyncio.create_task()` 的回傳值由呼叫端保存並等待，或改由 `asyncio.TaskGroup` 建立任務。
+  - 多個任務以 `asyncio.TaskGroup`（3.11）一起執行，離開 `async with` 區塊前會等待所有任務；任一任務失敗時取消其餘任務，並以 `ExceptionGroup` 拋出異常，以 `except*` 依類別處理。`asyncio.gather()` 拋出第一個異常時，其餘任務繼續執行，由呼叫端取消。
+  - 以 `async with asyncio.timeout(seconds):`（3.11）限制一段等待的時間，逾時時在區塊外得到 `TimeoutError`。
 + 範例 :
   ```python
   import asyncio
@@ -665,8 +669,10 @@
 
 
   async def read_all_texts(paths: Sequence[Path]) -> tuple[str, ...]:
-      texts = await asyncio.gather(*(asyncio.to_thread(read_text, path) for path in paths))
-      return tuple(texts)
+      """任一檔案讀取失敗時拋出 ExceptionGroup。"""
+      async with asyncio.TaskGroup() as group:
+          tasks = tuple(group.create_task(asyncio.to_thread(read_text, path)) for path in paths)
+      return tuple(task.result() for task in tasks)
   ```
 
 依據 : 軟體設計原則與程式設計範式知識「響應式（Reactive）：非同步事件傳播」
@@ -682,7 +688,7 @@
   import asyncio
   from collections.abc import AsyncIterator
   from dataclasses import dataclass
-  from typing import Final, TypeAlias
+  from typing import Final, TypeAlias, assert_never
 
   QUEUE_CAPACITY: Final = 100
   OVERHEAT_CELSIUS: Final = 80.0
@@ -703,35 +709,25 @@
       """完成訊號。"""
 
 
-  @dataclass(frozen=True, slots=True)
-  class StreamFailed:
-      """錯誤訊號。"""
-
-      error: Exception
-
-
-  ReadingQueue: TypeAlias = asyncio.Queue[Reading | StreamCompleted | StreamFailed]
+  ReadingQueue: TypeAlias = asyncio.Queue[Reading | StreamCompleted]
 
 
   async def publish_readings(source: AsyncIterator[Reading], queue: ReadingQueue) -> None:
-      try:
-          async for reading in source:
-              await queue.put(reading)
-      except Exception as error:
-          await queue.put(StreamFailed(error))
-      else:
-          await queue.put(StreamCompleted())
+      async for reading in source:
+          await queue.put(reading)
+      await queue.put(StreamCompleted())
 
 
   async def subscribe_readings(queue: ReadingQueue) -> AsyncIterator[Reading]:
       while True:
-          match await queue.get():
-              case Reading() as reading:
-                  yield reading
-              case StreamFailed(error=error):
-                  raise ReadingStreamError("感測資料流中斷") from error
+          signal = await queue.get()
+          match signal:
+              case Reading():
+                  yield signal
               case StreamCompleted():
                   return
+              case _:
+                  assert_never(signal)
 
 
   async def select_overheated(readings: AsyncIterator[Reading]) -> AsyncIterator[Reading]:
@@ -741,15 +737,17 @@
 
 
   async def collect_overheated(source: AsyncIterator[Reading]) -> tuple[Reading, ...]:
+      """資料流中斷時拋出 ReadingStreamError。"""
       queue: ReadingQueue = asyncio.Queue(maxsize=QUEUE_CAPACITY)
-      publisher = asyncio.create_task(publish_readings(source, queue))
       try:
-          overheated = [reading async for reading in select_overheated(subscribe_readings(queue))]
-          return tuple(overheated)
-      finally:
-          publisher.cancel()
-          # 來源的異常已由 StreamFailed 傳給訂閱端，此處只等待任務結束
-          await asyncio.gather(publisher, return_exceptions=True)
+          async with asyncio.TaskGroup() as group:
+              group.create_task(publish_readings(source, queue))
+              overheated = [
+                  reading async for reading in select_overheated(subscribe_readings(queue))
+              ]
+      except ExceptionGroup as error:
+          raise ReadingStreamError("感測資料流中斷") from error
+      return tuple(overheated)
   ```
 
 依據 : 軟體設計原則與程式設計範式知識「響應式（Reactive）：背壓（Backpressure）」
@@ -807,6 +805,7 @@
 
 
   def calculate_average(scores: Sequence[float] | None) -> float | None:
+      """未提供分數時回傳 None；分數為空序列時拋出 ValueError。"""
       if scores is None:
           return None
       if len(scores) == 0:
@@ -940,8 +939,9 @@
   - 型別標註不在執行期檢查；`json.loads()`、`input()`、`os.environ`、`sys.argv` 與 `csv` 的結果須以執行期檢查驗證，不得以 `typing.cast()` 代替。
   - 邊界函式將原始資料解析為凍結資料類別，內部函式只接收該型別，不接收原始 `dict`。
   - 驗證不得使用 `assert`；以 `-O` 執行時 `assert` 會被移除。改以 `if` 檢查並拋出具名異常。
-  - `bool` 是 `int` 的子類別，驗證整數時須另行排除 `bool`；驗證浮點數時須以 `math.isfinite()` 排除 `nan` 與 `inf`。
+  - `bool` 是 `int` 的子類別，驗證整數時須另行排除 `bool`；驗證浮點數時須以 `math.isfinite()` 排除 `nan` 與 `inf`；`json.loads()` 預設接受 `NaN` 與 `Infinity`，`tomllib` 也接受 `nan` 與 `inf`。
   - 格式以 `re.fullmatch()` 驗證；`re.match()` 只比對開頭。
+  - 設定檔解析 : TOML 以標準函式庫的 `tomllib`（3.11）讀取，`tomllib.load()` 須傳入以 `"rb"` 開啟的檔案；解析成功只代表語法正確，欄位仍須逐一驗證。
   - 錯誤訊息指出欄位名稱與實際值；不得以 `value or default` 將不合法的值換成預設值。
 + 理由 : 避免髒資料污染內部狀態。
 + 範例 :
@@ -988,6 +988,7 @@
 
 
   def parse_service_config(config_text: str) -> ServiceConfig:
+      """設定內容不符合前置條件時拋出 ConfigError。"""
       try:
           raw_config = json.loads(config_text)
       except json.JSONDecodeError as error:
@@ -1014,13 +1015,16 @@
   - 絕不撰寫空的異常處理區塊。
   - 捕捉異常後，至少須記錄完整上下文日誌，或轉換為具備業務語意的領域異常向上傳遞。
 + Python 寫法 :
-  - 不得撰寫 `except ...: pass`；`contextlib.suppress()` 的效果相同，同樣不得使用。
-  - 不得使用裸 `except:`，亦不得捕捉 `BaseException` 後不重新拋出；兩者會攔下 `KeyboardInterrupt`、`SystemExit` 與 `asyncio.CancelledError`。
+  - 不得撰寫 `except ...: pass` 或 `except* ...: pass`；`contextlib.suppress()` 的效果相同，同樣不得使用。
+  - 不得使用裸 `except:`，亦不得捕捉 `BaseException` 後不重新拋出；兩者會攔下 `KeyboardInterrupt`、`SystemExit` 與 `asyncio.CancelledError`。`asyncio.TaskGroup` 與 `asyncio.timeout()` 依靠取消運作，吞沒 `CancelledError` 會使其無法正確運作。
   - 只捕捉能處理的具體異常型別，`try` 區塊只包含可能拋出該異常的敘述。
   - 轉換異常時須使用 `raise DomainError(...) from error` 保留原因；不得使用 `from None` 捨棄原因，除非已記錄原異常。
+  - `error.add_note()`（3.11）可為異常附加識別碼等上下文，但不得替代上述的記錄或轉換。
+  - 異常群組 : `except*` 只處理符合類別的異常，其餘自動向上傳遞；每個 `except*` 區塊同樣須記錄或轉換。
+  - 在 `except*` 區塊中拋出的異常，在仍有未處理的異常或多個區塊都拋出異常時，會被包成 `ExceptionGroup`；只拋出一個且群組已全部處理時，3.11.4 起不再包裝。呼叫端因此無法依賴固定的型別；要轉換為單一領域異常時，須使用 `except ExceptionGroup as error:` 搭配 `raise DomainError(...) from error`。
   - 記錄時於 `except` 區塊內使用 `logger.exception()`，訊息包含操作名稱與相關識別碼；`logger.error(str(error))` 不含追蹤堆疊，不得作為唯一紀錄。
   - `finally` 區塊不得包含 `return`、`break` 或 `continue`，這些敘述會捨棄傳遞中的異常。
-  - `asyncio.gather(..., return_exceptions=True)` 的結果、`Future` 與 `Task` 的異常須逐一檢查；未讀取的異常等同被吞沒。異常已由其他途徑向上傳遞者除外。
+  - `asyncio.gather(..., return_exceptions=True)` 的結果、`Future` 與 `Task` 的異常須逐一檢查，或改由 `asyncio.TaskGroup` 建立任務；未讀取的異常等同被吞沒。異常已由其他途徑向上傳遞者除外。
 + 理由 : 異常被吞沒後，錯誤狀況不再可見，程式在錯誤狀態下繼續執行，無法維持正確性與穩定性。
 + 範例 :
   ```python
@@ -1035,6 +1039,7 @@
 
 
   def load_template(template_path: Path) -> str:
+      """範本無法讀取時拋出 TemplateLoadError。"""
       try:
           return template_path.read_text(encoding="utf-8")
       except (OSError, UnicodeDecodeError) as error:
@@ -1074,6 +1079,7 @@
   ```python
   from dataclasses import dataclass
   from decimal import Decimal
+  from typing import assert_never
 
 
   @dataclass(frozen=True, slots=True)
@@ -1098,6 +1104,8 @@
               return f"扣款完成，餘額 {balance}"
           case InsufficientBalance(shortage=shortage):
               return f"餘額不足，差額 {shortage}"
+          case _:
+              assert_never(result)
   ```
 + 反例 :
   ```python
@@ -1203,6 +1211,7 @@
               self._rates[currency] = rate
 
       def find_rate(self, currency: str) -> Decimal | None:
+          """尚未取得該幣別的匯率時回傳 None。"""
           with self._lock:
               return self._rates.get(currency)
 
@@ -1263,7 +1272,7 @@
   - 輸出編碼 : 資料輸出至其他直譯情境前，須依該情境編碼。
   - 注入防禦 : 外部資料不得直接作為查詢或指令的一部分執行。
 + Python 寫法 :
-  - SQL : 外部資料須以 DB-API 的參數傳入（`sqlite3` 使用 `?` 或 `:name`），不得以 f-string、`%`、`+` 或 `str.format()` 組成敘述。資料表與欄位名稱無法參數化，須由外部值對應到程式內固定的敘述。
+  - SQL : 外部資料須以 DB-API 的參數傳入（`sqlite3` 使用 `?` 或 `:name`），不得以 f-string、`%`、`+` 或 `str.format()` 組成敘述。資料表與欄位名稱無法參數化，須由外部值對應到程式內固定的敘述。接收敘述的函式參數可標註 `typing.LiteralString`（3.11），由型別檢查器找出非字面值組成的敘述；執行時不檢查，不能替代參數化查詢。
   - 作業系統指令 : `subprocess.run()` 須傳入引數序列，外部資料不得搭配 `shell=True` 或 `os.system()`；外部資料可能以 `-` 開頭時，於目標指令支援的情況下以 `--` 分隔選項與引數。
   - 動態執行 : 外部資料不得傳入 `eval()`、`exec()`、`compile()` 或 `importlib.import_module()`。
   - 反序列化 : 外部資料不得以 `pickle`、`marshal` 或 `shelve` 載入，載入過程可執行任意程式碼；改用 `json` 並依 CW-5.1 驗證。
@@ -1283,6 +1292,7 @@
 
 
   def find_customer_name(connection: sqlite3.Connection, email: str) -> str | None:
+      """查無客戶時回傳 None。"""
       row = connection.execute(FIND_CUSTOMER_NAME_SQL, (email,)).fetchone()
       if row is None:
           return None
@@ -1294,6 +1304,7 @@
 
 
   def read_commit_history(repository_path: Path, file_name: str) -> str:
+      """指令執行失敗時拋出 subprocess.CalledProcessError。"""
       completed = subprocess.run(
           ["git", "log", "--oneline", "--", file_name],
           cwd=repository_path,
@@ -1326,5 +1337,6 @@
 + 版本紀錄 :
   - 1.0.0 : 初版，收錄標準等級的適用說明、四種範式與通用寫法。
   - 1.0.1 : 澄清等級的選用以一次產出為單位，專案可存放多個等級；條目與要求不變。
+  - 1.1.0 : 次要版本，語言版本由 Python 3.10 改為 3.11；補充 `asyncio.TaskGroup`、`asyncio.timeout()`、異常群組與 `except*`、`add_note()`、`tomllib`、`enum.StrEnum`、`typing.assert_never()`、`typing.Self` 與 `typing.LiteralString` 的寫法，響應式範例改用 `TaskGroup`。條目、強度與不採用範圍不變，故不列為主要版本；範例不再相容於 3.10。
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23
+**Version**: 1.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23

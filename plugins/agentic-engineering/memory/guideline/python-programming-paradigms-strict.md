@@ -6,7 +6,7 @@
 
 + 等級 : 嚴謹。
 + 用途 : 長期維護、多人協作的系統，要求結構可擴充且變更影響可控。
-+ 語言 : Python 3.10；範例只使用 3.10 的語法與標準函式庫。
++ 語言版本 : Python 3.11；本指南的語法與標準函式庫以此版本可用者為限。
 + 不採用的條目 : 無。
 + 選用 : 同一次產出只指定一個等級，不同時指定其他等級的 Python 語言範式指南；專案可存放多個等級。
 + 強度 : 「必須、須、只能、不得、嚴禁、絕不」為必須，對應條目標示 `NON-NEGOTIABLE`；「應、不應、優先、避免」為應；「可、盡量」為可選手法。未使用上述用語的敘述為 Python 的語言事實或實踐。
@@ -54,7 +54,7 @@ Python 為多範式語言，同一模組可並用下列範式。同一項要求�
 
 + CW-2.4 : 具備業務含義的常數與閾值應定義為 `UPPER_SNAKE_CASE` 具名常數；狀態碼等有限集合應定義為 `enum.Enum`。同一業務值於多處使用時，應引用同一具名常數或列舉。
   - `match` 的 `case` 應以帶點名稱（如 `OrderStatus.PAID`）比對；不帶點的名稱是捕捉樣式，會比對任何值。
-  - `enum.StrEnum` 於 3.11 加入，3.10 不使用；需要字串值時取 `.value`。
+  - 需要與字串直接比較或序列化時，應繼承 `enum.StrEnum`（3.11）。不應以 `(str, Enum)` 替代，其成員在 f-string 中自 3.11 起輸出 `OrderStatus.PAID` 形式的名稱，而非底層的值。只在輸出處需要字串值時，取 `.value`。
 
 **範例** : 以具名常數與列舉表達業務值，核心計算不讀取時間，時間由邊界函式取得。
 
@@ -124,7 +124,7 @@ def print_current_status(order: Order) -> None:
 + 封裝 : Python 沒有 `private` 關鍵字，以單一底線開頭的屬性表示內部狀態，以 `@property` 提供唯讀存取。雙底線開頭的名稱會改寫為 `_ClassName__name`，用途是避免子類別名稱衝突，不是存取控制。
 + 介面 : Python 沒有 `interface` 關鍵字，以 `typing.Protocol`（結構子型別，實作端不需繼承）或 `abc.ABC`（名目子型別，未實作抽象方法時無法實例化）表達。
 + 多載 : 同名方法後定義者覆蓋前者。依引數型別分派時使用 `functools.singledispatch`／`singledispatchmethod`；`typing.overload` 只供靜態檢查，不產生多個實作。
-+ 泛型 : 3.10 以 `TypeVar` 與 `Generic` 宣告。
++ 泛型 : 3.11 以 `TypeVar` 搭配 `Generic[ItemT]` 撰寫；`class Box[ItemT]` 與 `def first[ItemT]` 語法自 Python 3.12 起提供，不可用。方法回傳自身型別的實例時註記 `typing.Self`（3.11）。型別註記不影響執行。
 + 類別與原型 : Python 以類別建立實例，沒有原型鏈。由既有物件產生新物件時，以 `dataclasses.replace()` 或 `copy.deepcopy()` 替代；需要委派給既有物件時，以 `__getattr__` 將找不到的屬性轉交給內部物件；需要沿後備來源查找值時，以 `collections.ChainMap` 替代。
 
 **要求**
@@ -134,7 +134,9 @@ def print_current_status(order: Order) -> None:
 + SD-2.4（NON-NEGOTIABLE） : 子型別必須能完全替換其父型別，且不得破壞原有的行為語意；繼承 `ABC` 或一般類別的子類別，以及結構上符合 `Protocol` 的類別，皆受此約束。
   - 覆寫方法不得加嚴前置條件：不得新增必要參數、縮窄參數型別，或拒絕父型別接受的值。
   - 覆寫方法不得放寬後置條件：不得將回傳型別由 `Order` 放寬為 `Order | None`。
+  - 不得以 `async def` 覆寫 `def` 方法，或反向覆寫；兩者的回傳值不同。
   - 不得拋出父型別契約未涵蓋的例外，包含以 `raise NotImplementedError` 覆寫不支援的方法。
+  - 覆寫方法改以 `asyncio.TaskGroup` 實作時，失敗會以 `ExceptionGroup` 拋出，原本捕捉契約例外的 `except` 攔不到；父型別契約未列出 `ExceptionGroup` 時，必須在方法內轉換。
   - 型別註記無法表達例外與行為語意；父型別的方法須於 docstring 寫明可能拋出的例外與回傳值的意義，作為子型別的契約。
   - `@runtime_checkable` 的 `isinstance()` 只檢查成員是否存在，不得視為已符合契約的證明。
 + SD-2.5 : 不應迫使客戶端依賴不需要的方法；應以多個角色專用的小型 `Protocol`（如 `OrderReader` 與 `OrderWriter`）取代一個通用介面。參數型別應選用足夠的最窄抽象，如 `collections.abc.Iterable`、`Mapping`，而非 `list`、`dict`。
@@ -149,7 +151,7 @@ def print_current_status(order: Order) -> None:
 ```python
 from dataclasses import dataclass, replace
 from enum import Enum, auto
-from typing import Protocol
+from typing import Protocol, Self
 
 
 class OrderStatus(Enum):
@@ -162,7 +164,7 @@ class Order:
     order_id: str
     status: OrderStatus
 
-    def confirm(self) -> "Order":
+    def confirm(self) -> Self:
         return replace(self, status=OrderStatus.CONFIRMED)
 
 
@@ -185,6 +187,7 @@ class InMemoryOrderRepository:
         self._orders: dict[str, Order] = {}
 
     def find(self, order_id: str) -> Order | None:
+        """查無訂單時回傳 None。"""
         return self._orders.get(order_id)
 
     def save(self, order: Order) -> None:
@@ -202,6 +205,7 @@ class OrderConfirmationService:
         self._writer = writer
 
     def confirm(self, order_id: str) -> ConfirmationOutcome:
+        """無法存取儲存體時拋出 OrderStorageError。"""
         order = self._reader.find(order_id)
         if order is None:
             return ConfirmationOutcome.ORDER_NOT_FOUND
@@ -220,7 +224,7 @@ class OrderConfirmationService:
 + CW-2.2（核心為純函式） : 核心業務計算應寫成純函式：相同輸入永遠產生相同輸出，且不修改外部狀態。
   - 純函式不應使用 `global`、`nonlocal`，不應讀取可變的模組變數。
   - 不應修改傳入的 `list`、`dict`、`set`；應使用回傳新值的 `sorted()`、`{**defaults, **overrides}`，而非 `list.sort()`、`dict.update()`。
-  - 不應以可變物件作為參數預設值。預設值只在函式定義時求值一次，`def collect(items=[])` 的串列會跨呼叫共享，`def check(now=datetime.now())` 的時間固定於定義當下。
+  - 不應以可變物件作為參數預設值。預設值只在函式定義時求值一次，`def collect(items=[])` 的串列會跨呼叫共享，`def check(now=datetime.now())` 的時間固定於定義當下；改用 `()`、`None`，資料類別欄位使用 `field(default_factory=...)`；3.11 起，不可雜湊的預設值會在定義類別時拋出 `ValueError`。
   - 回傳集合時優先回傳 `tuple`；回傳產生器時，結果只能走訪一次，重複讀取同一回傳值會得到不同內容。
 
 **語言機制**
@@ -277,17 +281,19 @@ def calculate_sale_prices(list_prices: tuple[Decimal, ...]) -> tuple[Decimal, ..
 
 **替代寫法**
 
-| 響應式機制 | Python 3.10 標準函式庫的寫法 |
+| 響應式機制 | Python 3.11 標準函式庫的寫法 |
 | --- | --- |
 | 資料流 | `collections.abc.AsyncIterator`，以 `async def` 搭配 `yield` 產生，以 `async for` 消費 |
 | 訂閱與推送 | 非同步產生器為拉取式；推送以生產端寫入 `asyncio.Queue`、訂閱端讀取表達。多個訂閱者各持有一個佇列；同一佇列的元素只由其中一個讀取者取得 |
-| 完成訊號 | 將列舉成員作為結束標記放入佇列 |
-| 錯誤訊號 | 例外由 `async for` 或 `await` 向消費端傳播 |
-| 運算子組合 | 接收並回傳 `AsyncIterator` 的非同步產生器；標準函式庫沒有現成的 `merge`、`debounce`，合併以多個生產端寫入同一佇列表達，時間相關的運算子以 `asyncio.wait_for(queue.get(), timeout)` 組成 |
-| 排程器 | 事件迴圈；阻塞呼叫以 `asyncio.to_thread()` 移至執行緒，避免停住事件迴圈 |
+| 完成訊號 | `asyncio.Queue` 在 Python 3.11 沒有關閉方法，由生產端將列舉成員作為結束標記放入佇列 |
+| 錯誤訊號 | 非同步產生器的例外由 `async for` 向消費端傳播；經由佇列時由 `asyncio.TaskGroup` 傳遞，生產端與訂閱端不在同一個 `TaskGroup` 時，以 `frozen=True` 的 dataclass 將錯誤訊號放入佇列 |
+| 運算子組合 | 接收並回傳 `AsyncIterator` 的非同步產生器；標準函式庫沒有現成的 `merge`、`debounce`，`merge` 以多個生產端寫入同一佇列表達，`debounce` 以 `asyncio.wait({task}, timeout=...)` 等待下一個元素，逾時由回傳的集合判斷，不產生例外，此時才送出最後一個元素 |
+| 排程器 | 事件迴圈；阻塞式 I/O 會停住整個事件迴圈，以 `asyncio.to_thread()` 移至執行緒，取消等待不會中止已在執行緒中執行的函式；運算密集的工作以 `loop.run_in_executor()` 搭配 `ProcessPoolExecutor` 移至其他行程 |
 | 背壓 | `asyncio.Queue(maxsize=...)`；佇列已滿時 `await queue.put()` 暫停生產端。`maxsize` 為 0 時佇列無上限，沒有背壓 |
 
-+ `asyncio.TaskGroup` 與 `asyncio.timeout()` 於 3.11 加入，3.10 以 `asyncio.gather()` 與 `asyncio.wait_for()` 表達。`gather()` 中一個工作失敗時，例外傳給等待者，其餘工作不會自動取消；於 `asyncio.run()` 的主協程中發生時，剩餘工作在 `run()` 結束前被取消。
++ 多個工作以 `asyncio.TaskGroup`（3.11）一起執行，離開 `async with` 區塊前會等待所有工作；任一工作失敗時取消其餘工作，並以 `ExceptionGroup` 拋出例外，以 `except*` 依類別處理。`asyncio.gather()` 拋出第一個例外時，其餘工作繼續執行，由呼叫端取消。
++ 事件迴圈只保留工作的弱參照，`asyncio.create_task()` 的回傳值由呼叫端保存並等待，或改由 `asyncio.TaskGroup` 建立工作。
++ 以 `async with asyncio.timeout(seconds):`（3.11）限制一段等待的時間，逾時時在區塊外得到 `TimeoutError`。
 + 提早離開 `async for` 時，非同步產生器不會立即關閉；以 `contextlib.aclosing()` 包覆可確定執行其 `finally`，持有資源時依 CW-5.4 處理。
 
 **共用條目** : CW-2.1、CW-2.3、CW-2.4、SD-2.1，見「命令式」；CW-2.2 的副作用邊界見「命令式」、純函式見「函數式」，運算子內的轉換與判斷同樣適用；SD-2.3、SD-2.6，見「物件導向」。
@@ -315,7 +321,7 @@ class StreamSignal(Enum):
     COMPLETED = auto()
 
 
-ReadingChannel: TypeAlias = "asyncio.Queue[SensorReading | StreamSignal]"
+ReadingChannel: TypeAlias = asyncio.Queue[SensorReading | StreamSignal]
 
 
 def is_overheated(reading: SensorReading) -> bool:
@@ -345,12 +351,12 @@ async def print_alerts(readings: AsyncIterator[SensorReading]) -> None:
 
 
 async def monitor(readings: Iterable[SensorReading]) -> None:
+    """任一工作失敗時拋出 ExceptionGroup。"""
     channel: ReadingChannel = asyncio.Queue(maxsize=CHANNEL_CAPACITY)
     overheated_readings = select_overheated(subscribe_readings(channel))
-    await asyncio.gather(
-        publish_readings(readings, channel),
-        print_alerts(overheated_readings),
-    )
+    async with asyncio.TaskGroup() as group:
+        group.create_task(publish_readings(readings, channel))
+        group.create_task(print_alerts(overheated_readings))
 
 
 if __name__ == "__main__":
@@ -416,6 +422,7 @@ class Order:
 
 
 def ship_order(order: Order) -> Order:
+    """訂單沒有品項時拋出 EmptyOrderError。"""
     if not order.skus:
         raise EmptyOrderError(order.order_id)
     if order.is_shipped:
@@ -450,11 +457,13 @@ def to_csv_row(invoice: Invoice) -> tuple[str, str]:
 
 
 def write_csv_rows(destination: Path, rows: Iterable[tuple[str, str]]) -> None:
+    """檔案無法寫入時拋出 OSError。"""
     with destination.open("w", encoding="utf-8", newline="") as csv_file:
         csv.writer(csv_file).writerows(rows)
 
 
 def export_invoices(invoices: Iterable[Invoice], destination: Path) -> None:
+    """檔案無法寫入時拋出 OSError。"""
     rows = tuple(to_csv_row(invoice) for invoice in invoices)
     write_csv_rows(destination, rows)
 ```
@@ -517,8 +526,10 @@ def is_payment_required(order_total: Decimal) -> bool:
   - 型別註記、dataclass 欄位型別與 `typing.cast()` 在執行期不做檢查，不得視為驗證。
   - 不得以 `assert` 驗證輸入；以 `python -O` 執行時 `assert` 會被移除。
   - 驗證整數時須排除 `bool`；`bool` 是 `int` 的子類別，`isinstance(True, int)` 為真。
+  - 驗證浮點數時須以 `math.isfinite()` 排除 `nan` 與 `inf`；`json.loads()` 預設接受 `NaN` 與 `Infinity`，`tomllib` 也接受 `nan` 與 `inf`。
   - 驗證格式須使用 `re.fullmatch()`；`re.match()` 只比對開頭，且 `$` 允許結尾換行。限定 ASCII 數字時須使用 `[0-9]`，`\d` 對字串會比對其他文字系統的數字。
   - `int()` 接受前後空白與底線（如 `" 1_0 "`）；格式不允許這些字元時，須先驗證格式再轉換。
+  - 設定檔解析 : TOML 以標準函式庫的 `tomllib`（3.11）讀取，`tomllib.load()` 須傳入以 `"rb"` 開啟的檔案；解析成功只代表語法正確，欄位仍須逐一驗證。
 + AR-1 : 寬容僅限可安全忽略的未知擴充欄位；已知欄位違反型別、範圍或格式時一律快速失敗，不得做猜測式修正，如將負數改為 0，或以 `document.get("quantity", 1)` 補上缺少的必要欄位。
 + 理由 : 避免髒資料污染內部狀態。
 
@@ -546,6 +557,7 @@ class OrderRequest:
 
 
 def decode_document(payload: str) -> dict[str, object]:
+    """內容過長、不是合法的 JSON 或不是物件時拋出 InvalidOrderRequestError。"""
     if len(payload) > MAX_PAYLOAD_LENGTH:
         raise InvalidOrderRequestError("payload 長度", len(payload))
     try:
@@ -558,12 +570,14 @@ def decode_document(payload: str) -> dict[str, object]:
 
 
 def parse_order_id(received: object) -> str:
+    """型別或格式不符時拋出 InvalidOrderRequestError。"""
     if not isinstance(received, str) or ORDER_ID_PATTERN.fullmatch(received) is None:
         raise InvalidOrderRequestError("order_id", received)
     return received
 
 
 def parse_quantity(received: object) -> int:
+    """型別或範圍不符時拋出 InvalidOrderRequestError。"""
     # bool 是 int 的子類別，未排除時 JSON 的 true 會被當成數量 1
     if isinstance(received, bool) or not isinstance(received, int):
         raise InvalidOrderRequestError("quantity", received)
@@ -573,6 +587,7 @@ def parse_quantity(received: object) -> int:
 
 
 def parse_order_request(payload: str) -> OrderRequest:
+    """輸入不符合前置條件時拋出 InvalidOrderRequestError。"""
     document = decode_document(payload)
     return OrderRequest(
         order_id=parse_order_id(document.get("order_id")),
@@ -582,17 +597,21 @@ def parse_order_request(payload: str) -> OrderRequest:
 
 ### CW-5.2 禁止吞沒異常（NON-NEGOTIABLE）
 
-+ 絕不撰寫 `except Exception: pass`、裸露的 `except:` 搭配空處理，或等效的空處理。
++ 絕不撰寫 `except Exception: pass`、`except* ...: pass`、裸露的 `except:` 搭配空處理，或等效的空處理。
 + 捕捉例外後，至少須以日誌記錄完整上下文，或轉換為具備業務語意的領域例外向上傳遞。
   - 轉換時須使用 `raise DomainError(...) from error` 保留原始例外；不得以 `from None` 隱藏原因而未記錄日誌。
   - 記錄時須包含堆疊與上下文，使用 `logger.exception(...)` 或 `exc_info=True`，並附操作名稱與相關識別碼。
+  - `error.add_note()`（3.11）可為例外附加識別碼等上下文，但不得替代上述的記錄或轉換。
++ 例外群組 :
+  - `except*` 只處理符合類別的例外，其餘自動向上傳遞；每個 `except*` 區塊同樣須記錄或轉換。
+  - 在 `except*` 區塊中拋出的例外，在仍有未處理的例外或多個區塊都拋出例外時，會被包成 `ExceptionGroup`；只拋出一個且群組已全部處理時，3.11.4 起不再包裝。呼叫端因此無法依賴固定的型別；要轉換為單一領域例外時，須使用 `except ExceptionGroup as error:` 搭配 `raise DomainError(...) from error`。
 + 下列寫法同樣吞沒例外，不得使用：
   - `contextlib.suppress(...)` 而未記錄日誌。
   - 於 `finally` 區塊執行 `return`、`break` 或 `continue`，會捨棄傳播中的例外。
   - `__exit__()` 未記錄即回傳真值。
   - `asyncio.gather(..., return_exceptions=True)` 而未檢查結果中的例外。
-  - 執行緒池的 `submit()` 或 `asyncio.create_task()` 之後未取得結果；例外保存於 `Future` 或 `Task`，須以 `result()` 或 `await` 取出。
-+ 裸露的 `except:` 與 `except BaseException` 會一併捕捉 `KeyboardInterrupt`、`SystemExit` 與 `asyncio.CancelledError`；捕捉後須重新拋出。
+  - 執行緒池的 `submit()` 或 `asyncio.create_task()` 之後未取得結果；例外保存於 `Future` 或 `Task`，須以 `result()` 或 `await` 取出，非同步工作也可改由 `asyncio.TaskGroup` 建立。
++ 裸露的 `except:` 與 `except BaseException` 會一併捕捉 `KeyboardInterrupt`、`SystemExit` 與 `asyncio.CancelledError`；捕捉後須重新拋出。`asyncio.TaskGroup` 與 `asyncio.timeout()` 依靠取消運作，吞沒 `CancelledError` 會使其無法正確運作。
 + 理由 : 例外被吞沒後，錯誤狀況不再可見，程式在錯誤狀態下繼續執行。
 
 ```python
@@ -613,6 +632,7 @@ class OrderTotal:
 
 
 def save_order_total(connection: sqlite3.Connection, order_total: OrderTotal) -> None:
+    """無法寫入資料庫時拋出 OrderStorageError。"""
     try:
         with connection:
             connection.execute(
@@ -630,13 +650,13 @@ def save_order_total(connection: sqlite3.Connection, order_total: OrderTotal) ->
   - 失敗需附帶原因或資料時，應以多個 `frozen=True` dataclass 的聯集型別表達，由呼叫端以 `match` 分支處理。
 + 可預期的缺項應使用 `mapping.get(key)`、`next(iterator, None)`，不應以捕捉 `KeyError`、`StopIteration` 表達業務分支。
 + 標準函式庫以例外回報可預期狀況時（如 `int()` 的 `ValueError`），應於最接近呼叫處捕捉並轉為回傳型別，或依 CW-5.1 轉為邊界錯誤。
-+ `typing.assert_never` 於 3.11 加入；3.10 需要檢查 `match` 是否涵蓋所有型別時，以參數型別為 `NoReturn` 的自訂函式替代。
++ `match` 不在執行期檢查窮盡性，依聯集型別或列舉分支時，結尾以 `case _` 呼叫 `typing.assert_never()`（3.11），型別檢查器會指出未處理的成員，執行到該處時拋出 `AssertionError`。
 + 理由 : 可預期的分支由回傳型別表達，例外的出現即代表非預期的錯誤。
 
 ```python
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import TypeAlias
+from typing import TypeAlias, assert_never
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -664,6 +684,8 @@ def describe_withdrawal(result: WithdrawalResult) -> str:
             return f"扣款完成，餘額 {remaining_balance}"
         case InsufficientBalance(shortfall=shortfall):
             return f"餘額不足，尚差 {shortfall}"
+        case _:
+            assert_never(result)
 ```
 
 ### CW-5.4 確定性資源管理（NON-NEGOTIABLE）
@@ -685,6 +707,7 @@ from pathlib import Path
 
 
 def load_order_ids(database_path: Path) -> tuple[str, ...]:
+    """無法讀取資料庫時拋出 sqlite3.Error。"""
     # sqlite3 連線的 with 只管理交易，不關閉連線
     with closing(sqlite3.connect(database_path)) as connection:
         rows = connection.execute("SELECT order_id FROM orders").fetchall()
@@ -693,6 +716,7 @@ def load_order_ids(database_path: Path) -> tuple[str, ...]:
 
 @contextmanager
 def hold_lock_file(lock_path: Path) -> Iterator[None]:
+    """鎖定檔已存在時拋出 FileExistsError。"""
     lock_path.touch(exist_ok=False)
     try:
         yield
@@ -714,11 +738,13 @@ from pathlib import Path
 
 
 def count_lines(source_path: Path) -> int:
+    """檔案無法讀取時拋出 OSError，內容不是 UTF-8 時拋出 UnicodeDecodeError。"""
     with source_path.open(encoding="utf-8") as source_file:
         return sum(1 for _ in source_file)
 
 
 def count_total_lines(source_paths: Iterable[Path]) -> int:
+    """任一檔案無法計算時，拋出 count_lines() 的例外。"""
     with ThreadPoolExecutor() as executor:
         return sum(executor.map(count_lines, source_paths))
 ```
@@ -757,6 +783,7 @@ class ExchangeRateBoard:
             self._rates[currency_code] = latest_rate
 
     def find_rate(self, currency_code: str) -> Decimal | None:
+        """尚未取得該幣別的匯率時回傳 None。"""
         with self._lock:
             return self._rates.get(currency_code)
 ```
@@ -784,6 +811,7 @@ def calculate_volume(width_cm: int, height_cm: int, depth_cm: int) -> int:
 
 
 def calculate_volumetric_weight(width_cm: int, height_cm: int, depth_cm: int) -> float:
+    """回傳體積重量，單位為公斤。"""
     return calculate_volume(width_cm, height_cm, depth_cm) / VOLUMETRIC_DIVISOR
 
 
@@ -803,7 +831,7 @@ if __name__ == "__main__":
 本條目只涵蓋語言與標準函式庫層面的寫法。輸入通過 CW-5.1 的驗證後，用於查詢、指令或輸出時仍受本條目約束。
 
 + 注入防禦 : 外部資料不得直接作為查詢或指令的一部分執行。
-  - SQL 的值必須以 DB-API 參數傳入（`sqlite3` 使用 `?`）；不得以 f-string、`%`、`+` 或 `str.format()` 組成敘述。
+  - SQL 的值必須以 DB-API 參數傳入（`sqlite3` 使用 `?`）；不得以 f-string、`%`、`+` 或 `str.format()` 組成敘述。接收敘述的函式參數可註記 `typing.LiteralString`（3.11），由型別檢查器找出非字面值組成的敘述；執行時不檢查，不能替代參數化查詢。
   - 資料表與欄位名稱無法參數化，須由程式內定義的列舉或對映選取，不得取自外部字串。
   - 執行外部程式須以引數串列呼叫 `subprocess.run([...])`，不得將外部資料用於 `shell=True` 或 `os.system()`；引數可能以 `-` 開頭時，在被呼叫程式支援的情況下須以 `--` 分隔選項。
   - 外部資料不得傳入 `eval()`、`exec()`、`pickle.loads()` 或 `marshal.loads()`；資料交換須使用 `json` 等只產生資料的格式。
@@ -821,6 +849,7 @@ from pathlib import Path
 
 
 def find_customer_ids(connection: sqlite3.Connection, customer_name: str) -> tuple[str, ...]:
+    """無法讀取資料庫時拋出 sqlite3.Error。"""
     rows = connection.execute(
         "SELECT customer_id FROM customers WHERE name = ?",
         (customer_name,),
@@ -833,6 +862,7 @@ def render_comment(comment: str) -> str:
 
 
 def compress_file(source_path: Path) -> None:
+    """指令執行失敗時拋出 subprocess.CalledProcessError。"""
     subprocess.run(["gzip", "--", str(source_path)], check=True)
 ```
 
@@ -1054,19 +1084,23 @@ class SmsMessage:
     body: str
 
 
+class SmsDeliveryError(Exception):
+    pass
+
+
 class SmsSender(Protocol):
     def send(self, message: SmsMessage) -> None:
-        """送出一則簡訊。"""
+        """送出一則簡訊；供應商無法送出時拋出 SmsDeliveryError。"""
 
 
 class PositionalSmsClient(Protocol):
     def push(self, phone_number: str, body: str) -> None:
-        """第一家供應商的用戶端介面。"""
+        """第一家供應商的用戶端介面；無法送出時拋出 ConnectionError。"""
 
 
 class DocumentSmsClient(Protocol):
     def dispatch(self, document: Mapping[str, str]) -> None:
-        """第二家供應商的用戶端介面。"""
+        """第二家供應商的用戶端介面；無法送出時拋出 TimeoutError。"""
 
 
 class PositionalSmsAdapter:
@@ -1074,7 +1108,11 @@ class PositionalSmsAdapter:
         self._client = client
 
     def send(self, message: SmsMessage) -> None:
-        self._client.push(message.phone_number, message.body)
+        """供應商無法送出時拋出 SmsDeliveryError。"""
+        try:
+            self._client.push(message.phone_number, message.body)
+        except ConnectionError as error:
+            raise SmsDeliveryError("第一家供應商無法送出簡訊") from error
 
 
 class DocumentSmsAdapter:
@@ -1082,7 +1120,11 @@ class DocumentSmsAdapter:
         self._client = client
 
     def send(self, message: SmsMessage) -> None:
-        self._client.dispatch({"to": message.phone_number, "text": message.body})
+        """供應商無法送出時拋出 SmsDeliveryError。"""
+        try:
+            self._client.dispatch({"to": message.phone_number, "text": message.body})
+        except TimeoutError as error:
+            raise SmsDeliveryError("第二家供應商無法送出簡訊") from error
 ```
 
 依據 : 設計模式應用原理知識「CW-3.2 結構型模式」「Adapter」 × 設計模式應用原理憲章「CW-3.4 模式選用準則」、模組、元件與物件導向設計原理憲章「SD-2.10 組合優於繼承」
@@ -1120,6 +1162,7 @@ class LoggingRateSource:
         self._inner = inner
 
     def find_rate(self, currency_code: str) -> Decimal | None:
+        """查無幣別時回傳 None；來源無法存取時拋出 RateSourceUnavailableError。"""
         logger.info("查詢匯率 %s", currency_code)
         return self._inner.find_rate(currency_code)
 
@@ -1129,6 +1172,7 @@ class RetryingRateSource:
         self._inner = inner
 
     def find_rate(self, currency_code: str) -> Decimal | None:
+        """查無幣別時回傳 None；重試後仍無法存取時拋出 RateSourceUnavailableError。"""
         for attempt in range(1, MAX_ATTEMPTS):
             try:
                 return self._inner.find_rate(currency_code)
@@ -1154,19 +1198,23 @@ def add_resilience(source: RateSource) -> RateSource:
 from typing import Protocol
 
 
+class CheckoutServiceError(Exception):
+    pass
+
+
 class Inventory(Protocol):
     def reserve(self, order_id: str) -> None:
-        """保留訂單所需的庫存。"""
+        """保留訂單所需的庫存；服務無法存取時拋出 CheckoutServiceError。"""
 
 
 class Payments(Protocol):
     def charge(self, order_id: str) -> None:
-        """對訂單請款。"""
+        """對訂單請款；服務無法存取時拋出 CheckoutServiceError。"""
 
 
 class Shipments(Protocol):
     def schedule(self, order_id: str) -> None:
-        """為訂單安排出貨。"""
+        """為訂單安排出貨；服務無法存取時拋出 CheckoutServiceError。"""
 
 
 class CheckoutFacade:
@@ -1176,6 +1224,7 @@ class CheckoutFacade:
         self._shipments = shipments
 
     def check_out(self, order_id: str) -> None:
+        """任一服務無法存取時拋出 CheckoutServiceError，其後的步驟不執行。"""
         self._inventory.reserve(order_id)
         self._payments.charge(order_id)
         self._shipments.schedule(order_id)
@@ -1210,6 +1259,7 @@ class LazyDocumentStore:
         return self._open_store()
 
     def find(self, document_id: str) -> str | None:
+        """查無文件時回傳 None。"""
         return self._store.find(document_id)
 
 
@@ -1219,6 +1269,7 @@ class CachingDocumentStore:
         self._cached_documents: dict[str, str] = {}
 
     def find(self, document_id: str) -> str | None:
+        """查無文件時回傳 None；查無的結果不快取。"""
         cached_document = self._cached_documents.get(document_id)
         if cached_document is not None:
             return cached_document
@@ -1302,7 +1353,7 @@ def calculate_total_for_tier(list_prices: tuple[Decimal, ...], customer_tier: Cu
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import Protocol
+from typing import Protocol, Self
 
 
 class SubscriptionState(Protocol):
@@ -1357,10 +1408,10 @@ class Subscription:
     subscription_id: str
     state: SubscriptionState
 
-    def record_payment_success(self) -> Subscription:
+    def record_payment_success(self) -> Self:
         return replace(self, state=self.state.on_payment_succeeded())
 
-    def record_payment_failure(self) -> Subscription:
+    def record_payment_failure(self) -> Self:
         return replace(self, state=self.state.on_payment_failed())
 ```
 
@@ -1399,10 +1450,12 @@ class OrderPlacedPublisher:
         self._observers: list[OrderPlacedObserver] = []
 
     def subscribe(self, observer: OrderPlacedObserver) -> Callable[[], None]:
+        """回傳取消訂閱的函式；重複呼叫該函式時拋出 ValueError。"""
         self._observers.append(observer)
         return partial(self._observers.remove, observer)
 
     def publish(self, event: OrderPlaced) -> None:
+        """觀察者拋出的例外會中止後續通知，並向上傳遞。"""
         for observer in tuple(self._observers):
             observer(event)
 
@@ -1568,5 +1621,6 @@ def render_receipt(receipt: Receipt, sections: ReceiptSections) -> str:
 + 版本紀錄 :
   - 1.0.0 : 初版，收錄嚴謹等級的範式、通用寫法與設計模式條目。
   - 1.0.1 : 澄清等級的選用以一次產出為單位，專案可存放多個等級；條目與要求不變。
+  - 1.1.0 : 次要版本，語言版本由 Python 3.10 改為 3.11；補充 `asyncio.TaskGroup`、`asyncio.timeout()`、例外群組與 `except*`、`add_note()`、`tomllib`、`enum.StrEnum`、`typing.assert_never()`、`typing.Self` 與 `typing.LiteralString` 的寫法，響應式範例改用 `TaskGroup`，範例補上說明 `None` 與例外的 docstring，Adapter 範例補上例外轉換；SD-2.4 補上不得以 `async def` 覆寫 `def` 方法。條目、強度與不採用範圍不變，故不列為主要版本；範例不再相容於 3.10。
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23
+**Version**: 1.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23
