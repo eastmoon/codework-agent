@@ -24,11 +24,11 @@ plugins/agentic-engineering/memory/     預存文獻，供專案勾選
 | 文件 | 職責 | 現有文件 |
 |---|---|---|
 | `semantic-programming.md` | 方法本身：三層文獻的結構、流向、產出階段、延伸方式與知識文件；範例以撰寫程式說明 | [語意編程](semantic-programming.md) |
-| `semantic-programming-with-<領域>.md` | 應用領域的五個項目、方向的組合方式、產出階段、檢核方式與待補的憲章與知識 | [程式設計](semantic-programming-with-program-design.md)、[使用者介面設計](semantic-programming-with-ui-design.md) |
+| `semantic-programming-with-<領域>.md` | 應用領域的五個項目、方向的組合方式、產出階段、檢核方式與待補的憲章與知識 | [程式設計](semantic-programming-with-program-design.md)、[使用者介面設計](semantic-programming-with-ui-design.md)、[規格驅動文件](semantic-programming-with-specification-driven-document.md) |
 | `principles-dictionary-for-<學科>.md` | 逐條標示原則或知識、強度、學科歸屬與衝突仲裁 | [電腦科學](principles-dictionary-for-computer-science.md)、[人機互動設計](principles-dictionary-for-hci-design.md) |
 | `constitution/<學科>-domain.md` | 以字典中一個學科類型為原則的條目，組成憲章的生成描述 | 如 `constitution/coding-domain.md` |
 | `knowledge/<學科>-domain.md` | 以字典中一個學科類型為知識的條目，組成知識的生成描述 | 如 `knowledge/coding-domain.md` |
-| `guidance/<領域>.md` | 各指南與規約的描述範本、來源角色、憲章條目分配與組合檢查 | [程式設計指導](guidance/program-design.md)、[使用者介面設計指導](guidance/user-interface-design.md) |
+| `guidance/<領域>.md` | 各指南與規約的描述範本、來源角色、憲章條目分配與組合檢查 | [程式設計指導](guidance/program-design.md)、[使用者介面設計指導](guidance/user-interface-design.md)、[規格驅動文件指導](guidance/specification-driven-document.md) |
 | `guideline/` | 依指導文件填寫的指南生成描述，一種語言一份檔案，每個章節生成一份指南 | [Python](guideline/python.md)：語言範式指南（原型、標準、嚴謹）與程式摘要指南<br>[TypeScript](guideline/typescript.md)、[C++](guideline/cpp.md)、[Rust](guideline/rust.md)、[C#](guideline/csharp.md)：同上 |
 | `convention/` | 依指導文件填寫的規約生成描述，一個框架一份檔案，檔名為 `<語言>-framework-<框架>.md` | 框架規約：<br>Python：[Click](convention/python-framework-click.md)、[FastAPI](convention/python-framework-fastapi.md)<br>TypeScript：[Angular](convention/typescript-framework-angular.md)、[React](convention/typescript-framework-react.md)、[Vue](convention/typescript-framework-vue.md)<br>C++：[CLI11](convention/cpp-framework-cli11.md)、[Drogon](convention/cpp-framework-drogon.md)<br>Rust：[Actix Web](convention/rust-framework-actix-web.md)、[clap](convention/rust-framework-clap.md)<br>C#：[ASP.NET Core Web API](convention/csharp-framework-dotnet-core-webapi.md) |
 
