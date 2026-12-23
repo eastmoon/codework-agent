@@ -13,16 +13,16 @@
 
 | 代號 | 種類 | 領域 | 名稱 | 檔案 | 依賴 | 說明 |
 |---|---|---|---|---|---|---|
-| `abstraction-modeling-and-structural-decomposition` | constitution | 軟體分析領域 | 抽象化、建模與結構分解原理憲章 | `constitution/abstraction-modeling-and-structural-decomposition.md` | — | 關注點分離、資訊隱藏與抽象化、通用語言、多維度正交建模與正規化單一事實來源 |
+| `abstraction-modeling-and-structural-decomposition` | constitution | 軟體分析領域 | 抽象化、建模與結構分解原理憲章 | `constitution/abstraction-modeling-and-structural-decomposition.md` | — | 關注點分離、資訊隱藏與抽象化、通用語言、多維度正交建模、正規化與單一事實來源及文件格式的一致性 |
 | `non-functional-requirements-and-constraints` | constitution | 軟體分析領域 | 非功能性需求與約束條件原理憲章 | `constitution/non-functional-requirements-and-constraints.md` | — | 品質屬性權衡、邊界條件與極端情境分析及合規與安全左移 |
 | `problem-space-and-systems-thinking` | constitution | 軟體分析領域 | 問題空間與系統思維原理憲章 | `constitution/problem-space-and-systems-thinking.md` | — | 問題空間與解決方案空間分離、根本原因分析、康威定律與系統邊界與上下文隔離 |
-| `requirements-engineering-and-prioritization` | constitution | 軟體分析領域 | 需求工程與優先級原理憲章 | `constitution/requirements-engineering-and-prioritization.md` | — | 需求的明確性、完整性、一致性、可驗證性、可追蹤性、必要性與可行性，及雙向需求分解與價值驅動的優先級排序 |
+| `requirements-engineering-and-prioritization` | constitution | 軟體分析領域 | 需求工程與優先級原理憲章 | `constitution/requirements-engineering-and-prioritization.md` | — | 需求的明確性、完整性、一致性、可驗證性、可追蹤性、必要性與可行性，設計文件的明確性與內部一致，及雙向需求分解、價值驅動的優先級排序與驗收情境的結構 |
 | `validation-communication-and-evolution-management` | constitution | 軟體分析領域 | 驗證、溝通與演進管理原理憲章 | `constitution/validation-communication-and-evolution-management.md` | — | 早期驗證與快速回饋、假設顯性化與變更影響分析 |
-| `data-model-and-state-management` | constitution | 軟體設計領域 | 資料模型與狀態管理原理憲章 | `constitution/data-model-and-state-management.md` | — | 讓非法狀態無法被表示、不可變性優先、單一事實來源與顯式狀態機設計 |
+| `data-model-and-state-management` | constitution | 軟體設計領域 | 資料模型與狀態管理原理憲章 | `constitution/data-model-and-state-management.md` | — | 讓非法狀態無法被表示、不可變性優先、單一事實來源、顯式狀態機設計、使用者介面狀態的完整定義及資料庫物件的命名與型別 |
 | `fault-tolerance-evolvability-and-simplicity` | constitution | 軟體設計領域 | 容錯、可演進性與簡潔性原理憲章 | `constitution/fault-tolerance-evolvability-and-simplicity.md` | — | 為失敗而設計、冪等性、可測試性、可觀測性與 KISS、YAGNI、DRY，及全面容錯與適度設計、預留擴充與不預先抽象的取捨 |
-| `interface-contract-and-abstraction-design` | constitution | 軟體設計領域 | 介面、契約與抽象設計原理憲章 | `constitution/interface-contract-and-abstraction-design.md` | — | 資訊隱藏與封裝、契約式設計、最小驚訝原則、CQS、CQRS 與 Postel 法則，及寬容輸入與快速失敗的取捨 |
+| `interface-contract-and-abstraction-design` | constitution | 軟體設計領域 | 介面、契約與抽象設計原理憲章 | `constitution/interface-contract-and-abstraction-design.md` | — | 資訊隱藏與封裝、契約式設計、最小驚訝原則、CQS、CQRS、Postel 法則、契約的凍結順序和契約與程式的一致性，及寬容輸入與快速失敗的取捨 |
 | `module-component-and-object-oriented-design` | constitution | 軟體設計領域 | 模組、元件與物件導向設計原理憲章 | `constitution/module-component-and-object-oriented-design.md` | — | 高內聚低耦合、SRP、OCP、LSP、ISP、DIP、包內聚三原則、無環依賴、穩定依賴與穩定抽象、組合優於繼承與迪米特法則 |
-| `system-architecture-and-macro-structure` | constitution | 軟體設計領域 | 系統架構與巨觀結構原理憲章 | `constitution/system-architecture-and-macro-structure.md` | — | 關注點分離、分層與依賴方向控制、限界上下文與模組化邊界及架構權衡與適度設計 |
+| `system-architecture-and-macro-structure` | constitution | 軟體設計領域 | 系統架構與巨觀結構原理憲章 | `constitution/system-architecture-and-macro-structure.md` | — | 關注點分離、分層與依賴方向控制、限界上下文與模組化邊界、架構權衡與適度設計及基礎設施的邊界 |
 | `clean-code-and-readability` | constitution | 程式編寫領域 | 整潔程式碼與可讀性原理憲章 | `constitution/clean-code-and-readability.md` | — | 意圖導向命名、童子軍規則、早返回衛語句、單一抽象層級、解釋性變數與自我文件化註解 |
 | `code-smell-detection-and-refactoring` | constitution | 程式編寫領域 | 程式碼壞味道識別與重構原理憲章 | `constitution/code-smell-detection-and-refactoring.md` | — | 膨脹類、物件導向濫用、變更阻礙與耦合過緊四類壞味道的識別與重構 |
 | `defensive-programming-error-handling-and-resource-safety` | constitution | 程式編寫領域 | 防禦性編程、錯誤處理與資源安全原理憲章 | `constitution/defensive-programming-error-handling-and-resource-safety.md` | — | 不信任外部輸入與快速失敗、禁止吞沒異常、不以異常控制正常流程、確定性資源管理、併發安全與可驗證的重構循環 |
@@ -39,9 +39,9 @@
 | `design-tokens` | constitution | 使用者介面工程領域 | 設計代幣憲章 | `constitution/design-tokens.md` | — | 嚴禁引用原始代幣、語意命名去視覺化與代幣單一事實來源 |
 | `motion-and-interaction-tokens` | constitution | 使用者介面工程領域 | 互動代幣憲章 | `constitution/motion-and-interaction-tokens.md` | — | 動態參數全面代幣化、指南留白與規約填充、前庭覺無障礙自動降級與合成層屬性約束 |
 | `computer-systems-and-computing-fundamentals` | knowledge | 電腦科學領域 | 電腦系統與計算機基礎原理知識 | `knowledge/computer-systems-and-computing-fundamentals.md` | — | 計算機組織與架構、記憶體階層與管理、作業系統原理與編譯執行原理 |
-| `data-structures-algorithms-and-theory-of-computation` | knowledge | 電腦科學領域 | 資料結構、演算法與計算理論知識 | `knowledge/data-structures-algorithms-and-theory-of-computation.md` | — | 複雜度分析、核心資料結構、核心演算法範式與有限狀態機 |
+| `data-structures-algorithms-and-theory-of-computation` | knowledge | 電腦科學領域 | 資料結構、演算法與計算理論知識 | `knowledge/data-structures-algorithms-and-theory-of-computation.md` | — | 複雜度分析、核心資料結構、核心演算法範式、有限狀態機與 UI 狀態 |
 | `databases-and-storage-systems` | knowledge | 電腦科學領域 | 資料庫與儲存系統原理知識 | `knowledge/databases-and-storage-systems.md` | — | 關聯式資料庫原理、儲存引擎與 NoSQL |
-| `network-communication-and-information-security` | knowledge | 電腦科學領域 | 網路通訊與資訊安全原理知識 | `knowledge/network-communication-and-information-security.md` | — | OSI 與 TCP/IP 網路協定堆疊、安全與密碼學基礎 |
+| `network-communication-and-information-security` | knowledge | 電腦科學領域 | 網路通訊與資訊安全原理知識 | `knowledge/network-communication-and-information-security.md` | — | OSI 與 TCP/IP 網路協定堆疊、安全與密碼學基礎及同步與非同步通訊 |
 | `distributed-systems-and-microservice-architecture` | knowledge | 軟體工程領域 | 分散式系統與微服務架構原理知識 | `knowledge/distributed-systems-and-microservice-architecture.md` | — | CAP 與 PACELC、BASE、共識演算法、分散式交易、高可用與容錯、資料分片與路由、快取策略與冪等性 |
 | `software-design-principles-and-programming-paradigms` | knowledge | 軟體工程領域 | 軟體設計原則與程式設計範式知識 | `knowledge/software-design-principles-and-programming-paradigms.md` | — | 程式設計範式與領域驅動設計 |
 | `software-engineering-testing-and-observability` | knowledge | 軟體工程領域 | 軟體工程、測試與可觀測性原理知識 | `knowledge/software-engineering-testing-and-observability.md` | — | 版本控制與協作、自動化測試金字塔、CI/CD 持續整合與部署及可觀測性三大支柱 |
