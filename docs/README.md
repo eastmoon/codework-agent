@@ -19,7 +19,7 @@ semantic-programming.md                 語意編程概念主文件
 plugins/agentic-engineering/memory/     預存文獻，供專案勾選
 ```
 
-樹狀結構表示依據關係，不是目錄層級：`constitution/`、`knowledge/`、`guidance/`、`guideline/` 皆為本目錄的子目錄。
+樹狀結構表示依據關係，不是目錄層級：`constitution/`、`knowledge/`、`guidance/`、`guideline/`、`convention/` 皆為本目錄的子目錄。
 
 | 文件 | 職責 | 現有文件 |
 |---|---|---|
@@ -30,7 +30,7 @@ plugins/agentic-engineering/memory/     預存文獻，供專案勾選
 | `knowledge/<學科>-domain.md` | 以字典中一個學科類型為知識的條目，組成知識的生成描述 | 如 `knowledge/coding-domain.md` |
 | `guidance/<領域>.md` | 各指南與規約的描述範本、來源角色、憲章條目分配與組合檢查 | [程式設計指導](guidance/program-design.md)、[使用者介面設計指導](guidance/user-interface-design.md) |
 | `guideline/` | 依指導文件填寫的指南生成描述，一種語言一份檔案，每個章節生成一份指南 | [Python](guideline/python.md)：語言範式指南（原型、標準、嚴謹）與程式摘要指南<br>[TypeScript](guideline/typescript.md)、[C++](guideline/cpp.md)、[Rust](guideline/rust.md)、[C#](guideline/csharp.md)：同上 |
-| `convention/` | 依指導文件填寫的規約生成描述 | 尚無，目錄尚未建立 |
+| `convention/` | 依指導文件填寫的規約生成描述，一個框架一份檔案，檔名為 `<語言>-framework-<框架>.md` | 框架規約：<br>Python：[Click](convention/python-framework-click.md)、[FastAPI](convention/python-framework-fastapi.md)<br>TypeScript：[Angular](convention/typescript-framework-angular.md)、[React](convention/typescript-framework-react.md)、[Vue](convention/typescript-framework-vue.md)<br>C++：[CLI11](convention/cpp-framework-cli11.md)、[Drogon](convention/cpp-framework-drogon.md)<br>Rust：[Actix Web](convention/rust-framework-actix-web.md)、[clap](convention/rust-framework-clap.md)<br>C#：[ASP.NET Core Web API](convention/csharp-framework-dotnet-core-webapi.md) |
 
 + 主文件不列出延伸文件；新增應用領域時不需修改主文件，以檔名前綴 `semantic-programming-with-` 查找。
 + 延伸文件說明領域定義與設計理由，指導文件只提供描述範本與組合規則，兩者不重述彼此的內容。
@@ -96,7 +96,7 @@ flowchart LR
 | 2. 憲章與知識的生成描述 | `constitution/`、`knowledge/` | 依字典的學科撰寫 |
 | 3. 延伸文件 | `semantic-programming-with-*.md` | `/wf-semantic-document-of-extended-design`，依應用概念文件回答主文件 05 的五個項目 |
 | 4. 指導文件 | `guidance/*.md` | 同上，延伸文件審閱完畢後，以其為基礎撰寫描述範本 |
-| 5. 指南與規約的生成描述 | `guideline/`、`convention/` | 指南以 `/wf-create-guideline-prompt` 依指導文件的描述範本產生；規約尚無技能，複製描述範本並取代待辦標記 |
+| 5. 指南與規約的生成描述 | `guideline/`、`convention/` | 指南以 `/wf-create-guideline-prompt` 依指導文件的描述範本產生；規約以 `/wf-create-convention-prompt` 依描述範本產生，第三方依賴的版本、資安公告與框架機制經查證後寫入 |
 | 6. 試跑生成 | 本 repo `.claude/memory/` 下的文獻（不納入版本控管） | `wf-constitution`、`wf-knowledge`、`wf-guideline`、`wf-convention` |
 | 7. 收錄預存 | `plugins/agentic-engineering/memory/` | `/wf-preset-agentic-engineering-memory` |
 | 8. 專案選用 | 專案的 `.claude/memory/` | 三層文獻工作流的預存選用 |
