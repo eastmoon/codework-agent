@@ -1,4 +1,4 @@
-<!-- 指南文獻預案 : 依據 docs/guidance/program-design.md 撰寫，每個一級標題為一份指南，方向皆為 TypeScript 5.2 -->
+<!-- 指南文獻預案 : 依據 docs/guidance/program-design.md 撰寫，每個一級標題為一份指南，方向皆為 TypeScript 6 -->
 <!-- 生成方式 : /agentic-engineering:wf-guideline docs/guideline/typescript.md -->
 <!-- 語言範式指南（標準） : 依「05 指南組合」的語言範式指南描述範本與標準等級的取代內容撰寫，無選用章節 -->
 <!-- 語言範式指南（原型） : 依「05 指南組合」的語言範式指南描述範本與原型等級的取代內容撰寫，無選用章節 -->
@@ -14,7 +14,7 @@
 
 + 指南名稱 : TypeScript 語言範式指南（標準）
 + 輸出文件 : `.claude/memory/guideline/typescript-programming-paradigms-standard.md`
-+ 方向 : TypeScript 5.2
++ 方向 : TypeScript 6
 
 ## 參考文件
 
@@ -54,7 +54,7 @@
 
 + 指南名稱 : TypeScript 語言範式指南（原型）
 + 輸出文件 : `.claude/memory/guideline/typescript-programming-paradigms-prototype.md`
-+ 方向 : TypeScript 5.2
++ 方向 : TypeScript 6
 
 ## 參考文件
 
@@ -92,7 +92,7 @@
 
 + 指南名稱 : TypeScript 語言範式指南（嚴謹）
 + 輸出文件 : `.claude/memory/guideline/typescript-programming-paradigms-strict.md`
-+ 方向 : TypeScript 5.2
++ 方向 : TypeScript 6
 
 ## 參考文件
 
@@ -135,7 +135,7 @@
 
 + 指南名稱 : TypeScript 程式摘要指南
 + 輸出文件 : `.claude/memory/guideline/typescript-code-summarization.md`
-+ 方向 : TypeScript 5.2
++ 方向 : TypeScript 6
 
 ## 參考文件
 
