@@ -1,7 +1,7 @@
-<!-- 指南文獻預案 : 依據 docs/guidance/program-design.md 撰寫，每個一級標題為一份指南，方向皆為 Python 3.10 -->
+<!-- 指南文獻預案 : 依據 docs/guidance/program-design.md 撰寫，每個一級標題為一份指南，方向皆為 Python 3.11 -->
 <!-- 生成方式 : /agentic-engineering:wf-guideline docs/guideline/python.md；逐章生成各章節的輸出文件 -->
 <!-- 方向 : 只綁定 Python 版本；更換版本時修改各章節宣告的「方向」，再重新生成指南及其下游規約 -->
-<!-- 語言範式指南 : 依「05 指南組合」的描述範本撰寫，分為原型、標準、嚴謹三級；專案只選用一級，三份的共同規則須同步修改 -->
+<!-- 語言範式指南 : 依「05 指南組合」的描述範本撰寫，分為原型、標準、嚴謹三級；同一次產出只指定一個等級，三份的共同規則須同步修改 -->
 <!-- 語言範式指南的範式 : 僅收錄 SE-1.1 的四個範式；SE-1.2 領域驅動設計不是範式，不列入 -->
 <!-- 語言範式指南的設計模式 : 僅嚴謹收錄 CW-3.1～CW-3.3；不需要時，同時移除參考文件的兩份設計模式文件與詮釋指南的「設計模式」章節 -->
 <!-- 語言範式指南的條目分配 : 依指導文件「03 憲章條目分配」；CW-5.7 由測試框架的框架規約承接，不寫入指南 -->
@@ -16,7 +16,7 @@
 
 + 指南名稱 : Python 語言範式指南（原型）
 + 輸出文件 : `.claude/memory/guideline/python-programming-paradigms-prototype.md`
-+ 方向 : Python 3.10
++ 方向 : Python 3.11
 
 ## 參考文件
 
@@ -57,7 +57,7 @@
 
 + 指南名稱 : Python 語言範式指南（標準）
 + 輸出文件 : `.claude/memory/guideline/python-programming-paradigms-standard.md`
-+ 方向 : Python 3.10
++ 方向 : Python 3.11
 
 ## 參考文件
 
@@ -100,7 +100,7 @@
 
 + 指南名稱 : Python 語言範式指南（嚴謹）
 + 輸出文件 : `.claude/memory/guideline/python-programming-paradigms-strict.md`
-+ 方向 : Python 3.10
++ 方向 : Python 3.11
 
 ## 參考文件
 
@@ -146,7 +146,7 @@
 
 + 指南名稱 : Python 程式摘要指南
 + 輸出文件 : `.claude/memory/guideline/python-code-summarization.md`
-+ 方向 : Python 3.10
++ 方向 : Python 3.11
 
 ## 參考文件
 
