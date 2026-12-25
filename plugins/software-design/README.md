@@ -14,6 +14,104 @@
 2. `/software-design:workkit-init-memory` : 選擇採用的做法，複製所需的文獻並勾選記憶定義。
 3. 插件更新後，以 `/agentic-engineering:workkit-select-preset` 更新已收錄的文獻。
 
+### 產出文件
+
+以下為各文件的名稱、關係與變更原則，供本插件的技能與使用者撰寫文件時遵循；章節與欄位由專案採用的規約規定。
+
+| 文件 | 內容 | 份數 |
+|---|---|---|
+| `glossary.md` | 專案共用的名詞與系統邊界 | 一個專案一份 |
+| `NNN/spec.md` | 單次變更的需求 : 使用者故事、業務規則、功能需求、量化指標與驗收情境 | 一次變更一份 |
+| `arch-overview.md` | 子系統清單、彼此的關係、共用的決策與各子系統文件的路徑 | 有兩個以上的子系統時，一個系統一份 |
+| `arch-spec.md` | 子系統目前的架構 : 技術選型、部署單元、模組、資料所有權與外部呼叫 | 一個子系統一份 |
+| `adr/NNNN-<決策名稱>.md` | 單一決策的背景、做法、理由與後果 | 一項決策一份 |
+| `contracts.md` | 子系統需要的契約、擁有者與凍結狀態 | 一個子系統一份 |
+| `schema.md`、`cache.md` | 儲存與快取的規格 | 依 `contracts.md` |
+| `micro-spec.md` | 模組的介面、資料結構、業務規則與測試矩陣 | 一個模組一份 |
+| `api-spec`、`event-spec` | API 與事件契約 | 依 `contracts.md` |
+| `cli-spec.md`、`ai-spec.md` | 命令列與 AI 契約 | 依 `contracts.md` |
+| `consumption.md` | 外部契約的資料如何轉為內部輸入 | 依 `contracts.md` |
+| `ui-spec.md` | 畫面的目的、資料來源、操作邏輯與狀態 | 依 `contracts.md` |
+| `tasks.md` | 依使用者故事拆解的工作項 | 一次變更一份 |
+
++ **副檔名** : Markdown 格式的文件一律標示 `.md`；`api-spec` 與 `event-spec` 不是 Markdown 格式，為文件代號，實際檔名依採用的標準決定，例如 OpenAPI 的 `.yaml`、gRPC 的 `.proto`。
++ **子系統** : 能獨立部署、擁有自己的資料，並只透過契約與其他部分溝通的單位。前端與後端使用不同技術，不構成拆分子系統的理由。
+
+### 文件關係
+
+箭頭由被參照的文件指向參照它的文件；撰寫文件前，先讀取其上游文件。
+
+```mermaid
+flowchart TD
+    G["glossary.md"] --> S["NNN/spec.md"]
+    S --> A["arch-spec.md"]
+    A <--> D["adr"]
+    A --> O["arch-overview.md"]
+    A --> C["contracts.md"]
+    D --> C
+    C --> W1["第一波 : 內部定錨<br/>schema.md → cache.md → micro-spec.md"]
+    W1 --> W2["第二波 : 外部接口<br/>api-spec、event-spec、cli-spec.md、<br/>ai-spec.md、consumption.md"]
+    W2 --> W3["第三波 : 表現預覽<br/>ui-spec.md"]
+    S --> T["tasks.md"]
+    W1 --> T
+    W2 --> T
+    W3 --> T
+```
+
++ **全程參照** : 所有文件的名詞與 `glossary.md` 一致；引用需求時使用 `spec.md` 的識別碼並加上變更編號，例如 `001/FR-001`。
++ **只參照已凍結的契約** : 前一波的契約全部凍結後，才進入下一波；`contracts.md` 未列出的契約不產出。
++ **內容只定義一次** : 其他文件以識別碼或路徑引用，不重抄。閾值定義於 `spec.md` 的業務規則，產品與版本定義於 `arch-spec.md`，選用理由定義於 `adr`；`arch-spec.md` 依下方的變更原則合併需求，不在此限。
++ **外部契約** : 只經由 `consumption.md` 轉為內部輸入；`micro-spec.md` 不使用外部契約的名詞。
+
+架構相關的文件各回答一個問題：
+
+| 文件 | 回答的問題 | 不寫入 |
+|---|---|---|
+| `arch-overview.md` | 系統由哪些子系統組成 | 子系統內部的架構 |
+| `arch-spec.md` | 子系統的架構現在是什麼 | 選用理由、契約的內容與凍結狀態、尚未進行的規劃 |
+| `adr` | 為什麼這樣決定 | 架構的完整現況 |
+| `contracts.md` | 需要哪些契約，進度為何 | 契約的內容、模組的職責 |
+
+`arch-spec.md` 描述系統的設計；`/agentic-engineering:workkit-generate-architecture` 產出的架構記憶記錄單一程式庫的目錄、執行環境與指令，兩者不互相取代。一個程式庫可實作一個或多個部署單元。
+
+### 變更原則
+
+需求增加時，`spec.md` 逐次新增，其他文件更新同一份，使目前的狀態只需讀取一處：
+
+| 文件 | 變更方式 |
+|---|---|
+| `spec.md`、`tasks.md` | 每次變更新增一份；`spec.md` 併入主線後封存，不再修改 |
+| `arch-spec.md`、`contracts.md` 與各契約 | 更新同一份，並於變更日誌記錄對應的變更編號 |
+| `adr` | 不改寫原決策；決策改變時另立新記錄，並註明取代關係 |
+| `arch-overview.md` | 子系統或其關係改變時更新 |
+
++ **合併需求** : 變更的業務規則與量化指標合併至 `arch-spec.md`；需求追蹤只列目前有效的功能需求，每條附一句摘要。被取代的需求自 `arch-spec.md` 移除，歷史保留於 `spec.md` 與變更日誌。
++ **從源頭修訂** : 併入主線前發現已凍結的內容有缺漏時，退回最早需要修改的文件修訂，再依序檢查下游，不在下游修補；併入主線後的修改另立新編號的變更。
++ **決策改變** : 先另立 `adr`，再更新 `arch-spec.md`，最後檢查 `contracts.md` 列出的契約是否受影響。
++ **跨子系統的契約** : 只能由擁有者修訂，並通知使用者重新檢查。
+
+### 系統成長
+
+架構文件依結構拆分，不依階段拆分：
+
+| 情況 | 處理方式 |
+|---|---|
+| 功能增加，仍在同一子系統 | 更新該子系統的 `arch-spec.md` |
+| 進入新的建置階段 | 更新同一份 `arch-spec.md`，不為階段另立文件 |
+| 文件過長 | 將模組的細節移至 `micro-spec.md`，不拆分 `arch-spec.md` |
+| 出現新的子系統 | 新增該子系統的 `arch-spec.md`，並建立或更新 `arch-overview.md` |
+| 原本獨立的系統合併 | 建立 `arch-overview.md`、補上外部呼叫與彼此的契約，並以 `adr` 記錄理由；原有的 `arch-spec.md` 不需重寫 |
+
+例如先建立網站應用程式，之後加入以命令介面操作的主機服務：
+
+| 變更 | `spec.md` | 架構文件 |
+|---|---|---|
+| 001 建立網站 | 新增 `001` | 新增網站的 `arch-spec.md` |
+| 002 網站加入報表查詢 | 新增 `002` | 更新網站的 `arch-spec.md`，加入報表模組 |
+| 003 調整報表的篩選條件 | 新增 `003` | 只更新網站 `arch-spec.md` 的需求追蹤 |
+| 004 建立主機服務 | 新增 `004` | 新增主機服務的 `arch-spec.md` 與 `arch-overview.md` |
+| 005 主機服務支援插件 | 新增 `005` | 更新主機服務的 `arch-spec.md`，加入擴充點 |
+
 ### 記憶
 
 + **不自帶記憶** : 憲章、知識與指南由 `agentic-engineering` 的預存提供；本插件僅於技能的 [`references/options.md`](skills/workkit-init-memory/references/options.md) 記錄選項對應的識別。
