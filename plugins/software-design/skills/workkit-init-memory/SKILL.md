@@ -48,7 +48,20 @@ $ARGUMENTS
 ### 1. 檢查專案
 
 + 讀取 `{{INIT_DEFINITION_PATH}}`。
-  - 若檔案不存在 → 停止進程 → 列印 `⛔ 記憶定義不存在，請先執行 /agentic-engineering:workkit-init-project。`
+  - 若檔案不存在 → 停止進程 → 原樣輸出以下回應，指令保留於程式碼區塊以便複製：
+
+    ````markdown
+    ⛔ 記憶定義不存在，專案尚未初始化。請先執行以下指令，專案名稱與專案簡介可依專案調整：
+
+    ```
+    /agentic-engineering:workkit-init-project
+    + 專案名稱 : Software Design
+    + 專案簡介 : 運用規格驅動設計的專案
+    ```
+
+    完成後重新執行 `/software-design:workkit-init-memory`。
+    ````
+
 + INIT_SELECTED : 第一個一級標題之前的 `+ 預存指南 :` 勾選區塊中，標示 `[x]` 或 `[X]` 的項目；代號取自項目末尾的括號內，加上前綴 `guideline/` 為識別。
 + 讀取 `{{INIT_OPTIONS_PATH}}`，取得詢問項目與選項。
 

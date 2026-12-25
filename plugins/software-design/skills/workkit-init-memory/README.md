@@ -10,7 +10,7 @@
 技能使用注意事項：
 
 + 此技能僅能由使用者以指令叫用，模型不會自行觸發。
-+ 須先執行 `/agentic-engineering:workkit-init-project` 建立記憶定義；定義不存在時停止。
++ 須先執行 `/agentic-engineering:workkit-init-project` 建立記憶定義；定義不存在時停止，並列出可直接複製的初始化指令。
 + **指南** 為選填；為空時依 [`references/options.md`](references/options.md) 逐項詢問，指定時略過詢問。
 + 指南依據的憲章與知識自動帶入，不需指定。
 + 選擇的內容於確認後複製至 `.claude/memory/`，並於 `.claude/memory/definition/` 勾選。
