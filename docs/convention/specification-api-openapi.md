@@ -35,10 +35,12 @@
   - 契約狀態 : `info` 的擴充欄位 `x-status`（草稿、已凍結）與 `x-changelog`（版本、日期、變更內容）。
   - 操作 : `operationId`、`summary`、`description`、`tags`、`parameters`、`responses`；有請求主體時加上 `requestBody`；認證方式與根層級不同時加上 `security`。
   - 操作的 `description` 依序寫出前置條件、後置條件與不變量；`operationId` 採小駝峰命名，不重複。
-  - 操作的擴充欄位 : `x-client-timeout-ms`（毫秒）、`x-retry-policy`（次數上限、退避的起始值與上限、是否加入抖動）、`x-idempotency`（冪等方式與重複請求的回應，寫入型端點必填）、`x-requirements`（對應的需求識別碼，如 `001/FR-001`）。
+  - 操作的擴充欄位 : `x-client-timeout-ms`（毫秒）、`x-retry-policy`（次數上限、退避的起始值與上限、是否加入抖動）、`x-idempotency`（冪等方式與重複請求的回應，寫入型端點必填）、`x-requirements`（對應的需求識別碼，如 `001/FR-001`）、`x-source-operations`（來源操作的清單）。
   - 回應 : 成功的回應，以及每個適用錯誤的狀態碼與錯誤碼；錯誤回應引用 `components` 中唯一的錯誤結構。
   - 欄位 : 每個輸入欄位依型別寫出格式、長度與範圍；自由文字註明「無格式限制」；唯讀欄位標示 `readOnly`。
   - 共用端點 : 包含健康檢查端點；每個端點列出選填的 `traceparent` 與 `tracestate` 標頭。
++ 來源操作以 `<模組>.<操作>` 標示，如 `Order.cancel`，該操作須存在於對應的 `micro-spec.md`；依 SA-3.6 寫為條目，以腳本檢核。健康檢查等不對應模組操作的端點，`x-source-operations` 填空清單。
++ `micro-spec.md` 中公開方式為 API 的操作，至少對應一個端點；以腳本檢核。
 + 不以 `additionalProperties: false` 拒絕未知欄位；未知欄位忽略，已知欄位違規時拒絕；以腳本檢核。
 + 於 SA-3.6 的條目附上 `api-spec` 的空白骨架，以 `yaml` 程式碼區塊呈現；欄位與順序與上列結構相同，待填內容以加上引號的 `"<待填 : 說明>"` 標示，不填入虛構的內容；此標記為骨架的內容，不視為規約未填寫的標記；完成的文件不得留有 `<待填 :`，以腳本檢核。
 + `api-spec` 的每段描述（不含錯誤碼）只有一種解讀，不論由使用者提供或由模型產出，依 SA-2.1 `NON-NEGOTIABLE` 寫為條目，由人工或模型判定；文件未規定、留給實作決定的內容，不屬於有多種解讀。

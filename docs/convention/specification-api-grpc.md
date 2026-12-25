@@ -36,7 +36,7 @@
   - 共用中繼資料 : 身分驗證的鍵、選填的 `traceparent` 與 `tracestate`，以及追蹤上下文無效時的處理。
   - 健康檢查 : 採用 `grpc.health.v1.Health`；列出可查詢的服務名稱、`SERVING` 與 `NOT_SERVING` 的條件，以及截止時間。
   - `package` : 名稱以主版本結尾，如 `shop.order.v1`；不相容的變更另立新版套件。
-  - 方法的註解 : 依序為 用途、前置條件、後置條件、失敗時、截止時間、重試、冪等、錯誤碼、需求；沒有內容時填「不適用 : 原因」。
+  - 方法的註解 : 依序為 用途、前置條件、後置條件、失敗時、截止時間、重試、冪等、錯誤碼、需求、來源操作；沒有內容時填「不適用 : 原因」。
   - 方法註解的「錯誤碼」列出每個狀態碼、發生條件與錯誤細節的型別或 `reason`，並包含 `DEADLINE_EXCEEDED`；「需求」填對應的識別碼，如 `001/FR-001`。
   - 方法的選項 : `idempotency_level` 為 `NO_SIDE_EFFECTS` 或 `IDEMPOTENT`；寫入型方法的請求包含 `string request_id`。
   - 串流方法的註解另列 到期後如何接續、訊息數上限，以及中斷時已處理訊息的判定方式。
@@ -44,6 +44,8 @@
   - 列舉 : 編號 `0` 為 `_UNSPECIFIED`，值的名稱以列舉名稱為前綴。
   - 移除的欄位以 `reserved` 保留編號與名稱。
   - `service_config.json` : `methodConfig` 涵蓋每個方法，並列出 `timeout`；可重試的方法另列 `retryPolicy` 的 `maxAttempts`、`initialBackoff`、`maxBackoff`、`backoffMultiplier` 與 `retryableStatusCodes`。
++ 來源操作以 `<模組>.<操作>` 標示，如 `Order.cancel`，該操作須存在於對應的 `micro-spec.md`；依 SA-3.6 寫為條目，以腳本檢核。
++ `micro-spec.md` 中公開方式為 API 的操作，至少對應一個方法；以腳本檢核。
 + `service_config.json` 的 `timeout` 與方法註解的截止時間一致；只有標示冪等的方法可設定 `retryPolicy`；以腳本檢核。
 + 未知的欄位編號忽略，已知欄位違規時回傳 `INVALID_ARGUMENT`；依指南的合併條目寫入，契約是否寫明由人工或模型判定。
 + 於 SA-3.6 的條目附上 `api-spec` 的空白骨架，`.proto` 以 `protobuf` 程式碼區塊、`service_config.json` 以 `json` 程式碼區塊呈現；內容的順序與上列結構相同，待填內容以 `<待填 : 說明>` 標示，不填入虛構的內容；此標記為骨架的內容，不視為規約未填寫的標記，骨架不需通過語法驗證；完成的文件不得留有 `<待填 :`，以腳本檢核。
