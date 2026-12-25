@@ -20,13 +20,22 @@
 
 + API 指南 : `.claude/memory/guideline/restful-api-design.md`
 + 需求工程與優先級原理憲章 : `.claude/memory/constitution/requirements-engineering-and-prioritization.md`
++ 抽象化、建模與結構分解原理憲章 : `.claude/memory/constitution/abstraction-modeling-and-structural-decomposition.md`
 
 ## 詮釋規約
 
 + 若下列指名的參考文件不存在 -> 停止進程 -> 列印 `⛔ 參考文件尚未建立。`，並列出路徑。
 + 以 **API 指南** 為範本撰寫基礎，將條目詮釋為 **{{情境}}** 的實行範本。
 + **需求工程與優先級原理憲章** 的 SA-2.1（`api-spec` 的描述，不含錯誤碼）直接寫為規約條目，條目名稱後以括號標示面向者只撰寫該面向；其餘條目只用於調整指南條目的適用時機與範圍，並寫明理由，不寫為條目。
++ **抽象化、建模與結構分解原理憲章** 的 SA-3.6（資料結構契約）直接寫為規約條目，條目名稱後以括號標示面向者只撰寫該面向；其餘條目只用於調整指南條目的適用時機與範圍，並寫明理由，不寫為條目。
 + 契約符合 **{{情境}}** 的驗證規則，以腳本檢核。
++ 每份結構的必填關鍵字如下，依 SA-3.6 寫為條目，以腳本檢核是否填寫。
+  - 根層級 : `$schema`、`$id`、`title`、`description`、`type`；型別為物件時加上 `properties` 與 `required`。
+  - `$id` 包含主要版本；重複使用的結構定義於 `$defs`，以 `$ref` 引用，不重抄。
+  - 欄位 : `type` 與 `description`；字串依指南寫出 `format`、`pattern` 或 `enum`，以及 `minLength`、`maxLength`；數值寫出 `minimum`、`maximum` 並於說明註明單位；陣列寫出 `items`、`minItems`、`maxItems`。
+  - 自由文字於說明註明「無格式限制」；欄位之間恆成立的關係寫於根層級的 `description`。
++ 不以 `additionalProperties: false` 拒絕未知欄位；未知欄位忽略，已知欄位違規時拒絕；以腳本檢核。
++ 於 SA-3.6 的條目附上 結構文件 的空白骨架，以 `json` 程式碼區塊呈現；欄位與順序與上列結構相同，待填內容以 `<待填 : 說明>` 標示，不填入虛構的內容；此標記為骨架的內容，不視為規約未填寫的標記；完成的文件不得留有 `<待填 :`，以腳本檢核。
 + `api-spec` 的每段描述（不含錯誤碼）只有一種解讀，不論由使用者提供或由模型產出，依 SA-2.1 `NON-NEGOTIABLE` 寫為條目，由人工或模型判定；文件未規定、留給實作決定的內容，不屬於有多種解讀。
 + 條目保留指南的條目編號或名稱，以及 `NON-NEGOTIABLE` 標示，要求只能維持或加嚴。
 + 同一事項由多份憲章規範時，合併為一個條目並列出所有條目編號；要求牴觸時以強度較高者為準，強度相同時列於總結。

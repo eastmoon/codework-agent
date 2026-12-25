@@ -3,7 +3,7 @@
 <!-- Gherkin 語法規約 : 依「06 規約組合」的 Gherkin 語法規約描述範本撰寫 -->
 <!-- 版本 : 採用 Cucumber Gherkin 43（最新為 43.1.2），2026-12-23 依 https://github.com/cucumber/gherkin 的發行版本核對 -->
 <!-- 選用 : 僅於驗收情境另存為 `.feature` 檔時使用；驗收情境寫在 `spec.md` 時不需要 -->
-<!-- 範本基礎 : Agile BDD / User Story 指南；其他需求指南不使用 Given-When-Then，不適用本規約 -->
+<!-- 範本基礎 : Agile BDD / User Story 指南；Use Case 與 RFC 規格書的 Scenario 寫於 `spec.md`，另存為 `.feature` 檔時須另立情境 -->
 <!-- 領域 : 本檔各章節輸出文件所屬的領域，取自所屬指南；位於第一個一級標題之前，工作流不予執行 -->
 
 + 領域 : 規格驅動文件
