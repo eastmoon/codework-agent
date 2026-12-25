@@ -8,6 +8,7 @@
 
 + **專案檢視** : [`workkit-inspect-project`](skills/workkit-inspect-project/README.md)，依檢核清單檢視專案的建置階段與記憶定義，產出檢核結果與建議動作；說明見 [專案檢視](#專案檢視)。
 + **專案初始化** : [`workkit-init-project`](skills/workkit-init-project/README.md)，依建置清單檢查並初始化專案結構；說明見 [專案初始化](#專案初始化)。
++ **選用預存** : [`workkit-select-preset`](skills/workkit-select-preset/README.md)，將選用的預存與其依據複製至專案並勾選記憶定義，或更新已收錄的預存；說明見 [預存記憶](#預存記憶)。
 + **架構記憶** : [`workkit-generate-architecture`](skills/workkit-generate-architecture/README.md)，依專案狀態詢問或評估專案結構並生成架構記憶；說明見 [架構記憶](#架構記憶)。
 + **檢查生成** : [`workkit-generate-checks`](skills/workkit-generate-checks/README.md)，依據規約的檢核清單生成可執行的檢查腳本與項目對照文件；說明見 [規約檢查](#規約檢查)。
 + **三層文獻** :
@@ -178,7 +179,7 @@
 |---|---|---|
 | `constitution` | 各類設計原理憲章 | 憲章定義 `constitution.md` |
 | `knowledge` | 各類軟體工程原理知識 | 知識定義 `knowledge.md` |
-| `guideline` | Python、TypeScript、Rust、C#、C++ 的語言範式指南（原型、標準、嚴謹，同一次產出只指定一份）與程式摘要指南 | 指南定義 `guideline.md` |
+| `guideline` | Python、TypeScript、Rust、C#、C++ 的語言範式指南（原型、標準、嚴謹，同一次產出只指定一份）與程式摘要指南，以及需求、架構、契約、資料模型等規格文件指南 | 指南定義 `guideline.md` |
 | `convention` | 尚無；依據的指南、憲章與知識隨之複製 | 規約定義 `convention.md` |
 
 + 完整清單與欄位說明見 [`memory/catalog.md`](memory/catalog.md)。
@@ -190,14 +191,16 @@
 | 方式 | 定義寫法 | 結果 |
 |---|---|---|
 | 原樣複製 | 於憲章、知識、指南或規約定義開頭的預存勾選區塊勾選項目 | 預存連同其依賴原樣複製至 `.claude/memory/<種類>/`，已存在的檔案略過 |
+| 直接選用 | 不需編輯定義，以 `workkit-select-preset` 指定預存 | 預存連同其依賴複製至 `.claude/memory/<種類>/`，並於對應的定義勾選；專案已有內容不同的檔案時詢問保留或覆寫 |
 | 以預存為基礎改寫 | 於章節宣告加入 `+ 基礎 : 預存 <代號>`，並描述要修正的細節 | 憲章與知識 : 預存先複製為輸出文件，再由生成技能以其為舊版基礎改寫；指南與規約 : 預存加入參考文件並指名為條目來源，依詮釋修正細節，例如依 Python 3.10 修正語法、依品牌色調整樣式規約的數值 |
 
 + **代號與種類** : 定義的勾選項目與 `+ 基礎 :` 只寫代號，種類由定義決定 ( 憲章定義為 `constitution`、知識定義為 `knowledge`、指南定義為 `guideline`、規約定義為 `convention` )；工作流加上種類前綴為識別後交給腳本。
 + **依賴** : 預存指南依據的預存憲章與預存知識、預存規約依據的預存指南、憲章與知識一併複製，並遞移帶入依據的依據，預存知識複製至 `.claude/memory/knowledge/`；自動加入的依賴列於執行計畫，經確認後才複製。
 + **知識的引用** : 預存知識不論直接勾選或隨預存指南、規約複製，都要於指南或規約定義的參考文件指名，才會作為條目來源或定義來源；只複製不會改變任何產出。
 + **來源與版本** : 原樣複製的文獻保留預存的版本行；改寫的文獻於治理段落記錄「以預存 <名稱> ( <代號> ) v<版本> 為基礎」，插件更新預存後可據以判斷是否重新複製或重新生成。
-+ **勾選清單** : 專案初始化複製憲章、知識、指南與規約定義時，依 `memory/catalog.md` 產生勾選清單，避免清單與預存不一致；有領域時依領域分組，領域行 `- <領域>` 不是項目，其下為 `- [ ] <名稱> ( <代號> )`，未標示領域的預存列於「未分類」之下。已初始化的專案不會自動取得新增的預存或領域分組，可於定義中手動加入 `- [ ] <名稱> ( <代號> )`，或以覆寫重新複製定義範本。
-+ **腳本** : 列出、解析依賴與複製由插件腳本 [`shell/memory.sh`](shell/memory.sh) 執行 ( `list`、`checkboxes`、`resolve`、`info`、`copy`、`seed` )，以識別指稱預存，不由模型撰寫檔案內容。
++ **更新** : 原樣複製的文獻記錄於專案的 `.claude/memory/preset.tsv`；插件更新後，以 [`workkit-select-preset`](skills/workkit-select-preset/README.md) 更新專案未修改的文獻，已修改者經確認後才覆寫。
++ **勾選清單** : 專案初始化複製憲章、知識、指南與規約定義時，依 `memory/catalog.md` 產生勾選清單，避免清單與預存不一致；有領域時依領域分組，領域行 `- <領域>` 不是項目，其下為 `- [ ] <名稱> ( <代號> )`，未標示領域的預存列於「未分類」之下。已初始化的專案不會自動取得新增的預存或領域分組；以 `workkit-select-preset` 選用時自動補上該項目，或於定義中手動加入 `- [ ] <名稱> ( <代號> )`，或以覆寫重新複製定義範本。
++ **腳本** : 列出、解析依賴與複製由插件腳本 [`shell/memory.sh`](shell/memory.sh) 執行 ( `list`、`checkboxes`、`resolve`、`info`、`copy`、`seed`、`recorded`、`plan`、`apply` )，以識別指稱預存，不由模型撰寫檔案內容。
 
 ### 收錄預存
 
