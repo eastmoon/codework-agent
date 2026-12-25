@@ -8,7 +8,7 @@
 #     + 標準輸出列印「## 建議動作」、「## 總結」與 result.md 的位置
 #     + 檢核清單為本腳本的判定規格；修改檢核時須同步修改本腳本
 #
-# 依賴的插件腳本 : init-project.sh ( check )、definition.sh ( status )、memory.sh ( resolve )
+# 依賴的插件腳本 : init-project.sh ( check )、definition.sh ( status、detail )、memory.sh ( resolve )
 #
 # 結束代碼 : 0 檢視完成 ( 不論檢核是否通過 )；1 執行失敗；2 參數錯誤
 # 本腳本不讀取標準輸入、不互動詢問；除 result.md 外不修改任何檔案。
@@ -113,11 +113,12 @@ definition_presets() {
 }
 
 # 定義中每個一級標題章節一行 : 章節名稱、欄位值 ( 第一個符合「+ <欄位> :」的行 )，以 Tab 分隔
+# 標題行號列於第三個參數 ( 以 , 分隔 ) 的章節為未編輯的範例，不列出
 definition_field() {
-  LC_ALL=C awk -v field="$2" '
+  LC_ALL=C awk -v field="$2" -v skip=",${3:-}," '
     function flush() { if (inside) print name "\t" value }
     { sub(/\r$/, "") }
-    /^# / { flush(); inside = 1; name = substr($0, 3); value = ""; found = 0; next }
+    /^# / { flush(); inside = !index(skip, "," NR ","); name = substr($0, 3); value = ""; found = 0; next }
     inside && !found && index($0, "+ " field " :") == 1 {
       value = substr($0, length("+ " field " :") + 1)
       found = 1
@@ -126,19 +127,32 @@ definition_field() {
   ' "$1"
 }
 
-# 列出定義的待辦標記與殘留提示行
+# 列出定義未填寫的項目 : 定義名稱
 definition_lines() {
-  local path="$1" numbers="$2" number content
-  for number in ${numbers//,/ }; do
-    content="$(sed -n "${number}p" "$path")"
-    content="$(trim "$content")"
-    printf '  - 第 %s 行 : `` %s ``\n' "$number" "$content"
-  done
+  local number chapter section kind item content reason where
+  while IFS="$(printf '\t')" read -r number chapter section kind item content; do
+    [ -n "$number" ] || continue
+    case "$kind" in
+      todo) reason="仍為待辦標記" ;;
+      residual) reason="提示文字尚未取代" ;;
+      blank) reason="沒有內容" ;;
+      absent) reason="缺少此欄位" ;;
+      *) reason="$kind" ;;
+    esac
+    where=""
+    [ "$chapter" = "—" ] || where="，章節「$chapter」"
+    [ "$section" = "—" ] || where="$where 的「$section」"
+    printf '  - 第 %s 行%s : %s，%s : `` %s ``\n' "$number" "$where" "$item" "$reason" "$content"
+  done <<EOF
+$(bash "$SHELL_DIR/definition.sh" detail . "$1")
+EOF
 }
 
 # 定義的狀態 ( 取自 definition.sh )
 def_status() { awk -F'\t' -v n="$1" '$1 == n { print $2; exit }' "$work_dir/definitions"; }
 def_numbers() { awk -F'\t' -v n="$1" '$1 == n { print $3; exit }' "$work_dir/definitions"; }
+# 定義可供工作流執行 : 已填寫，或其餘章節皆為應忽略的範例
+def_ready() { case "$(def_status "$1")" in filled|sample) return 0 ;; *) return 1 ;; esac; }
 
 # ---------------------------------------------------------------------------
 # 取得專案狀態
@@ -211,9 +225,11 @@ while read -r id name label; do
   path="$DEFINITION_DIR/$name.md"
   case "$status" in
     filled)   add_result "$id" "$label" pass "$path" "已填寫" ;;
+    sample)   add_result "$id" "$label" pass "$path" "已填寫，忽略第 ${numbers//,/、} 行起未編輯的範例章節" ;;
+    empty)    add_result "$id" "$label" fail "$path 第 ${numbers//,/、} 行" "沒有勾選預存，範例章節也未編輯" ;;
     missing)  add_result "$id" "$label" fail "$path" "定義不存在" ;;
-    todo)     add_result "$id" "$label" fail "$path 第 ${numbers//,/、} 行" "含待辦標記" ;;
-    residual) add_result "$id" "$label" fail "$path 第 ${numbers//,/、} 行" "殘留範本提示文字" ;;
+    todo)     add_result "$id" "$label" fail "$path 第 ${numbers//,/、} 行" "有未填寫的項目，含待辦標記" ;;
+    residual) add_result "$id" "$label" fail "$path 第 ${numbers//,/、} 行" "有未填寫的項目" ;;
     *)        fail "無法取得定義狀態：$name" ;;
   esac
 done <<EOF
@@ -243,9 +259,9 @@ fi
 # optional 為 yes 時 ( 知識 )，已填寫且未宣告任何輸出文件或勾選預存的定義視為不使用，判定為通過
 check_documents() {
   local id="$1" label="$2" name="$3" kind="$4" presets="$5" stage="$6" optional="${7:-no}"
-  local path="$DEFINITION_DIR/$name.md" outputs missing="" problems="" count=0 chapter value target
+  local path="$DEFINITION_DIR/$name.md" outputs missing="" problems="" count=0 chapter value target skip
 
-  if [ "$(def_status "$name")" != "filled" ]; then
+  if ! def_ready "$name"; then
     if ls ".claude/memory/$kind/"*.md > /dev/null 2>&1; then
       add_result "$id" "$label" pass ".claude/memory/$kind/" "定義未記錄，依記憶目錄判定"
       printf -- '+ %s的產出已存在，但定義 `%s` 未填寫，產出可能以對話輸入生成；若日後需以定義重新生成，須先補齊定義。\n' "$stage" "$path" >> "$HINTS"
@@ -255,6 +271,8 @@ check_documents() {
     return 0
   fi
 
+  # sample 的行號為應忽略的範例章節
+  skip="$(def_numbers "$name")"
   outputs="$work_dir/outputs"
   : > "$outputs"
   while IFS="$(printf '\t')" read -r chapter value; do
@@ -266,7 +284,7 @@ check_documents() {
       printf '%s\n' "$value" >> "$outputs"
     fi
   done <<EOF
-$(definition_field "$path" "輸出文件")
+$(definition_field "$path" "輸出文件" "$skip")
 EOF
 
   if [ "$presets" = "yes" ]; then
@@ -393,9 +411,12 @@ while IFS='|' read -r order stage command name def_id out_id; do
       missing)
         fill_note="範本建立並填寫完成後送出："
         printf -- '+ 定義 `%s` 不存在；專案初始化的 `definition` 項目會建立範本。\n\n' "$path" >> "$ACTIONS" ;;
+      empty)
+        fill_note="勾選或填寫完成後送出："
+        printf -- '+ 定義 `%s` 沒有勾選預存，範例章節也未編輯；勾選需要的預存，或填寫範例章節，擇一即可。\n\n' "$path" >> "$ACTIONS" ;;
       *)
         printf -- '+ 定義 `%s` 須先填寫，連同範本提示文字一併取代：\n' "$path" >> "$ACTIONS"
-        definition_lines "$path" "$(def_numbers "$name")" >> "$ACTIONS"
+        definition_lines "$name" >> "$ACTIONS"
         printf '\n' >> "$ACTIONS" ;;
     esac
   fi

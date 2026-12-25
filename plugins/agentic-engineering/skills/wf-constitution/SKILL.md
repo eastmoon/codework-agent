@@ -19,13 +19,18 @@ $ARGUMENTS
 + 如果輸入不為空，在繼續操作之前，**必須** 考慮使用者輸入。
 + DEFINITION_FILE_PATH : `.claude/memory/definition/constitution.md`，憲章定義
 + DEFINITION_SHELL_PATH : `${CLAUDE_PLUGIN_ROOT}/shell/definition.sh`，記憶定義狀態腳本
-+ REQUIREMENT_FILE_PATH : {{ARGUMENTS}} 中指定的路徑。
-  - 若 {{ARGUMENTS}} 為空 → {{REQUIREMENT_FILE_PATH}} 為 {{DEFINITION_FILE_PATH}}，並執行 `bash "{{DEFINITION_SHELL_PATH}}" status "${CLAUDE_PROJECT_DIR}" constitution` 取得定義狀態
-    + 若結束代碼非 0 → 停止進程 → 列印 `⛔ 憲章定義狀態檢查失敗。`，並列出標準錯誤的內容。
-    + 若狀態為 `missing` → 停止進程 → 列印 `⛔ 憲章定義不存在，請執行 workkit-init-project 建立範本，或於對話中指定來源文件。`
-    + 若狀態為 `todo` → 停止進程 → 列印 `⛔ 憲章定義尚未完成。`，並依輸出的行號逐一列出所在的行號與內容。
-    + 若狀態為 `residual` → 停止進程 → 列印 `⛔ 憲章定義仍有範本提示文字。`，並依輸出的行號逐一列出所在的行號與內容；提示填寫時須連同提示文字一併取代。
++ REQUIREMENT_FILE_PATH : {{ARGUMENTS}} 中指定的路徑；{{ARGUMENTS}} 為空時為 {{DEFINITION_FILE_PATH}}。
   - 若 {{ARGUMENTS}} 不為空，且 {{REQUIREMENT_FILE_PATH}} 為空或檔案不存在 → 停止進程 → 列印 `⛔ 來源文件未被指定。`
++ SAMPLE_LINES : 應忽略的範例章節標題行號，預設為空；執行 `bash "{{DEFINITION_SHELL_PATH}}" status "${CLAUDE_PROJECT_DIR}" constitution --file "{{REQUIREMENT_FILE_PATH}}"`，依輸出的狀態 ( 第 2 欄 ) 決定：
+  - 若結束代碼非 0 → 停止進程 → 列印 `⛔ 憲章定義狀態檢查失敗。`，並列出標準錯誤的內容。
+  - `missing` → 停止進程 → 列印 `⛔ 憲章定義不存在，請執行 workkit-init-project 建立範本，或於對話中指定來源文件。`
+  - `empty` ( 沒有勾選預存，範例章節也未編輯 ) → 停止進程 → 列印 `⛔ 憲章定義沒有可執行的內容，請勾選預存憲章，或填寫範例章節。`
+  - `todo`、`residual` ( 有章節只填寫一部分，不論是否勾選預存 ) → 停止進程 → 列印 `⛔ 憲章定義的章節尚未填寫完成。`，並說明未填寫的部分：
+    + 執行 `bash "{{DEFINITION_SHELL_PATH}}" detail "${CLAUDE_PROJECT_DIR}" constitution --file "{{REQUIREMENT_FILE_PATH}}"`，每行以 Tab 分隔行號、章節、段落、類型、項目、目前內容。
+    + 依章節分組，以表格逐一列出所有項目的行號、段落、項目、原因與目前內容，不省略；原因依類型為 `todo` : 仍為待辦標記、`residual` : 只刪除待辦標記，提示文字尚未取代、`blank` : 沒有內容、`absent` : 缺少此欄位。
+    + 提示：補齊後重新執行；不需要該章節時刪除整個章節；只需複製預存時可改用 `/agentic-engineering:workkit-select-preset`。
+  - `sample` ( 已勾選預存或有填寫完成的章節，其餘為未編輯的範例 ) → {{SAMPLE_LINES}} 為輸出的行號 ( 第 3 欄 )，繼續執行。
+  - `filled` ( 沒有未填寫的項目，也沒有未編輯的範例 ) → 繼續執行；不論是否勾選預存。
 + PROJECT_DIR : `${CLAUDE_PROJECT_DIR}`
 + MEMORY_SHELL_PATH : `${CLAUDE_PLUGIN_ROOT}/shell/memory.sh`，預存記憶腳本
 
@@ -48,6 +53,7 @@ $ARGUMENTS
 ### 1. 解析來源文件
 
 + 讀取 `{{REQUIREMENT_FILE_PATH}}`，依 **來源文件格式** 取得預存選用與章節。
+  - 忽略標題行號列於 {{SAMPLE_LINES}} 的章節，不列為章節、不生成文件，亦不修改來源文件。
 + PRESET_SELECTED : 預存選用中勾選項目的識別，為代號加上種類前綴 `constitution/<代號>`。
 + 若未找到任何章節，且 {{PRESET_SELECTED}} 為空 → 停止進程 → 列印 `⛔ 來源文件未包含任何章節或勾選的預存憲章。`
 + 逐一確認各章節：
@@ -70,6 +76,7 @@ $ARGUMENTS
 + 列出執行計畫：
   - 預存複製 : {{PRESET_COPY}} 每個項目一列：識別、名稱、版本、目標路徑、來源、動作 ( 目標已存在為「略過」，否則為「複製」 )。
   - 章節生成 : 每個章節一列：章節名稱、{{OUTPUT_FILE_PATH}}、基礎 ( 預存代號與版本，未宣告時為「無」 )、動作 ( 檔案已存在為「覆寫」，否則為「新建」 )。
+  - 若 {{SAMPLE_LINES}} 不為空 → 註明已忽略未編輯的範例章節及其行號。
 + 詢問使用者是否依此計畫執行，並等待回覆。
   - 若使用者未明確同意 → 停止進程 → 列印 `⛔ 使用者取消執行。`
 
