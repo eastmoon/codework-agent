@@ -1,7 +1,7 @@
 <!-- 規約文獻預案 : 依據 docs/guidance/specification-driven-document.md 撰寫，每個一級標題為一份規約 -->
 <!-- 生成方式 : /agentic-engineering:wf-convention docs/convention/specification-relational-schema.md -->
 <!-- 依「06 規約組合」的關聯式資料庫規約描述範本撰寫，並補上章節結構 -->
-<!-- 標記內容 : `master_spec.md` 決定資料庫與版本後，將情境改為該產品與版本，並依官方文件改寫型別對照與索引類型 -->
+<!-- 標記內容 : `arch-spec.md` 決定資料庫與版本後，將情境改為該產品與版本，並依官方文件改寫型別對照與索引類型 -->
 <!-- 骨架 : 文件的空白骨架由生成的規約提供，撰寫技能不另備樣板；本預案只列章節與欄位 -->
 <!-- 領域 : 本檔各章節輸出文件所屬的領域；位於第一個一級標題之前，工作流不予執行 -->
 

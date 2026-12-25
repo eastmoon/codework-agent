@@ -35,7 +35,7 @@
   - 一級標題 : 所解決的問題與採用的方案。
   - 二級標題 : 依序為 `Context and Problem Statement`、`Decision Drivers`、`Considered Options`、`Decision Outcome`、`Pros and Cons of the Options`（選用）、`More Information`（選用）；`Decision Outcome` 之下包含三級標題 `Consequences` 與 `Confirmation`。
   - `Decision Drivers` 引用相關的需求識別碼，如 `001/NFR-01`；`Considered Options` 至少列出兩個選項，包含採用的選項。
-  - 工具與產品的選用理由寫於決策的內容，產品名稱與版本引用 `master_spec.md`；一份 ADR 只記錄一項決策。
+  - 工具與產品的選用理由寫於決策的內容，產品名稱與版本引用 `arch-spec.md`；一份 ADR 只記錄一項決策。
   - 決策改變時另立新的 ADR，並於原 ADR 的狀態註明取代它的編號；不改寫原決策的內容。
 + 於 SA-3.6 的條目附上 ADR 的空白骨架，以 `markdown` 程式碼區塊呈現；欄位與順序與上列結構相同，待填內容以 `<待填 : 說明>` 標示，不填入虛構的內容；此標記為骨架的內容，不視為規約未填寫的標記；完成的文件不得留有 `<待填 :`，以腳本檢核。
 + `adr` 的每段描述只有一種解讀，不論由使用者提供或由模型產出，依 SA-2.1 `NON-NEGOTIABLE` 寫為條目，由人工或模型判定；文件未規定、留給實作決定的內容，不屬於有多種解讀。

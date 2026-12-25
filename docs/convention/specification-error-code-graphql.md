@@ -3,7 +3,7 @@
 <!-- GraphQL 錯誤碼規約 : 依「06 規約組合」的錯誤碼與 CLI Exit Code 規約描述範本撰寫，不含結束碼；代碼表取材自 GraphQL API 設計指南，因此以該指南為範本基礎 -->
 <!-- 代碼來源 : 共通錯誤碼、語意、HTTP 狀態碼與 retryable 取自 GraphQL API 設計指南 SD-3.2 的錯誤碼表；GraphQL 規格不定義 extensions 的內容，代碼屬於自訂 -->
 <!-- 標記內容 : 組織有自己的代碼體系時，以組織的定義表取代代碼清單，並修改情境與規約名稱 -->
-<!-- 範圍 : 只用於 GraphQL 的 `api-spec`，與 specification-api-graphql.md 並用；RESTful、gRPC 與 `cli` 採用通用錯誤碼與 CLI Exit Code 規約 -->
+<!-- 範圍 : 只用於 GraphQL 的 `api-spec`，與 specification-api-graphql.md 並用；RESTful、gRPC 與 `cli-spec.md` 採用通用錯誤碼與 CLI Exit Code 規約 -->
 <!-- 領域 : 本檔各章節輸出文件所屬的領域，取自所屬指南；位於第一個一級標題之前，工作流不予執行 -->
 
 + 領域 : 規格驅動文件
