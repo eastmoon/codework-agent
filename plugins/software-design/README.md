@@ -27,7 +27,7 @@
 | `adr/NNNN-<決策名稱>.md` | 單一決策的背景、做法、理由與後果 | 一項決策一份 |
 | `contracts.md` | 子系統需要的契約、擁有者與凍結狀態 | 一個子系統一份 |
 | `schema.md`、`cache.md` | 儲存與快取的規格 | 依 `contracts.md` |
-| `micro-spec.md` | 模組的介面、資料結構、業務規則與測試矩陣 | 一個模組一份 |
+| `micro-spec.md` | 模組的介面與公開方式、資料結構、業務規則與測試矩陣 | 一個模組一份 |
 | `api-spec`、`event-spec` | API 與事件契約 | 依 `contracts.md` |
 | `cli-spec.md`、`ai-spec.md` | 命令列與 AI 契約 | 依 `contracts.md` |
 | `consumption.md` | 外部契約的資料如何轉為內部輸入 | 依 `contracts.md` |
@@ -49,7 +49,7 @@ flowchart TD
     A --> O["arch-overview.md"]
     A --> C["contracts.md"]
     D --> C
-    C --> W1["第一波 : 內部定錨<br/>schema.md → cache.md → micro-spec.md"]
+    C --> W1["第一波 : 內部定錨<br/>micro-spec.md → schema.md → cache.md"]
     W1 --> W2["第二波 : 外部接口<br/>api-spec、event-spec、cli-spec.md、<br/>ai-spec.md、consumption.md"]
     W2 --> W3["第三波 : 表現預覽<br/>ui-spec.md"]
     S --> T["tasks.md"]
@@ -62,6 +62,8 @@ flowchart TD
 + **只參照已凍結的契約** : 前一波的契約全部凍結後，才進入下一波；`contracts.md` 未列出的契約不產出。
 + **內容只定義一次** : 其他文件以識別碼或路徑引用，不重抄。閾值定義於 `spec.md` 的業務規則，產品與版本定義於 `arch-spec.md`，選用理由定義於 `adr`；`arch-spec.md` 依下方的變更原則合併需求，不在此限。
 + **外部契約** : 只經由 `consumption.md` 轉為內部輸入；`micro-spec.md` 不使用外部契約的名詞。
++ **模組與契約** : 模組定義能力，契約定義對外形式。`micro-spec.md` 只標示操作的公開方式，例如 API 或 CLI；契約以來源操作指回模組，例如 `Order.cancel`，路徑或命令改名時不需修改模組。
++ **第一波的順序** : 查詢、索引、交易與快取的存取模式都來自模組的操作，因此先寫 `micro-spec.md`，再寫 `schema.md` 與 `cache.md`，三者核對一致後一起凍結。沿用既有資料庫時，先讀取現有的結構作為限制條件。
 
 架構相關的文件各回答一個問題：
 
@@ -111,6 +113,31 @@ flowchart TD
 | 003 調整報表的篩選條件 | 新增 `003` | 只更新網站 `arch-spec.md` 的需求追蹤 |
 | 004 建立主機服務 | 新增 `004` | 新增主機服務的 `arch-spec.md` 與 `arch-overview.md` |
 | 005 主機服務支援插件 | 新增 `005` | 更新主機服務的 `arch-spec.md`，加入擴充點 |
+
+### 技能分工
+
+文件生成技能依上下游切分，每項技能只寫入自己負責的文件。下列技能為規劃中的分工，尚未提供：
+
+| 順序 | 技能 | 指定單位 | 主要依據 | 產出 |
+|---|---|---|---|---|
+| 1 | `speckit-glossary` | 專案 | 訪談內容、其他技能列出的新名詞 | `glossary.md` |
+| 2 | `speckit-spec` | 一次變更 | 需求描述、`glossary.md` | `NNN/spec.md` |
+| 3 | `speckit-architecture` | 一次變更 | `spec.md`、既有的架構文件 | `arch-spec.md`、`arch-overview.md`、`adr`、`contracts.md` |
+| 4 | `speckit-module` | 模組 | `spec.md`、`arch-spec.md`、既有的 `micro-spec.md` | `micro-spec.md` |
+| 5 | `speckit-contract` | 子系統與契約階段 | `contracts.md`、`micro-spec.md` | `contracts.md` 列出的契約 |
+| 6 | `speckit-task` | 一次變更 | `spec.md`、`micro-spec.md`、已凍結的契約 | `tasks.md` |
+| 凍結前 | `speckit-review` | 階段或文件 | 規約與凍結條件 | 檢核結果 |
+
++ **字典** : 其他技能發現新名詞時只列出，由 `speckit-glossary` 寫入。
++ **規格** : 新增 `spec.md`，或修訂尚未併入主線的 `spec.md`；已封存者不修改。
++ **架構** : 決定有哪些模組與契約。`adr` 只在有決策時新增，`arch-overview.md` 只在有兩個以上的子系統時更動。
++ **模組** : 不自行增加模組，依下列狀況處理：
+  - `arch-spec.md` 已列出而沒有 `micro-spec.md` 時，產生。
+  - 兩者都有，且本次需求對應到該模組時，更新。
+  - 需求找不到負責的模組時，停止並退回 `speckit-architecture`。
++ **契約** : 每次只處理一個階段，依序為 儲存（`schema.md`、`cache.md`）、對外介面（`api-spec`、`event-spec`、`cli-spec.md`、`ai-spec.md`、`consumption.md`）、畫面（`ui-spec.md`）；前一階段凍結後才進入下一階段。可指定模組以標示本次受影響的範圍，不覆寫其他模組的內容。
++ **任務** : 描述應執行的內容，並以識別碼與路徑關聯來源文件，不重抄來源的內容。
++ **檢核** : 檢查名詞、需求追蹤、來源操作、跨文件一致與未填內容，只回報結果；是否凍結由人員決定，確認後才更新 `contracts.md` 的狀態。
 
 ### 記憶
 
