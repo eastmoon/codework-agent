@@ -1,7 +1,7 @@
 {
   "name": "software-design",
   "description": "軟體設計，技能著重在需求、規格文件產出",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "dependencies": ["agentic-engineering"],
   "author": {
     "name": "jacky.eastmoon"
