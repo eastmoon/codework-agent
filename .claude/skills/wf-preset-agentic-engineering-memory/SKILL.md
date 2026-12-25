@@ -24,7 +24,7 @@ $ARGUMENTS
 + CATALOG_PATH : `{{MEMORY_DIR}}/catalog.md`，預存目錄清單
 + CATALOG_PROMPT_PATH : `${CLAUDE_SKILL_DIR}/catalog-prompt.md`，預存目錄清單的彙整提示詞
 + PRESET_SHELL_PATH : `.claude/scripts/preset.sh`，預存維護腳本
-+ DOMAIN_SOURCE_PATHS : `docs/constitution/*-domain.md`、`docs/knowledge/*-domain.md`、`docs/guideline/*.md`，領域參考源，即生成預存所用的描述
++ DOMAIN_SOURCE_PATHS : `docs/constitution/*-domain.md`、`docs/knowledge/*-domain.md`、`docs/guideline/*.md`、`docs/convention/*.md`，領域參考源，即生成預存所用的描述
 
 ## 收錄規則
 

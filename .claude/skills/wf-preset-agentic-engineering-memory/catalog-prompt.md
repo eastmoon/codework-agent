@@ -6,7 +6,7 @@
 + 預存規約 : `plugins/agentic-engineering/memory/convention/` 下的所有 `.md` 檔案
 + 預存知識 : `plugins/agentic-engineering/memory/knowledge/` 下的所有 `.md` 檔案
 + 預存記憶目錄 : `plugins/agentic-engineering/memory/catalog.md`
-+ 領域對應 : 執行 `bash ".claude/scripts/preset.sh" domains` 的輸出，每行以 Tab 分隔識別、領域、描述檔；取自生成預存所用的描述 `docs/constitution/*-domain.md`、`docs/knowledge/*-domain.md` 與 `docs/guideline/*.md`
++ 領域對應 : 執行 `bash ".claude/scripts/preset.sh" domains` 的輸出，每行以 Tab 分隔識別、領域、描述檔；取自生成預存所用的描述 `docs/constitution/*-domain.md`、`docs/knowledge/*-domain.md`、`docs/guideline/*.md` 與 `docs/convention/*.md`
 
 ## 彙整
 
