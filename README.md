@@ -19,6 +19,12 @@
 + 各插件版本號僅設定於 `plugins/<插件名稱>/.claude-plugin/plugin.json` 的 `version` 欄位，市場清單 `.claude-plugin/marketplace.json` 不重複設定。
 + 插件設定版本號後，已安裝的使用者會固定在該版本；發佈更新時須遞增 `version`，使用者才會取得新內容。
 
+## 插件依賴
+
++ `software-design` 依賴 `agentic-engineering`，宣告於 `plugins/software-design/.claude-plugin/plugin.json` 的 `dependencies`；安裝 `software-design` 時自動一併安裝並啟用 `agentic-engineering`，不需分別安裝。
++ `agentic-engineering` 不依賴其他插件，可單獨安裝。
++ 依賴只確保插件已安裝並啟用，不提供檔案路徑；需要其他插件的內容時，叫用該插件的技能，不以路徑讀取其目錄。
+
 ## 代理應用框架
 
 本專案實踐 **代理工程 ( Agentic Engineering )** 的代理應用框架 ( Agentic Application Framework )。
@@ -87,3 +93,5 @@
 目錄中的 **記憶** 內容會在插件內生成一份供插件參考的基準，但倘若專案內有提供 ( 例如 `.claude/memory` )，則應優先使用，以符合專案本身的需求。
 
 憲章與指南更新頻率低，代理工程插件將其基準作為 **預存** 提供，並以複製至專案的方式使用：專案於定義中勾選預存，由工作流原樣複製至 `.claude/memory`，或以預存為基礎依專案情境改寫細節 ( 例如依 Python 3.10 修正 Python 指南 )；複製與改寫的結果皆記錄預存的來源與版本。
+
+所有預存集中於代理工程插件；選用與更新由 `workkit-select-preset` 執行，並於專案的記憶定義勾選。其他插件不自帶記憶，例如軟體設計插件的 `workkit-init-memory` 詢問專案採用的做法後，叫用該技能取得所需的指南與其依據。
