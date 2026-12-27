@@ -1,6 +1,6 @@
 ## 需求規格
 
-使用 `/software-design:speckit-spec`，依據需求描述與 `glossary.md`，遵循專案採用的需求指南與規格書規約，新增或修訂單次變更的 `NNN/spec.md`，已收錄 Gherkin 規約時將驗收情境另存為 `.feature` 檔；於提出新的變更需求，或修訂尚未併入主線的 `spec.md` 時使用。
+使用 `/software-design:speckit-spec`，依據需求描述與 `glossary.md`，遵循專案採用的需求指南與規格書規約，新增或修訂單次變更的 `NNN/spec.md` 草稿，並將待確認的問題列於 `questions.md`；於提出新的變更需求，或修訂尚未併入主線的 `spec.md` 時使用。
 
 ```markdown
 /software-design:speckit-spec
@@ -10,6 +10,8 @@
 + 做法 : [BDD、UC 或 RFC]
 + 輸出文件 : [指定檔案目錄]/[NNN]/spec.md
 ```
+
+產出為草稿；問題的釐清與定稿使用 `/software-design:speckit-spec-clarify`。
 
 執行前須完成：
 
@@ -41,10 +43,17 @@
   | 已確認 | 詢問是否已併入主線；尚未併入時修訂，並改回草稿 |
   | 已封存 | 停止，須以新的變更編號另立 `spec.md` |
 
-+ 缺少資訊、需求衝突或描述無法量測時，會詢問使用者；未確認的內容依規約記錄於 Assumptions 或待釐清，或保留 `<待填 : 說明>`，並於總結列出。
-+ 產出的狀態為草稿。明確提供確認者與確認日期、檢核全部通過，且沒有新名詞與待確認項目時，才改為已確認；本技能不執行封存。
++ 缺少資訊、需求衝突或描述無法量測時，不中斷執行：先產出草稿，並將問題寫入同目錄的 `questions.md`：
+  - 每題包含原文、不明之處、影響、草稿目前的處理，以及建議處理方式與其依據。
+  - 使用 `/software-design:speckit-spec-clarify` 逐題釐清，由該技能將答覆寫入 `spec.md`；本技能不讀取答覆，重新執行時原樣保留。
+  - 沒有問題時仍會產出，供定稿使用。
+  - 未採用的建議不會寫入 `spec.md`；標示「技能的建議，來源未提及」者不是需求內容，採用前請先確認。
+  - 問題分為「確認前必答」與「可延後」；優先級、實作成本等欄位不列為問題，於 `spec.md` 保留 `<待填 : 說明>`。
+  - `questions.md` 為工作檔，需求以 `spec.md` 為準，定稿後可自行刪除。
++ 執行中只會詢問操作選擇：是否已併入主線、採用的做法、是否引入 Gherkin 語法規約、是否覆寫同名檔案，以及收錄規約的確認。
++ 產出的狀態一律為草稿，本技能不定稿，也不執行封存。
 + 發現 `glossary.md` 未收錄的名詞時只列出，不修改字典。
-+ 驗收情境的位置依專案是否收錄 Gherkin 語法規約決定，該規約為選用，不會自動補收錄：
++ 驗收情境的位置依專案是否收錄 Gherkin 語法規約決定，該規約為選用：
 
   | 做法 | Gherkin 語法規約 | 驗收情境 |
   |---|---|---|
@@ -53,8 +62,10 @@
   | UC、RFC | 不影響 | 寫於 `spec.md` |
 
   - 情境關聯表列出每個情境的識別碼、類別、業務規則與 `.feature` 檔。
-  - 收錄方式：`/agentic-engineering:workkit-select-preset`，**預存** 指定 `convention/specification-requirements-gherkin`。
-  - 收錄後修訂既有的 `spec.md` 時，會將情境移至 `.feature` 檔；移除規約後修訂則移回 `spec.md`。
+  - 以 BDD 新增變更而專案未收錄時，會詢問是否引入；同意後與缺少的規格書規約一併收錄，不引入則寫於 `spec.md`。需求描述已指明 `.feature` 檔或寫於 `spec.md` 時不詢問。
+  - 修訂時，情境原本寫於 `spec.md` 者不詢問；原本另存為 `.feature` 檔而規約已移除者會詢問。
+  - 也可自行收錄：`/agentic-engineering:workkit-select-preset`，**預存** 指定 `convention/specification-requirements-gherkin`。
+  - 收錄後修訂既有的 `spec.md` 時，會將情境移至 `.feature` 檔；移除規約後修訂且不重新引入時，則移回 `spec.md`。
   - 技能不刪除檔案，不再使用的 `.feature` 檔於總結列出。
 + 技術選型、模組劃分與契約的內容不寫入 `spec.md`，於總結列出，供撰寫架構文件時使用。
 + 規約標示由腳本判定的檢核項目，由模型閱讀內容判定，不執行腳本。
@@ -94,11 +105,20 @@
 + 輸出文件 : docs/001/spec.md
 ```
 
+釐清問題並定稿：
+
+```
+/software-design:speckit-spec-clarify
++ 變更目錄 : docs/001
++ 名詞字典 : docs/glossary.md
+```
+
 已收錄 Gherkin 語法規約時的產出：
 
 ```
 docs/001/
 ├─ spec.md
+├─ questions.md
 ├─ US-001.feature
 ├─ US-002.feature
 └─ NFR-01.feature

@@ -9,6 +9,7 @@
 + **記憶初始化** : [`workkit-init-memory`](skills/workkit-init-memory/README.md)，詢問專案採用的做法，取得對應的指南與其依據的憲章、知識。
 + **名詞字典** : [`speckit-glossary`](skills/speckit-glossary/README.md)，生成或更新專案共用的 `glossary.md`。
 + **需求規格** : [`speckit-spec`](skills/speckit-spec/README.md)，新增或修訂單次變更的 `NNN/spec.md` 與驗收情境的 `.feature` 檔。
++ **規格釐清與定稿** : [`speckit-spec-clarify`](skills/speckit-spec-clarify/README.md)，於對話中逐題釐清問題、逐章節確認內容，並修改 `spec.md`，由草稿成為已確認。
 
 ### 使用順序
 
@@ -121,12 +122,13 @@ flowchart TD
 
 ### 技能分工
 
-文件生成技能依上下游切分，每項技能只寫入自己負責的文件。目前已提供 `speckit-glossary` 與 `speckit-spec`，其餘為規劃中的分工：
+文件生成技能依上下游切分，每項技能只寫入自己負責的文件；`spec.md` 由產生草稿與定稿的兩項技能先後寫入。目前已提供 `speckit-glossary`、`speckit-spec` 與 `speckit-spec-clarify`，其餘為規劃中的分工：
 
 | 順序 | 技能 | 指定單位 | 主要依據 | 產出 |
 |---|---|---|---|---|
 | 1 | `speckit-glossary` | 專案 | 訪談內容、其他技能列出的新名詞 | `glossary.md` |
-| 2 | `speckit-spec` | 一次變更 | 需求描述、`glossary.md` | `NNN/spec.md`，以及選用的 `.feature` 檔 |
+| 2 | `speckit-spec` | 一次變更 | 需求描述、`glossary.md` | `NNN/spec.md` 草稿、`questions.md`，以及選用的 `.feature` 檔 |
+| 規格確認前 | `speckit-spec-clarify` | 一次變更 | `questions.md`、使用者的確認、規格書規約 | 已確認的 `NNN/spec.md`，以及同步更新的 `.feature` 檔 |
 | 3 | `speckit-architecture` | 一次變更 | `spec.md`、既有的架構文件 | `arch-spec.md`、`arch-overview.md`、`adr`、`contracts.md` |
 | 4 | `speckit-module` | 模組 | `spec.md`、`arch-spec.md`、既有的 `micro-spec.md` | `micro-spec.md` |
 | 5 | `speckit-contract` | 子系統與契約階段 | `contracts.md`、`micro-spec.md` | `contracts.md` 列出的契約 |
@@ -134,7 +136,10 @@ flowchart TD
 | 凍結前 | `speckit-review` | 階段或文件 | 規約與凍結條件 | 檢核結果 |
 
 + **字典** : 其他技能發現新名詞時只列出，由 `speckit-glossary` 寫入。
-+ **規格** : 新增 `spec.md`，或修訂尚未併入主線的 `spec.md`；已封存者不修改。
++ **規格** : `spec.md` 由兩項技能依序處理，已封存者皆不修改：
+  - `speckit-spec` 依據指南詮釋需求，新增 `spec.md`，或修訂尚未併入主線的 `spec.md`；產出一律為草稿，問題寫入同目錄的 `questions.md`。
+  - `speckit-spec-clarify` 與使用者逐步確認草稿，修改 `spec.md` 並定稿；不新增使用者故事或擴大範圍，需要時退回 `speckit-spec`。
+  - `questions.md` 為工作檔，不是下游文件的依據。
 + **架構** : 決定有哪些模組與契約。`adr` 只在有決策時新增，`arch-overview.md` 只在有兩個以上的子系統時更動。
 + **模組** : 不自行增加模組，依下列狀況處理：
   - `arch-spec.md` 已列出而沒有 `micro-spec.md` 時，產生。
@@ -146,10 +151,11 @@ flowchart TD
 
 ### 文獻運用
 
-本插件的技能分為兩類：
+本插件撰寫與審核文件的技能分為三類：
 
 + **文件生成技能** : 依三層文獻（憲章、指南、規約）撰寫規格文件，適用下列規則。
 + **輔助技能** : 將上游內容整理成供後續技能使用的文件，以三層文獻為選用的參考：專案已收錄對應的規約與指南時遵循，未收錄時不停止，格式依技能的樣板。目前為 `speckit-glossary`，產出 `glossary.md`。
++ **審核技能** : 與使用者確認並修改既有的規格文件，不重新詮釋需求；確認的方式依技能內附的規則，文件的寫法依專案已收錄的規約與指南，未收錄時停止。目前為 `speckit-spec-clarify`。
 
 文件生成技能依下列規則生成產出文件：
 
@@ -199,7 +205,7 @@ flowchart TD
 4. **補收錄** : 規約不存在時，叫用 `/agentic-engineering:workkit-select-preset` 以 `只補缺少` 模式收錄所需的規約，不更新其他已收錄的文獻；由該技能取得使用者的確認。
    - 沒有該規約的預存 → 停止，並提示以 `/agentic-engineering:wf-convention` 生成。
    - 使用者取消 → 停止，不產出文件。
-   - Gherkin 語法規約為選用，不列入補收錄；由使用者以 `/agentic-engineering:workkit-select-preset` 收錄後才採用。
+   - Gherkin 語法規約為選用；`speckit-spec` 以 BDD 新增變更而專案未收錄時，詢問使用者是否引入，同意後才收錄，不引入時不停止。也可由使用者以 `/agentic-engineering:workkit-select-preset` 收錄。
 5. **讀取規約** : 收錄完成後，自專案的 `.claude/memory/` 讀取，不讀取插件內的預存。
 
 ### 記憶
