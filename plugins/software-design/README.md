@@ -9,7 +9,7 @@
 + **記憶初始化** : [`workkit-init-memory`](skills/workkit-init-memory/README.md)，詢問專案採用的做法，取得對應的指南與其依據的憲章、知識。
 + **名詞字典** : [`speckit-glossary`](skills/speckit-glossary/README.md)，生成或更新專案共用的 `glossary.md`。
 + **需求規格** : [`speckit-spec`](skills/speckit-spec/README.md)，新增或修訂單次變更的 `NNN/spec.md` 與驗收情境的 `.feature` 檔。
-+ **規格釐清與定稿** : [`speckit-spec-clarify`](skills/speckit-spec-clarify/README.md)，於對話中逐題釐清問題、逐章節確認內容，並修改 `spec.md`，由草稿成為已確認。
++ **規格釐清與定稿** : [`speckit-spec-clarify`](skills/speckit-spec-clarify/README.md)，於對話中逐題釐清問題、確認章節，並修改 `spec.md`，由草稿成為已確認。
 
 ### 使用順序
 
