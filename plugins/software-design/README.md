@@ -137,8 +137,8 @@ flowchart TD
 
 + **字典** : 其他技能發現新名詞時只列出，由 `speckit-glossary` 寫入。
 + **規格** : `spec.md` 由兩項技能依序處理，已封存者皆不修改：
-  - `speckit-spec` 依據指南詮釋需求，新增 `spec.md`，或修訂尚未併入主線的 `spec.md`；產出一律為草稿，問題寫入同目錄的 `questions.md`。
-  - `speckit-spec-clarify` 與使用者逐步確認草稿，修改 `spec.md` 並定稿；不新增使用者故事或擴大範圍，需要時退回 `speckit-spec`。
+  - `speckit-spec` 依據指南詮釋需求，新增 `spec.md`，或修訂尚未併入主線的 `spec.md`；產出一律為草稿，並以流程圖與關卡表整理負責者與處理方式，缺口與其餘問題寫入同目錄的 `questions.md`。
+  - `speckit-spec-clarify` 先與使用者確認流程，再釐清其餘問題與確認章節，修改 `spec.md` 並定稿；不新增使用者故事或擴大範圍，需要時退回 `speckit-spec`。
   - `questions.md` 為工作檔，不是下游文件的依據。
 + **架構** : 決定有哪些模組與契約。`adr` 只在有決策時新增，`arch-overview.md` 只在有兩個以上的子系統時更動。
 + **模組** : 不自行增加模組，依下列狀況處理：
