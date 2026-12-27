@@ -7,6 +7,8 @@
 ### 技能一覽
 
 + **記憶初始化** : [`workkit-init-memory`](skills/workkit-init-memory/README.md)，詢問專案採用的做法，取得對應的指南與其依據的憲章、知識。
++ **名詞字典** : [`speckit-glossary`](skills/speckit-glossary/README.md)，生成或更新專案共用的 `glossary.md`。
++ **需求規格** : [`speckit-spec`](skills/speckit-spec/README.md)，新增或修訂單次變更的 `NNN/spec.md` 與驗收情境的 `.feature` 檔。
 
 ### 使用順序
 
@@ -23,6 +25,7 @@
 |---|---|---|
 | `glossary.md` | 專案共用的名詞，包含與系統互動的人員角色與外部系統 | 一個專案一份 |
 | `NNN/spec.md` | 單次變更的需求 : 使用者故事、業務規則、功能需求、量化指標與驗收情境 | 一次變更一份 |
+| `NNN/US-<編號>.feature`、`NNN/NFR-<編號>.feature` | 以 Gherkin 撰寫的驗收情境 | 選用；一個使用者故事或量化指標一份 |
 | `arch-overview.md` | 子系統清單、彼此的關係、共用的決策與各子系統文件的路徑 | 有兩個以上的子系統時，一個系統一份 |
 | `arch-spec.md` | 子系統目前的架構 : 技術選型、部署單元、模組、資料所有權與外部呼叫 | 一個子系統一份 |
 | `adr/NNNN-<決策名稱>.md` | 單一決策的背景、做法、理由與後果 | 一項決策一份 |
@@ -36,6 +39,7 @@
 | `tasks.md` | 依使用者故事拆解的工作項 | 一次變更一份 |
 
 + **副檔名** : Markdown 格式的文件一律標示 `.md`；`api-spec` 與 `event-spec` 不是 Markdown 格式，為文件代號，實際檔名依採用的標準決定，例如 OpenAPI 的 `.yaml`、gRPC 的 `.proto`。
++ **驗收情境** : 採用 Agile BDD 且專案已收錄 Gherkin 語法規約時，另存為 `spec.md` 同目錄的 `.feature` 檔，`spec.md` 以情境關聯表列出識別碼、類別、業務規則與檔案；其餘情況寫在 `spec.md`。`.feature` 檔為 `spec.md` 的一部分，一併修訂與封存；需要情境內容的下游文件，經由關聯表讀取。
 + **子系統** : 能獨立部署、擁有自己的資料，並只透過契約與其他部分溝通的單位。前端與後端使用不同技術，不構成拆分子系統的理由。
 
 ### 文件關係
@@ -117,12 +121,12 @@ flowchart TD
 
 ### 技能分工
 
-文件生成技能依上下游切分，每項技能只寫入自己負責的文件。下列技能為規劃中的分工，尚未提供：
+文件生成技能依上下游切分，每項技能只寫入自己負責的文件。目前已提供 `speckit-glossary` 與 `speckit-spec`，其餘為規劃中的分工：
 
 | 順序 | 技能 | 指定單位 | 主要依據 | 產出 |
 |---|---|---|---|---|
 | 1 | `speckit-glossary` | 專案 | 訪談內容、其他技能列出的新名詞 | `glossary.md` |
-| 2 | `speckit-spec` | 一次變更 | 需求描述、`glossary.md` | `NNN/spec.md` |
+| 2 | `speckit-spec` | 一次變更 | 需求描述、`glossary.md` | `NNN/spec.md`，以及選用的 `.feature` 檔 |
 | 3 | `speckit-architecture` | 一次變更 | `spec.md`、既有的架構文件 | `arch-spec.md`、`arch-overview.md`、`adr`、`contracts.md` |
 | 4 | `speckit-module` | 模組 | `spec.md`、`arch-spec.md`、既有的 `micro-spec.md` | `micro-spec.md` |
 | 5 | `speckit-contract` | 子系統與契約階段 | `contracts.md`、`micro-spec.md` | `contracts.md` 列出的契約 |
@@ -161,7 +165,7 @@ flowchart TD
 
 | 產出文件 | 指南 | 規約 |
 |---|---|---|
-| `NNN/spec.md` | 需求指南 | 規格書規約；驗收情境另存為 `.feature` 檔時，加上 Gherkin 語法規約 |
+| `NNN/spec.md` | 需求指南 | 規格書規約；採用 Agile BDD 且專案已收錄 Gherkin 語法規約時，加上該規約並另存 `.feature` 檔 |
 | `arch-spec.md` | 架構指南 | 軟體架構藍圖規約 |
 | `arch-overview.md` | 架構指南 | 架構總覽規約 |
 | `adr` | 架構指南 | ADR 範本規約，MADR 或 Nygard 擇一 |
@@ -195,6 +199,7 @@ flowchart TD
 4. **補收錄** : 規約不存在時，叫用 `/agentic-engineering:workkit-select-preset` 以 `只補缺少` 模式收錄所需的規約，不更新其他已收錄的文獻；由該技能取得使用者的確認。
    - 沒有該規約的預存 → 停止，並提示以 `/agentic-engineering:wf-convention` 生成。
    - 使用者取消 → 停止，不產出文件。
+   - Gherkin 語法規約為選用，不列入補收錄；由使用者以 `/agentic-engineering:workkit-select-preset` 收錄後才採用。
 5. **讀取規約** : 收錄完成後，自專案的 `.claude/memory/` 讀取，不讀取插件內的預存。
 
 ### 記憶
