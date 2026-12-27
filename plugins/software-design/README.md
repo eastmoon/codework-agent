@@ -192,12 +192,10 @@ flowchart TD
 1. **確認指南** : 產出文件需要指南而專案沒有時，停止並提示執行 `/software-design:workkit-init-memory`；不得以收錄規約的方式帶入指南。沒有對應指南的產出文件略過此步驟。
 2. **決定規約** : 依專案已有的指南與上表，列出所需的規約。有多份可選時，依 `arch-spec.md` 決定；仍無法決定時，詢問使用者。
 3. **檢查專案** : 規約已存在於 `.claude/memory/convention/` 時，直接使用。
-4. **補收錄** : 規約不存在時，叫用 `/agentic-engineering:workkit-select-preset` 收錄所需的規約，由該技能取得使用者的確認。
+4. **補收錄** : 規約不存在時，叫用 `/agentic-engineering:workkit-select-preset` 以 `只補缺少` 模式收錄所需的規約，不更新其他已收錄的文獻；由該技能取得使用者的確認。
    - 沒有該規約的預存 → 停止，並提示以 `/agentic-engineering:wf-convention` 生成。
    - 使用者取消 → 停止，不產出文件。
 5. **讀取規約** : 收錄完成後，自專案的 `.claude/memory/` 讀取，不讀取插件內的預存。
-
-+ **待調整** : `workkit-select-preset` 目前收錄指定的預存時，會一併更新已收錄且有新版本的其他文獻。補收錄應只新增缺少的規約，須先為該技能增加只補缺少的模式，再實作文件生成技能。
 
 ### 記憶
 
