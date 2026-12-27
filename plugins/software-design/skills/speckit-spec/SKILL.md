@@ -101,12 +101,13 @@ $ARGUMENTS
 + 指南 : <指南識別>
 ```
 
-**釐清與定稿**
+**釐清與定稿** : **驗證人** 為選填，為執行審查者的姓名；保留 `<執行審查者的姓名>` 供使用者填寫，未填寫亦可執行
 
 ```
 /software-design:speckit-spec-clarify
 + 變更目錄 : {{SPEC_DOCUMENT_FOLDER}}
 + 名詞字典 : {{SPEC_GLOSSARY_PATH}}
++ 驗證人 : <執行審查者的姓名>
 ```
 
 **生成規約** : 執行前須於 `.claude/memory/definition/convention.md` 填寫規約的描述

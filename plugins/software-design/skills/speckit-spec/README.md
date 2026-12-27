@@ -111,6 +111,7 @@
 /software-design:speckit-spec-clarify
 + 變更目錄 : docs/001
 + 名詞字典 : docs/glossary.md
++ 驗證人 : 王小明
 ```
 
 已收錄 Gherkin 語法規約時的產出：
