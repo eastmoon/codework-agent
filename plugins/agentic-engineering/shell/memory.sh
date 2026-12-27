@@ -9,7 +9,9 @@
 #        memory.sh seed "<專案目錄>" <識別> "<目標路徑>"
 #        memory.sh recorded "<專案目錄>"
 #        memory.sh plan "<專案目錄>" [<識別>...]
+#        memory.sh plan "<專案目錄>" --missing-only <識別>...
 #        memory.sh apply "<專案目錄>" [<識別>...] [--overwrite <識別>]... [--keep <識別>]...
+#        memory.sh apply "<專案目錄>" --missing-only <識別>...
 #
 #   識別       : `<種類>/<代號>`，例如 constitution/clean-code-and-readability；代號於同一種類內唯一，
 #                不同種類可使用相同代號；識別即 catalog 檔案欄去除 .md
@@ -35,11 +37,17 @@
 #     + retired    : 收錄紀錄中的識別已不在預存目錄 → 保留專案檔案，不再更新
 #     + definition : 第二欄為種類，第三欄為指定的識別與其依賴所屬的記憶定義狀態 :
 #                    ready ( 可勾選 )、missing ( 定義不存在 )、no-list ( 定義沒有預存勾選區塊 )
+#     + exists     : 僅於 --missing-only : 專案已有此檔案且內容與預存不同 → 不變更
 #   apply      : 重新分析後執行 create 與 update，更新收錄紀錄，並於記憶定義勾選指定的識別與其依賴；逐行列印結果
 #     + --overwrite : 以預存覆寫該識別的專案檔案，不論動作為何
 #     + --keep      : 保留該識別的專案檔案，並視為已檢視目前的預存；預存再次變更前不再詢問
 #     + conflict 未指定處理時不修改檔案與紀錄，列印為 pending
 #     + 定義的勾選清單缺少該項目時補上；僅由收錄紀錄帶入的識別不變更定義；定義為 missing 或 no-list 時不修改
+#
+#   --missing-only : 用於 plan 與 apply，只新增專案缺少的檔案；須指定識別，不可與 --overwrite、--keep 並用
+#     + 對象僅為指定的識別與其依賴，不納入收錄紀錄中的其他識別
+#     + 專案已有的檔案不比對修改狀態，一律不變更，亦不更新其收錄紀錄；動作只有 create、skip、exists 與 definition
+#     + 記憶定義僅檢查並勾選本次新增的識別
 #
 # 收錄紀錄 : 專案的 .claude/memory/preset.tsv，每行以 Tab 分隔 : 識別、版本、預存內容的 SHA-256；
 #            應隨專案納入版本控制。雜湊計算忽略 CR，換行格式不同不視為修改。
@@ -58,7 +66,9 @@ readonly USAGE='用法 : memory.sh list [constitution|guideline|convention|knowl
        memory.sh seed "<專案目錄>" <識別> "<目標路徑>"
        memory.sh recorded "<專案目錄>"
        memory.sh plan "<專案目錄>" [<識別>...]
+       memory.sh plan "<專案目錄>" --missing-only <識別>...
        memory.sh apply "<專案目錄>" [<識別>...] [--overwrite <識別>]... [--keep <識別>]...
+       memory.sh apply "<專案目錄>" --missing-only <識別>...
        識別 : <種類>/<代號>，例如 constitution/clean-code-and-readability'
 readonly CODE_PATTERN='[a-z0-9]+(-[a-z0-9]+)*'
 readonly REF_PATTERN="^(constitution|guideline|convention|knowledge)/$CODE_PATTERN\$"
@@ -402,17 +412,22 @@ p_current=()
 retired=()
 # 指定的識別與其依賴的數量，位於 p_refs 的前段；其後為僅由收錄紀錄帶入者
 explicit=0
+# 1 : 只新增專案缺少的檔案，不納入收錄紀錄中的其他識別
+missing_only=0
 
 build_plan() {
   local ref i files=() presets currents action preset_hash preset_version
+  [ "$missing_only" -eq 0 ] || [ $# -gt 0 ] || usage_error "--missing-only 須指定識別。"
   for ref in "$@"; do
     require_index "$ref"
     visit "$ref"
   done
   explicit=${#p_refs[@]}
-  for ref in "${rec_refs[@]+"${rec_refs[@]}"}"; do
-    if index_of "$ref"; then visit "$ref"; else retired+=("$ref"); fi
-  done
+  if [ "$missing_only" -eq 0 ]; then
+    for ref in "${rec_refs[@]+"${rec_refs[@]}"}"; do
+      if index_of "$ref"; then visit "$ref"; else retired+=("$ref"); fi
+    done
+  fi
   [ ${#p_refs[@]} -gt 0 ] || { [ ${#retired[@]} -gt 0 ] && return 0; usage_error "未指定識別，且專案尚無收錄紀錄。"; }
 
   for ref in "${p_refs[@]}"; do
@@ -433,6 +448,8 @@ build_plan() {
       action=create
     elif [ "$found_hash" = "$preset_hash" ]; then
       action=skip
+    elif [ "$missing_only" -eq 1 ]; then
+      action=exists
     elif ! record_index "$ref"; then
       action=conflict
     elif [ "${rec_hashes[$REPLY]}" = "$preset_hash" ]; then
@@ -451,12 +468,17 @@ build_plan() {
   done
 }
 
-# 指定的識別與其依賴所屬的種類，依勾選的先後
+# 索引 $1 的識別是否須勾選 : --missing-only 時僅限本次新增者
+to_mark() {
+  [ "$missing_only" -eq 0 ] || [ "${p_actions[$1]}" = create ]
+}
+
+# 須勾選的識別所屬的種類，依勾選的先後
 explicit_kinds() {
   local kind i
   for kind in constitution knowledge guideline convention; do
     for ((i = 0; i < explicit; i++)); do
-      [ "${p_refs[$i]%%/*}" = "$kind" ] && { printf '%s\n' "$kind"; break; }
+      [ "${p_refs[$i]%%/*}" = "$kind" ] && to_mark "$i" && { printf '%s\n' "$kind"; break; }
     done
   done
 }
@@ -602,8 +624,15 @@ do_recorded() {
 }
 
 do_plan() {
-  local i
-  build_plan "$@"
+  local i list=()
+  for i in "$@"; do
+    case "$i" in
+      --missing-only) missing_only=1 ;;
+      --*) usage_error "不支援的選項：$i" ;;
+      *) list+=("$i") ;;
+    esac
+  done
+  build_plan "${list[@]+"${list[@]}"}"
   for i in "${!p_refs[@]}"; do
     printf '%s\t%s\t%s\t%s\t%s\n' "${p_actions[$i]}" "${p_refs[$i]}" "${names[${p_index[$i]}]}" "${p_versions[$i]}" "${p_current[$i]}"
   done
@@ -617,7 +646,7 @@ do_plan() {
 }
 
 do_apply() {
-  local list=() overwrite=" " keep=" " ref i action target verb kind items index domain
+  local list=() overwrite=" " keep=" " ref i action target verb kind items index domain changed=0
   while [ $# -gt 0 ]; do
     case "$1" in
       --overwrite|--keep)
@@ -626,10 +655,12 @@ do_apply() {
         if [ "$1" = "--keep" ]; then keep="$keep$2 "; else overwrite="$overwrite$2 "; fi
         shift 2
         ;;
+      --missing-only) missing_only=1; shift ;;
       --*) usage_error "不支援的選項：$1" ;;
       *) list+=("$1"); shift ;;
     esac
   done
+  [ "$missing_only" -eq 0 ] || [ "$overwrite$keep" = "  " ] || usage_error "--missing-only 不可與 --overwrite、--keep 並用。"
   build_plan "${list[@]+"${list[@]}"}"
   for ref in $overwrite $keep; do
     case "$visited" in *" $ref "*) ;; *) usage_error "識別不在執行計畫中：$ref" ;; esac
@@ -640,6 +671,10 @@ do_apply() {
     ref="${p_refs[$i]}"
     action="${p_actions[$i]}"
     target="$TARGET_DIR/$ref.md"
+    if [ "$missing_only" -eq 1 ] && [ "$action" != create ]; then
+      printf '%s: %s\n' "$([ "$action" = skip ] && echo skipped || echo exists)" "$target"
+      continue
+    fi
     case "$action" in
       skip|create) ;;
       *)
@@ -663,19 +698,24 @@ do_apply() {
         ;;
     esac
     set_record "$ref" "${p_versions[$i]}" "${p_hashes[$i]}"
+    changed=1
     printf '%s: %s ( 預存 v%s )\n' "$verb" "$target" "${p_versions[$i]}"
   done
   for ref in "${retired[@]+"${retired[@]}"}"; do
     printf 'retired: %s/%s.md\n' "$TARGET_DIR" "$ref"
   done
-  [ ${#rec_refs[@]} -eq 0 ] || save_record
+  if [ "$missing_only" -eq 1 ]; then
+    [ "$changed" -eq 0 ] || save_record
+  else
+    [ ${#rec_refs[@]} -eq 0 ] || save_record
+  fi
 
-  # 勾選指定的識別與其依賴
+  # 勾選指定的識別與其依賴；--missing-only 時僅限本次新增者
   for kind in $(explicit_kinds); do
     items=""
     for ((i = 0; i < explicit; i++)); do
       index="${p_index[$i]}"
-      [ "${kinds[$index]}" = "$kind" ] || continue
+      [ "${kinds[$index]}" = "$kind" ] && to_mark "$i" || continue
       domain="${domains[$index]}"
       [ "$domain" = "$NO_DOMAIN" ] && domain="$UNCLASSIFIED"
       items="$items${codes[$index]}$TAB$domain$TAB${names[$index]}"$'\n'

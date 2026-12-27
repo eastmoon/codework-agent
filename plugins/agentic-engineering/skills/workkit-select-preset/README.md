@@ -5,6 +5,7 @@
 ```markdown
 /agentic-engineering:workkit-select-preset
 + 預存 : [選填，識別、代號或名稱，以 , 分隔]
++ 模式 : [選填，只補缺少]
 ```
 
 技能使用注意事項：
@@ -14,6 +15,7 @@
   - 指定時：收錄指定的預存與其依據，並一併更新已收錄的預存。
   - 為空且已有收錄紀錄時：僅更新已收錄的預存。
   - 為空且沒有收錄紀錄時：列出可用的指南供選擇。
++ **模式** 為選填；指定 `只補缺少` 時，只新增指定的預存與其依據中專案沒有的檔案，不更新已收錄的預存，也不變更專案已有的檔案。此模式須指定 **預存**，適合其他技能於執行中補收錄文獻。
 + 代號於不同種類可重複；重複時以識別 `<種類>/<代號>` 指定，例如 `constitution/layout`。可用的預存見 [`memory/catalog.md`](../../memory/catalog.md)。
 + 執行前列出各文獻的動作與版本，經確認後才寫入。
 + 可由其他插件的技能叫用，例如 `software-design` 的 `workkit-init-memory`；叫用時以識別指定預存。
@@ -54,6 +56,14 @@
 ```
 /agentic-engineering:workkit-select-preset
 + 預存 : guideline/restful-api-design, guideline/python-programming-paradigms-standard
+```
+
+只補上缺少的規約，不更新其他文獻：
+
+```
+/agentic-engineering:workkit-select-preset
++ 預存 : convention/specification-requirements-agile-bdd
++ 模式 : 只補缺少
 ```
 
 更新插件後，更新已收錄的預存：
