@@ -21,12 +21,12 @@ $ARGUMENTS
   - 若 {{CLARIFY_FOLDER}} 為空 → 停止進程 → 列印 `⛔ 變更目錄未被指定。`
   - 若最後一層目錄的名稱不是三位數字 → 停止進程 → 列印 `⛔ 變更目錄須為 <目錄>/NNN，NNN 為三位數字的變更編號。`
 + CLARIFY_SPEC_PATH : `{{CLARIFY_FOLDER}}/spec.md`
-  - 若檔案不存在 → 停止進程 → 列印 `⛔ 變更目錄中沒有 spec.md，請先執行 /software-design:speckit-spec。`
+  - 若檔案不存在 → 停止進程 → 列印 `⛔ 變更目錄中沒有 spec.md，請先產生草稿。` 與後續指令 **產生草稿**
 + CLARIFY_QUESTIONS_PATH : `{{CLARIFY_FOLDER}}/questions.md`
-  - 若檔案不存在 → 停止進程 → 列印 `⛔ 變更目錄中沒有 questions.md，請先執行 /software-design:speckit-spec。`
+  - 若檔案不存在 → 停止進程 → 列印 `⛔ 變更目錄中沒有 questions.md，請先產生草稿。` 與後續指令 **產生草稿**
 + CLARIFY_GLOSSARY_PATH : 為 {{ARGUMENTS}} 中的 **名詞字典** 路徑
   - 若 {{CLARIFY_GLOSSARY_PATH}} 為空 → 停止進程 → 列印 `⛔ 名詞字典未被指定。`
-  - 若檔案不存在 → 停止進程 → 列印 `⛔ 名詞字典不存在。`
+  - 若檔案不存在 → 停止進程 → 列印 `⛔ 名詞字典不存在，請先建立。` 與後續指令 **建立名詞字典**
 + CLARIFY_RULES_PATH : `${CLAUDE_SKILL_DIR}/rules.md`，技能內附的審查規則
 + CLARIFY_SKILL_NAME : `${CLAUDE_SKILL_DIR}` 的最後一層目錄名稱，轉為小寫，`a-z`、`0-9` 以外的字元改為 `-`，並去除首尾的 `-`
 + CLARIFY_CACHE_DIR : `${CLAUDE_PROJECT_DIR}/.claude/cache/{{CLARIFY_SKILL_NAME}}`，路徑分隔符號統一為 `/`
@@ -49,6 +49,69 @@ $ARGUMENTS
 | 需求分解 | `guideline/rfc-specification` | `convention/specification-requirements-rfc` |
 
   - 上表為識別，檔案路徑為 `{{CLARIFY_MEMORY_DIR}}/<識別>.md`。
+
+---
+
+## 後續指令
+
+步驟、輸入檢查或停止訊息提及 **後續指令** 的名稱時，依下列規則列印對應的完整指令，使用者可直接複製執行；停止時列印於 `⛔` 訊息之後：
+
++ 每個指令各以一個程式碼區塊列印，並以一句話說明用途；不自行叫用。
++ 變數換成本次的實際值；尚未取得的值與 `<說明>` 保留為 `<說明>`，並提醒使用者填寫後再執行。
++ 選填欄位沒有值時，刪除該行。
++ 同時列印多個指令時，依應執行的先後排列。
+
+**產生草稿**
+
+```
+/software-design:speckit-spec
++ 需求描述 : <本次變更的需求>
++ 名詞字典 : {{CLARIFY_GLOSSARY_PATH}}
++ 輸出文件 : {{CLARIFY_SPEC_PATH}}
+```
+
+**修訂規格** : **需求描述** 逐一列出使用者於對話中提出、超出本技能範圍的需求；沒有時填 `<要修改的內容>`
+
+```
+/software-design:speckit-spec
++ 需求描述 :
+  - <使用者提出的需求>
++ 名詞字典 : {{CLARIFY_GLOSSARY_PATH}}
++ 輸出文件 : {{CLARIFY_SPEC_PATH}}
+```
+
+**建立名詞字典**
+
+```
+/software-design:speckit-glossary
++ 訪談內容 : <名詞的意義、別名與分類>
++ 輸出文件 : {{CLARIFY_GLOSSARY_PATH}}
+```
+
+**收錄新名詞** : 每個名詞一列，填入使用者的答覆或 `spec.md` 中說明該名詞的原句；沒有說明時填 `<定義>`，不自行定義
+
+```
+/software-design:speckit-glossary
++ 新名詞 :
+  - <名詞> : <原句或定義>
++ 輸出文件 : {{CLARIFY_GLOSSARY_PATH}}
+```
+
+**收錄 Gherkin 規約**
+
+```
+/agentic-engineering:workkit-select-preset
++ 預存 : convention/specification-requirements-gherkin
++ 模式 : 只補缺少
+```
+
+**接續審查**
+
+```
+/software-design:speckit-spec-clarify
++ 變更目錄 : {{CLARIFY_FOLDER}}
++ 名詞字典 : {{CLARIFY_GLOSSARY_PATH}}
+```
 
 ---
 
@@ -78,15 +141,15 @@ $ARGUMENTS
 
 + 讀取 `{{CLARIFY_SPEC_PATH}}`，依文件資訊的狀態處理：
   - 草稿 → 繼續。
-  - 已確認 → 停止進程 → 列印 `⛔ spec.md 已確認；需要修改時，請以 /software-design:speckit-spec 修訂。`
+  - 已確認 → 停止進程 → 列印 `⛔ spec.md 已確認；需要修改時，請先修訂。` 與後續指令 **修訂規格**
   - 已封存 → 停止進程 → 列印 `⛔ spec.md 已封存，不得修改。`
   - 其他 → 停止進程 → 列印 `⛔ 無法辨識 spec.md 的狀態。`
 + 依 **做法對應** 讀取規約與指南；檔案超過單次讀取上限時分段讀取至檔案結尾。
   - 若第四個二級標題無法對應 → 停止進程 → 列印 `⛔ 無法辨識 spec.md 採用的做法。`
-  - 若任一檔案不存在 → 停止進程 → 列印 `⛔ 專案缺少需求指南或規格書規約，請先執行 /software-design:speckit-spec。`
+  - 若任一檔案不存在 → 停止進程 → 列印 `⛔ 專案缺少需求指南或規格書規約，請以產生草稿的技能補收錄。` 與後續指令 **修訂規格**
 + CLARIFY_FEATURES : `spec.md` 的情境關聯表列出的 `.feature` 檔，沒有關聯表時為空；不為空時：
   - 逐一讀取 `{{CLARIFY_FOLDER}}/<檔名>`；檔案不存在 → 停止進程 → 列印 `⛔ 情境關聯表列出的 .feature 檔不存在。`，並列出檔名。
-  - 讀取 `{{CLARIFY_MEMORY_DIR}}/convention/specification-requirements-gherkin.md`；檔案不存在 → 停止進程 → 列印 `⛔ 專案未收錄 Gherkin 語法規約，無法修改 .feature 檔。`
+  - 讀取 `{{CLARIFY_MEMORY_DIR}}/convention/specification-requirements-gherkin.md`；檔案不存在 → 停止進程 → 列印 `⛔ 專案未收錄 Gherkin 語法規約，無法修改 .feature 檔。` 與後續指令 **收錄 Gherkin 規約**
 + 讀取 `{{CLARIFY_QUESTIONS_PATH}}`、`{{CLARIFY_GLOSSARY_PATH}}` 與 `{{CLARIFY_RULES_PATH}}`。
   - 若 `questions.md` 沒有「確認前必答」與「可延後」二級標題 → 停止進程 → 列印 `⛔ questions.md 的格式無法辨識。`
 + CLARIFY_FILES : `spec.md`、`questions.md` 與 {{CLARIFY_FEATURES}}
@@ -214,8 +277,8 @@ $ARGUMENTS
 ### 7. 總結
 
 + 列印 `spec.md` 的狀態、本次修改的條目識別碼，以及 `{{CLARIFY_CHANGES_PATH}}` 的路徑
-+ 狀態為草稿時，列出定稿前須完成的項目：未答覆的必答問題、未確認的章節、`<待填 :` 欄位與未通過的檢核，並說明以相同的輸入重新執行可接續
++ 狀態為草稿時，列出定稿前須完成的項目：未答覆的必答問題、未確認的章節、`<待填 :` 欄位與未通過的檢核，說明可接續，並列印後續指令 **接續審查**；與其他後續指令同時列印時排在最後
 + 狀態為已確認時，列出保留的假設與其驗證人，並說明 `questions.md` 可由使用者刪除
-+ 若有名詞字典未收錄的名詞 → 逐一列出，並提示以 `/software-design:speckit-glossary` 的 **新名詞** 欄位收錄
-+ 若使用者提出超出本技能範圍的需求 → 逐一列出，並提示以 `/software-design:speckit-spec` 的 **需求描述** 欄位修訂
++ 若有名詞字典未收錄的名詞 → 逐一列出，並列印後續指令 **收錄新名詞**
++ 若使用者提出超出本技能範圍的需求 → 逐一列出，並列印後續指令 **修訂規格**
 + 輸出 `✅ 執行完畢`

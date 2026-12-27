@@ -32,7 +32,7 @@ $ARGUMENTS
   - SPEC_ROOT : 為 {{SPEC_DOCUMENT_FOLDER}} 的上層目錄，存放各次變更
 + SPEC_GLOSSARY_PATH : 為 {{ARGUMENTS}} 中的 **名詞字典** 路徑
   - 若 {{SPEC_GLOSSARY_PATH}} 為空 → 停止進程 → 列印 `⛔ 名詞字典未被指定。`
-  - 若檔案不存在 → 停止進程 → 列印 `⛔ 名詞字典不存在，請先執行 /software-design:speckit-glossary。`
+  - 若檔案不存在 → 停止進程 → 列印 `⛔ 名詞字典不存在，請先建立。` 與後續指令 **建立名詞字典**
 + SPEC_REQUIREMENT : 為 {{ARGUMENTS}} 中的 **需求描述**
 + SPEC_DESC_FILE : 為 {{ARGUMENTS}} 中的 **描述文件** 路徑
   - 若 {{SPEC_DESC_FILE}} 不為空且檔案不存在 → 停止進程 → 列印 `⛔ 描述文件不存在。`
@@ -43,7 +43,7 @@ $ARGUMENTS
 + [SPEC_DESC_FILE 檔案內的內容]
 + [SPEC_REQUIREMENT 的內容]
 ```
-  - 若 {{SPEC_REQUIREMENT}} 與 {{SPEC_DESC_FILE}} 皆為空 → 停止進程 → 列印 `⛔ 需求描述未被指定；釐清待確認清單時，請使用 /software-design:speckit-spec-clarify。`
+  - 若 {{SPEC_REQUIREMENT}} 與 {{SPEC_DESC_FILE}} 皆為空 → 停止進程 → 列印 `⛔ 需求描述未被指定。`；`{{SPEC_QUESTIONS_PATH}}` 存在時，另列印後續指令 **釐清與定稿**
 + SPEC_METHOD : 為 {{ARGUMENTS}} 中的 **做法** 代號，值為 `BDD`、`UC`、`RFC` 或空，不區分大小寫，後續步驟一律使用大寫
   - 若 {{SPEC_METHOD}} 不為空且不在上述範圍 → 停止進程 → 列印 `⛔ 做法不存在，可用的做法為 BDD ( User Story / BDD )、UC ( Use Case )、RFC ( RFC 規格書 )。`
   - 若 {{SPEC_METHOD}} 為空 → 於步驟 2 決定
@@ -65,6 +65,69 @@ $ARGUMENTS
 | RFC | RFC 規格書 | `guideline/rfc-specification` | `convention/specification-requirements-rfc` | 需求分解 |
 
   - 上表的指南與規約為識別，檔案路徑為 `{{SPEC_MEMORY_DIR}}/<識別>.md`。
+
+---
+
+## 後續指令
+
+步驟、輸入檢查或停止訊息提及 **後續指令** 的名稱時，依下列規則列印對應的完整指令，使用者可直接複製執行；停止時列印於 `⛔` 訊息之後：
+
++ 每個指令各以一個程式碼區塊列印，並以一句話說明用途；不自行叫用。
++ 變數換成本次的實際值；尚未取得的值與 `<說明>` 保留為 `<說明>`，並提醒使用者填寫後再執行。
++ 選填欄位沒有值時，刪除該行。
++ 同時列印多個指令時，依應執行的先後排列。
+
+**建立名詞字典**
+
+```
+/software-design:speckit-glossary
++ 訪談內容 : <名詞的意義、別名與分類>
++ 輸出文件 : {{SPEC_GLOSSARY_PATH}}
+```
+
+**收錄新名詞** : 每個名詞一列，填入 {{SPEC_DESC}} 中說明該名詞的原句；沒有說明時填 `<定義>`，不自行定義
+
+```
+/software-design:speckit-glossary
++ 新名詞 :
+  - <名詞> : <原句或定義>
++ 輸出文件 : {{SPEC_GLOSSARY_PATH}}
+```
+
+**選擇做法** : **指南** 為選填，值為 {{SPEC_METHOD}} 於 **做法對應** 的指南識別
+
+```
+/software-design:workkit-init-memory
++ 指南 : <指南識別>
+```
+
+**釐清與定稿**
+
+```
+/software-design:speckit-spec-clarify
++ 變更目錄 : {{SPEC_DOCUMENT_FOLDER}}
++ 名詞字典 : {{SPEC_GLOSSARY_PATH}}
+```
+
+**生成規約** : 執行前須於 `.claude/memory/definition/convention.md` 填寫規約的描述
+
+```
+/agentic-engineering:wf-convention
+```
+
+**更新規約** : 更新專案已收錄的全部預存，已修改的文獻會另行詢問
+
+```
+/agentic-engineering:workkit-select-preset
+```
+
+**收錄 Gherkin 規約**
+
+```
+/agentic-engineering:workkit-select-preset
++ 預存 : convention/specification-requirements-gherkin
++ 模式 : 只補缺少
+```
 
 ---
 
@@ -144,7 +207,7 @@ $ARGUMENTS
 + {{SPEC_MODE}} 為 **新增** 且 {{SPEC_METHOD}} 為空時，依專案已有的指南決定：
   - 一份 → 採用該指南的做法。
   - 兩份以上 → 詢問使用者本次變更採用的做法，選項以代號與名稱列出專案已有指南的做法；使用者未選擇 → 停止進程 → 列印 `⛔ 未選擇做法。`
-+ 若三份指南皆不存在，或 {{SPEC_METHOD}} 對應的指南不存在 → 停止進程 → 列印 `⛔ 專案未收錄需求指南，請先執行 /software-design:workkit-init-memory。`，{{SPEC_METHOD}} 不為空時註明其名稱。
++ 若三份指南皆不存在，或 {{SPEC_METHOD}} 對應的指南不存在 → 停止進程 → 列印 `⛔ 專案未收錄需求指南，請先選擇做法。` 與後續指令 **選擇做法**，{{SPEC_METHOD}} 不為空時註明其名稱。
   - 不得以收錄規約的方式帶入指南。
 
 ---
@@ -172,7 +235,7 @@ $ARGUMENTS
 + 叫用 **選用預存** 後，若規格書規約仍不存在，依原因處理：
   - 沒有 Gherkin 語法規約的預存而使該技能停止 → 只以 {{SPEC_CONVENTION_REF}} 再叫用一次，並依本項重新判定。
   - 該技能不存在或無法叫用 → 停止進程 → 列印 `⛔ 無法使用 agentic-engineering 的選用預存技能，請安裝或更新 agentic-engineering。`
-  - 沒有該規約的預存 → 停止進程 → 列印 `⛔ 沒有對應的規約預存，請以 /agentic-engineering:wf-convention 生成。`
+  - 沒有該規約的預存 → 停止進程 → 列印 `⛔ 沒有對應的規約預存，請先生成規約。` 與後續指令 **生成規約**
   - 使用者取消 → 停止進程 → 列印 `⛔ 使用者取消收錄規約，未產出文件。`
   - 其他原因 → 停止進程 → 列印 `⛔ 規約收錄失敗。`，並列出該技能回報的原因。
 + 規格書規約已存在 → 繼續執行本技能；**選用預存** 的完成或停止訊息不代表本技能結束。
@@ -314,15 +377,15 @@ $ARGUMENTS
   - 舊版為「已確認」而改回「草稿」時，說明須重新確認。
 + 列出新增、修改與移除的條目識別碼。
 + 列出 {{SPEC_REFERENCES}} 的路徑，以及本次收錄的規約。
-+ 若 {{SPEC_NEW_TERMS}} 不為空 → 逐一列出，並提示以 `/software-design:speckit-glossary` 的 **新名詞** 欄位收錄，未收錄前無法定稿。
++ 若 {{SPEC_NEW_TERMS}} 不為空 → 逐一列出，說明未收錄前無法定稿，並列印後續指令 **收錄新名詞**。
 + 依 {{SPEC_QUESTIONS}} 列出 {{SPEC_QUESTIONS_PATH}} 的「確認前必答」與「可延後」的題數；只列出必答問題的識別碼與問句。
-+ 提示以 `/software-design:speckit-spec-clarify` 指定 {{SPEC_DOCUMENT_FOLDER}} 為 **變更目錄**，逐步確認內容並定稿；不自行叫用。
++ 說明可逐題釐清並定稿，並列印後續指令 **釐清與定稿**。
 + 若保留了 `<待填 : 說明>` 的欄位 → 依章節列出數量。
 + 若 {{SPEC_FAILED}} 不為空 → 逐一列出未通過的檢核項目。
 + 若 {{SPEC_DESC}} 含有技術選型、模組劃分或契約的內容而未寫入 → 逐一列出，供撰寫架構文件時使用。
-+ {{SPEC_SCENARIO_MODE}} 為 **另存**，而規格書規約沒有另存的規定時 → 提示以 `/agentic-engineering:workkit-select-preset` 更新規約。
++ {{SPEC_SCENARIO_MODE}} 為 **另存**，而規格書規約沒有另存的規定時 → 說明規約的版本較舊，並列印後續指令 **更新規約**。
 + 列出 {{SPEC_SCENARIO_MODE}} 與寫入的 `.feature` 檔；修訂時搬移了情境的位置者一併說明。
 + 若 {{SPEC_UNUSED_FEATURES}} 不為空 → 逐一列出，說明情境已移除或移回 `spec.md`，請使用者刪除檔案。
-+ 若 {{SPEC_DESC}} 要求 `.feature` 檔，而 {{SPEC_SCENARIO_MODE}} 為 **內嵌** → 說明原因：做法不是 `BDD`，或 Gherkin 語法規約未完成收錄，後者可執行 `/agentic-engineering:workkit-select-preset` 並指定 `convention/specification-requirements-gherkin`。
++ 若 {{SPEC_DESC}} 要求 `.feature` 檔，而 {{SPEC_SCENARIO_MODE}} 為 **內嵌** → 說明原因：做法不是 `BDD`，或 Gherkin 語法規約未完成收錄，後者列印後續指令 **收錄 Gherkin 規約**。
 + 若 {{SPEC_MODE}} 為 **修訂** → 提醒使用者依序檢查引用本次變更的下游文件。
 + 輸出 `✅ 執行完畢`
