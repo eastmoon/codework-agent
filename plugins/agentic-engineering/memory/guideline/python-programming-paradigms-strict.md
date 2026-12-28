@@ -141,7 +141,7 @@ def print_current_status(order: Order) -> None:
   - `@runtime_checkable` 的 `isinstance()` 只檢查成員是否存在，不得視為已符合契約的證明。
 + SD-2.5 : 不應迫使客戶端依賴不需要的方法；應以多個角色專用的小型 `Protocol`（如 `OrderReader` 與 `OrderWriter`）取代一個通用介面。參數型別應選用足夠的最窄抽象，如 `collections.abc.Iterable`、`Mapping`，而非 `list`、`dict`。
 + SD-2.6 : 抽象的引入時機以 CW-3.4 優先（AR-3）。符合 CW-3.4 的觸發條件前，高階模組可直接依賴具體類別，不應僅為滿足本條目預先建立 `Protocol` 或 `ABC`；符合後，高階模組與低階模組皆應依賴抽象，`Protocol` 應定義於使用它的高階模組。不論是否已引入抽象，具體實作應經由 `__init__` 參數注入，不應於業務類別內建立具體的儲存或網路物件；建立與組裝集中於程式進入點。
-+ SD-2.10 : 功能複用應優先以物件組合達成，持有介面參考並委派行為。避免以 mixin 或多重繼承複用實作；多重繼承的方法解析順序（MRO）使實際執行的實作取決於整個繼承結構。繼承用於表達子型別關係，如領域例外的階層。
++ SD-2.10 : 功能複用應優先以物件組合達成，持有介面參考並委派行為；介面參考的引入時機同 SD-2.6，以 CW-3.4 優先（AR-3），符合觸發條件前可持有具體類別的實例。避免以 mixin 或多重繼承複用實作；多重繼承的方法解析順序（MRO）使實際執行的實作取決於整個繼承結構。繼承用於表達子型別關係，如領域例外的階層。
 + SD-2.11 : 每個單元應僅與直接朋友對話，避免 `order.customer.address.country.code` 這類連續穿越物件的存取；應由直接朋友提供表達意圖的方法。
 
 **共用條目** : CW-2.1、CW-2.2、CW-2.3、CW-2.4、SD-2.1，見「命令式」。
@@ -1622,5 +1622,6 @@ def render_receipt(receipt: Receipt, sections: ReceiptSections) -> str:
   - 1.0.0 : 初版，收錄嚴謹等級的範式、通用寫法與設計模式條目。
   - 1.0.1 : 澄清等級的選用以一次產出為單位，專案可存放多個等級；條目與要求不變。
   - 1.1.0 : 次要版本，語言版本由 Python 3.10 改為 3.11；補充 `asyncio.TaskGroup`、`asyncio.timeout()`、例外群組與 `except*`、`add_note()`、`tomllib`、`enum.StrEnum`、`typing.assert_never()`、`typing.Self` 與 `typing.LiteralString` 的寫法，響應式範例改用 `TaskGroup`，範例補上說明 `None` 與例外的 docstring，Adapter 範例補上例外轉換；SD-2.4 補上不得以 `async def` 覆寫 `def` 方法。條目、強度與不採用範圍不變，故不列為主要版本；範例不再相容於 3.10。
+  - 1.2.0 : 次要版本，AR-3 依憲章納入 SD-2.10，補上介面參考的引入時機；優先採用組合的要求不變。
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-23
+**Version**: 1.2.0 | **Ratified**: 2026-12-22 | **Last Amended**: 2026-12-28
