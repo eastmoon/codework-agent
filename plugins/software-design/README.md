@@ -106,6 +106,14 @@ flowchart TD
 
 `arch-spec.md` 描述系統的設計；`/agentic-engineering:workkit-generate-architecture` 產出的架構記憶記錄單一程式庫的目錄、執行環境與指令，兩者不互相取代。一個程式庫可實作一個或多個部署單元。
 
+### 文件位置
+
+| 目錄 | 內容 | 預設 |
+|---|---|---|
+| 需求目錄 | `spec.md`、`questions.md` 與 `.feature` 檔；一次變更一個，名稱為三位數字的變更編號 | 沒有預設，例如 `docs/001` |
+| 架構目錄 | `arch-overview.md`、`arch-questions.md`，以及各子系統的目錄 | `docs/arch` |
+| `adr` | 決策記錄，與架構目錄同層 | `docs/adr` |
+
 ### 變更原則
 
 需求增加時，`spec.md` 逐次新增，其他文件更新同一份，使目前的狀態只需讀取一處：
@@ -156,7 +164,7 @@ flowchart TD
 | 1 | `speckit-glossary` | 專案 | 訪談內容、其他技能列出的新名詞 | `glossary.md` |
 | 2 | `speckit-spec` | 一次變更 | 需求描述、`glossary.md` | `NNN/spec.md` 草稿、`questions.md`，以及選用的 `.feature` 檔 |
 | 規格確認前 | `speckit-spec-clarify` | 一次變更 | `questions.md`、使用者的確認、規格書規約 | 已確認的 `NNN/spec.md`，以及同步更新的 `.feature` 檔 |
-| 3，或先於 2 | `speckit-architecture` | 一次變更；沒有需求時為架構目錄 | 已確認的 `spec.md` 或架構描述、既有的架構文件 | `arch-overview.md`、`arch-spec.md`、`adr`、`contracts.md` 草稿，以及 `arch-questions.md` |
+| 3，或先於 2 | `speckit-architecture` | 架構目錄，可包含多次變更的需求 | 一份以上已確認的 `spec.md` 或架構描述、既有的架構文件 | `arch-overview.md`、`arch-spec.md`、`adr`、`contracts.md` 草稿，以及 `arch-questions.md` |
 | 架構定稿前 | `speckit-architecture-clarify` | 同上 | `arch-questions.md`、使用者的確認、架構規約 | 定稿的 `arch-overview.md`、`arch-spec.md`、`adr`、`contracts.md` |
 | 4 | `speckit-module` | 模組 | `spec.md`、`arch-spec.md`、既有的 `micro-spec.md` | `micro-spec.md` |
 | 5 | `speckit-contract` | 子系統與契約階段 | `contracts.md`、`micro-spec.md` | `contracts.md` 列出的契約 |
@@ -169,7 +177,7 @@ flowchart TD
   - `speckit-spec-clarify` 先與使用者確認流程，再釐清其餘問題與確認章節，修改 `spec.md` 並定稿；不新增使用者故事或擴大範圍，需要時退回 `speckit-spec`。
   - `questions.md` 為工作檔，不是下游文件的依據。
 + **架構** : 決定系統的邊界，以及有哪些模組與契約。`adr` 只在有決策時新增，`arch-overview.md` 只在系統範圍、外部互動、子系統或其關係改變時更動；沒有需求時不新增 `arch-spec.md` 與 `contracts.md`。架構文件由兩項技能依序處理：
-  - `speckit-architecture` 依據指南詮釋架構，產出一律為草稿；先比對需求是否超出架構的規劃，再以流程圖與關卡表整理各模組、子系統與外部系統的職責及失敗處理，範圍比對、缺口、設計提案與其餘問題寫入 `arch-questions.md`；該檔位於變更目錄，沒有變更目錄時位於架構目錄。
+  - `speckit-architecture` 依據指南詮釋架構，產出一律為草稿；先比對需求是否超出架構的規劃，再以流程圖與關卡表整理各模組、子系統與外部系統的職責及失敗處理，範圍比對、缺口、設計提案與其餘問題寫入架構目錄的 `arch-questions.md`，並記錄本次的需求來源。
   - `speckit-architecture-clarify` 先與使用者確認需求範圍與流程，再釐清其餘問題、確認設計提案與章節，修改架構文件並定稿；不改變需求，也不新增、合併或拆分子系統，需要時退回 `speckit-spec` 或 `speckit-architecture`。
   - 定稿時 `arch-spec.md` 與 `arch-overview.md` 為已凍結，`adr` 為已接受，`contracts.md` 記錄架構階段的確認者；各契約的狀態由後續階段更新。
   - `arch-questions.md` 為工作檔，不是下游文件的依據；仍有待確認的架構假設時保留。

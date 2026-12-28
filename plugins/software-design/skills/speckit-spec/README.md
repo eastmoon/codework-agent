@@ -116,7 +116,7 @@
 
 ```
 /software-design:speckit-spec-clarify
-+ 變更目錄 : docs/001
++ 需求目錄 : docs/001
 + 名詞字典 : docs/glossary.md
 + 驗證人 : 王小明
 ```

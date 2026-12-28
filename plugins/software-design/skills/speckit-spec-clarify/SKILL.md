@@ -17,13 +17,13 @@ $ARGUMENTS
   - 去除前後空白，以及包住路徑的反引號或引號
   - 路徑分隔符號統一為 `/`，並去除開頭的 `./`
   - 若為 `${CLAUDE_PROJECT_DIR}` 內的絕對路徑 → 轉為相對於該目錄的路徑
-+ CLARIFY_FOLDER : 為 {{ARGUMENTS}} 中的 **變更目錄** 路徑，格式為 `<目錄>/NNN`，並去除結尾的 `/`
-  - 若 {{CLARIFY_FOLDER}} 為空 → 停止進程 → 列印 `⛔ 變更目錄未被指定。`
-  - 若最後一層目錄的名稱不是三位數字 → 停止進程 → 列印 `⛔ 變更目錄須為 <目錄>/NNN，NNN 為三位數字的變更編號。`
++ CLARIFY_FOLDER : 為 {{ARGUMENTS}} 中的 **需求目錄** 路徑，格式為 `<目錄>/NNN`，並去除結尾的 `/`
+  - 若 {{CLARIFY_FOLDER}} 為空 → 停止進程 → 列印 `⛔ 需求目錄未被指定。`
+  - 若最後一層目錄的名稱不是三位數字 → 停止進程 → 列印 `⛔ 需求目錄須為 <目錄>/NNN，NNN 為三位數字的變更編號。`
 + CLARIFY_SPEC_PATH : `{{CLARIFY_FOLDER}}/spec.md`
-  - 若檔案不存在 → 停止進程 → 列印 `⛔ 變更目錄中沒有 spec.md，請先產生草稿。` 與後續指令 **產生草稿**
+  - 若檔案不存在 → 停止進程 → 列印 `⛔ 需求目錄中沒有 spec.md，請先產生草稿。` 與後續指令 **產生草稿**
 + CLARIFY_QUESTIONS_PATH : `{{CLARIFY_FOLDER}}/questions.md`
-  - 若檔案不存在 → 停止進程 → 列印 `⛔ 變更目錄中沒有 questions.md，請先產生草稿。` 與後續指令 **產生草稿**
+  - 若檔案不存在 → 停止進程 → 列印 `⛔ 需求目錄中沒有 questions.md，請先產生草稿。` 與後續指令 **產生草稿**
 + CLARIFY_GLOSSARY_PATH : 為 {{ARGUMENTS}} 中的 **名詞字典** 路徑
   - 若 {{CLARIFY_GLOSSARY_PATH}} 為空 → 停止進程 → 列印 `⛔ 名詞字典未被指定。`
   - 若檔案不存在 → 停止進程 → 列印 `⛔ 名詞字典不存在，請先建立。` 與後續指令 **建立名詞字典**
@@ -113,7 +113,7 @@ $ARGUMENTS
 
 ```
 /software-design:speckit-spec-clarify
-+ 變更目錄 : {{CLARIFY_FOLDER}}
++ 需求目錄 : {{CLARIFY_FOLDER}}
 + 名詞字典 : {{CLARIFY_GLOSSARY_PATH}}
 + 驗證人 : {{CLARIFY_VERIFIER}}
 ```

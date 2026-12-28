@@ -1,45 +1,51 @@
 ## 系統架構
 
-使用 `/software-design:speckit-architecture`，依據已確認的 `spec.md` 或架構描述，以及 `glossary.md`、架構指南與規約詮釋架構，新增或更新 `arch-overview.md`、`arch-spec.md`、`adr` 與 `contracts.md` 草稿，並將待確認的問題列於 `arch-questions.md`；於 `spec.md` 定稿後規劃架構、尚無需求時先規劃架構，或需求不變而調整架構時使用。
+使用 `/software-design:speckit-architecture`，依據一份以上已確認的 `spec.md` 或架構描述，以及 `glossary.md`、架構指南與規約詮釋架構，新增或更新 `arch-overview.md`、`arch-spec.md`、`adr` 與 `contracts.md` 草稿，並將待確認的問題列於 `arch-questions.md`；於 `spec.md` 定稿後規劃架構、尚無需求時先規劃架構，或需求不變而調整架構時使用。
 
 ```markdown
 /software-design:speckit-architecture
-+ 變更目錄 : [指定檔案目錄]/[NNN]
++ 需求目錄 : [指定檔案目錄]/[NNN], [指定檔案目錄]/[NNN]
 + 名詞字典 : [指定檔案目錄]/glossary.md
-+ 架構目錄 : [存放架構文件的目錄]
++ 架構目錄 : [存放架構文件的目錄，預設為 docs/arch]
 + 架構描述 : [系統的型態與職責、外部系統與互動方式、已決定的技術選型、部署方式、既有系統與限制]
 ```
 
-架構是承載需求的基礎環境，定義系統的邊界與外部系統的互動方式；規劃可以大於目前的需求。依是否提供 **變更目錄**，有兩種起點：
+架構是承載需求的基礎環境，定義系統的邊界與外部系統的互動方式；規劃可以大於目前的需求。依是否提供 **需求目錄**，有兩種起點：
 
 | 起點 | 提供的資訊 | 適用 | 產出 |
 |---|---|---|---|
-| 需求 | **變更目錄**，選填 **架構描述** | 依已確認的 `spec.md` 規劃或擴充架構 | 由需求摘要架構概觀，再撰寫子系統內部的架構與契約清單 |
-| 架構描述 | **架構目錄** 與 **架構描述** | 尚無需求時先規劃架構；或需求不變，只更換產品、調整部署等 | `arch-overview.md` 與 `adr`；已有的 `arch-spec.md` 與 `contracts.md` 只更新受影響的部分 |
+| 需求 | **需求目錄**，可為多個，選填 **架構描述** | 依已確認的 `spec.md` 規劃或擴充架構 | 由需求摘要架構概觀，再撰寫子系統內部的架構與契約清單 |
+| 架構描述 | **架構描述** | 尚無需求時先規劃架構；或需求不變，只更換產品、調整部署等 | `arch-overview.md` 與 `adr`；已有的 `arch-spec.md` 與 `contracts.md` 只更新受影響的部分 |
 
 產出為草稿；問題的釐清與定稿使用 `/software-design:speckit-architecture-clarify`。
 
 執行前須完成：
 
 1. 以 `/software-design:workkit-init-memory` 收錄架構指南；未收錄時技能會停止。
-2. 起點為需求時，以 `/software-design:speckit-spec-clarify` 將 `spec.md` 定稿；仍為草稿時技能會停止。`spec.md` 已封存而該次的架構尚未定稿時，仍可完成架構。
+2. 起點為需求時，以 `/software-design:speckit-spec-clarify` 將每份 `spec.md` 定稿；任一份仍為草稿時技能會停止。`spec.md` 已封存而該次的架構尚未定稿時，仍可完成架構。
 
 技能使用注意事項：
 
 + 此技能僅能由使用者以指令叫用，模型不會自行觸發。
 + 檔案路徑以專案根目錄開始的相對路徑表示，例如 `docs/001`；`./` 開頭、`\` 分隔或專案內的絕對路徑，會自動正規化成同一格式。
-+ **名詞字典** 為必要資訊不可為空；**變更目錄** 與 **架構描述** 至少提供一項，變更目錄的名稱須為三位數字的變更編號。
-+ **架構目錄** 於提供變更目錄時為選填，未提供時沿用前次的目錄，首次執行為變更目錄同層的 `spec/`；沒有變更目錄時為必要，待確認清單寫於架構目錄。以 `docs/001` 為例，產出如下：
++ **名詞字典** 為必要資訊不可為空；**需求目錄** 與 **架構描述** 至少提供一項。
++ **需求目錄** 為需求的來源，名稱須為三位數字的變更編號，並包含 `spec.md`：
+  - 多個目錄以 `,` 分隔或逐行列出，可位於不同的上層目錄，例如 `docs/web/001` 與 `docs/app/002`。
+  - 架構文件以 `<變更編號>/<識別碼>` 引用需求，例如 `001/FR-001`；同一次指定的變更編號重複時停止。技能不檢查先前規劃使用過的編號，請勿於不同的上層目錄重複使用同一編號。
+  - 依變更編號由小到大合併；需求互相牴觸而沒有說明取代關係時，列為問題，不以編號的先後決定。
++ **架構目錄** 為選填，未提供時為 `docs/arch`；架構文件位於其他目錄時須指定，否則會視為尚無架構。產出如下，`adr` 與架構目錄同層：
 
   ```
   docs/
   ├─ 001/
-  │  ├─ spec.md
-  │  └─ arch-questions.md
+  │  └─ spec.md
+  ├─ 002/
+  │  └─ spec.md
   ├─ adr/
   │  └─ 0001-primary-database.md
-  └─ spec/
+  └─ arch/
      ├─ arch-overview.md
+     ├─ arch-questions.md
      └─ expense-web/
         ├─ arch-spec.md
         └─ contracts.md
@@ -54,7 +60,7 @@
   | `arch-overview.md` | 每個系統一份，不論子系統的數量；系統範圍、外部互動、子系統或其關係改變時更新 |
   | `arch-spec.md`、`contracts.md` | 需求涉及的每個子系統各一份，既有者更新同一份；尚無需求時不新增 |
   | `adr` | 有決策時新增，一項決策一份；已接受的記錄不修改 |
-  | `arch-questions.md` | 每次產出，沒有問題時仍供定稿使用 |
+  | `arch-questions.md` | 每次產出，一個系統一份，位於架構目錄；記錄本次的需求來源，沒有問題時仍供定稿使用 |
 
 + 章節、欄位與識別碼依規約，本技能不另備樣板。專案沒有對應的規約時，會叫用 `/agentic-engineering:workkit-select-preset` 補收錄；沒有預存時停止，並列出須以 `/agentic-engineering:wf-convention` 生成的規約：
   - `specification-architecture-overview.md`
@@ -80,7 +86,8 @@
   - 登入或身分驗證只檢查失敗上限、解鎖、重設密碼與閒置登出是否有負責的模組；`spec.md` 缺少時，提示修訂需求。
 + 執行中只會詢問操作選擇：採用的部署形態指南、ADR 的格式，以及收錄規約的確認。
 + 缺少事實而無法提案的欄位保留 `<待填 : 說明，見 識別碼>`；技術選型的提案會建立狀態為 `proposed` 的 `adr`。
-+ 重新執行同一次變更時以既有草稿為基礎，已處理的問題不重問，已凍結的文件改回草稿。前一次的架構尚未定稿時停止。
++ 以相同的需求目錄重新執行時，以既有草稿為基礎，已處理的問題不重問，已凍結的文件改回草稿。
++ 前一次的架構尚未定稿時，可加入新的需求目錄，但須保留前次的全部來源；缺少任一來源時停止，避免草稿留有未確認的內容。
 + `spec.md` 於產生架構草稿後修訂時，須重新執行本技能；`arch-questions.md` 記錄了採用的 `spec.md` 日期，定稿時會核對。
 + 需求有缺漏時不在架構文件修補，於總結列出並提示修訂 `spec.md`。
 + 技能不刪除檔案，不修改 `spec.md` 與 `glossary.md`，也不建立契約與 `micro-spec.md`。
@@ -97,7 +104,6 @@
 ```
 /software-design:speckit-architecture
 + 名詞字典 : docs/glossary.md
-+ 架構目錄 : docs/spec
 + 架構描述 :
   - 以網站提供報銷申請與審核，部署於公司內部的一台主機。
   - 會計傳票由會計系統負責，本系統以 HTTP API 送出核准結果。
@@ -107,18 +113,18 @@
 
 ```
 /software-design:speckit-architecture
-+ 變更目錄 : docs/001
++ 需求目錄 : docs/001
 + 名詞字典 : docs/glossary.md
 + 架構描述 :
   - 部署於公司內部的一台主機，沿用既有的關聯式資料庫。
   - 會計系統提供 HTTP API，由財務部門維護。
 ```
 
-後續變更，更新既有的架構：
+後續變更，一次依多個需求來源更新既有的架構：
 
 ```
 /software-design:speckit-architecture
-+ 變更目錄 : docs/002
++ 需求目錄 : docs/002, docs/003
 + 名詞字典 : docs/glossary.md
 ```
 
@@ -127,15 +133,13 @@
 ```
 /software-design:speckit-architecture
 + 名詞字典 : docs/glossary.md
-+ 架構目錄 : docs/spec
 + 架構描述 : 關聯式資料庫改用公司新採購的產品，其餘不變。
 ```
 
-釐清問題並定稿；沒有變更目錄時，改為提供 **架構目錄**：
+釐清問題並定稿；需求來源取自 `arch-questions.md`，不需再提供：
 
 ```
 /software-design:speckit-architecture-clarify
-+ 變更目錄 : docs/001
 + 名詞字典 : docs/glossary.md
 + 驗證人 : 王小明
 ```

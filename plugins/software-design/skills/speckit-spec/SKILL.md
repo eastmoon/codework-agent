@@ -105,7 +105,7 @@ $ARGUMENTS
 
 ```
 /software-design:speckit-spec-clarify
-+ 變更目錄 : {{SPEC_DOCUMENT_FOLDER}}
++ 需求目錄 : {{SPEC_DOCUMENT_FOLDER}}
 + 名詞字典 : {{SPEC_GLOSSARY_PATH}}
 + 驗證人 : <執行審查者的姓名>
 ```
@@ -353,7 +353,7 @@ $ARGUMENTS
 + {{SPEC_SCENARIO_MODE}} 為 **另存** 時，將情境寫為 `.feature` 檔：
   - 每個有情境的 User Story 一份 `US-<編號>.feature`，每個有情境的量化指標一份 `NFR-<編號>.feature`；檔案結構、標題、標籤與步驟依 Gherkin 語法規約。
   - 業務規則只以標籤引用，不於 `Feature` 描述重複定義。
-  - 識別碼的唯一性以同一變更目錄為範圍；不同變更的 `.feature` 檔可有相同編號。
+  - 識別碼的唯一性以同一需求目錄為範圍；不同變更的 `.feature` 檔可有相同編號。
   - 未確認的內容不寫為情境，`.feature` 檔不得含有 `<待填 :`；因此缺少的情境，於 `spec.md` 對應的 Scenario 欄位以 `<待填 : 缺少的類別與資訊>` 標示。
 + {{SPEC_SCENARIO_MODE}} 為 **另存** 時，於 `spec.md` 每個 User Story 的 Scenario 欄位與每個量化指標的「驗收的 Scenario」欄位，以 **情境關聯表** 取代 `gherkin` 程式碼區塊，不新增二級標題；規格書規約沒有規定格式時，依下列格式：
 
