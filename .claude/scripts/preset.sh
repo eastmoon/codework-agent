@@ -88,17 +88,26 @@ lower() {
 }
 
 # 僅去除前後的空白與 Tab；[:space:] 在部分環境會將 UTF-8 字元的位元組 0xA0 視為空白
+# 結果存入 trimmed，不啟動子殼層，供逐筆處理大量資料的迴圈使用
+trimmed=""
+trim_value() {
+  trimmed="$1"
+  while :; do case "$trimmed" in ' '*|$'\t'*) trimmed="${trimmed#?}" ;; *) break ;; esac; done
+  while :; do case "$trimmed" in *' '|*$'\t') trimmed="${trimmed%?}" ;; *) break ;; esac; done
+}
+
+# 同 trim_value，結果改為輸出
 trim() {
-  local value="$1"
-  while :; do case "$value" in ' '*|$'\t'*) value="${value#?}" ;; *) break ;; esac; done
-  while :; do case "$value" in *' '|*$'\t') value="${value%?}" ;; *) break ;; esac; done
-  printf '%s' "$value"
+  trim_value "$1"
+  printf '%s' "$trimmed"
 }
 
 # 轉為相對於專案根目錄的路徑；接受相對、POSIX 絕對與 Windows 絕對路徑
 relative_path() {
   local path="${1//\\//}" root
   path="${path#./}"
+  # 相對路徑不會與根目錄相符，略過比對以免逐檔啟動 tr
+  case "$path" in /*|[A-Za-z]:/*) ;; *) printf '%s' "$path"; return ;; esac
   for root in "$ROOT" "$WIN_ROOT"; do
     [ -n "$root" ] || continue
     if [ "$(lower "${path:0:${#root}+1}")" = "$(lower "$root/")" ]; then
@@ -181,20 +190,42 @@ dependency_label() {
   esac
 }
 
-# 一級標題與名稱相同、可作為該種類依據的預存數量 : 名稱、種類
+# 可作為依據的預存憲章、知識與指南 : 種類與一級標題的平行陣列，由 load_headings 讀入
+h_kind=()
+h_name=()
+
+# 讀入可作為依據的預存的一級標題，供 dependency_matches 查詢；標題的判定同 heading_of
+# 以單一 grep 讀取全部檔案 : Windows 的 Git Bash 啟動程序很慢，逐檔讀取會使檢查耗時數分鐘
+# 不可於 $( ) 中呼叫，否則讀入的標題不會傳回
+load_headings() {
+  local line kind
+  h_kind=()
+  h_name=()
+  while IFS= read -r line; do
+    # 每行為 <檔案>:# <標題>
+    case "$line" in "$MEMORY_REL"/*':# '*) ;; *) continue ;; esac
+    kind="${line#"$MEMORY_REL"/}"
+    line="${line#*:# }"
+    trim_value "${line%$'\r'}"
+    h_kind+=("${kind%%/*}")
+    h_name+=("$trimmed")
+  done <<EOF
+$(grep -m 1 -H '^# ' "$MEMORY_REL"/constitution/*.md "$MEMORY_REL"/knowledge/*.md "$MEMORY_REL"/guideline/*.md 2>/dev/null)
+EOF
+}
+
+# 一級標題與名稱相同、可作為該種類依據的預存數量 : 名稱、種類；須先執行 load_headings
 dependency_matches() {
-  local kind file heading count=0
-  for kind in $(dependency_kinds "$2"); do
-    for file in "$MEMORY_REL/$kind"/*.md; do
-      [ -f "$file" ] || continue
-      heading="$(heading_of "$file")" || continue
-      [ "$heading" = "$1" ] && count=$((count + 1))
-    done
+  local i allowed count=0
+  allowed=" $(dependency_kinds "$2") "
+  for i in ${h_kind[@]+"${!h_kind[@]}"}; do
+    case "$allowed" in *" ${h_kind[$i]} "*) ;; *) continue ;; esac
+    [ "${h_name[$i]}" = "$1" ] && count=$((count + 1))
   done
   printf '%s' "$count"
 }
 
-# 名稱恰對應一份可依據的預存時無輸出；否則輸出問題 : 名稱、種類
+# 名稱恰對應一份可依據的預存時無輸出；否則輸出問題 : 名稱、種類；須先執行 load_headings
 dependency_problem() {
   case "$(dependency_matches "$1" "$2")" in
     1) ;;
@@ -581,7 +612,7 @@ do_import() {
 # validate
 # ---------------------------------------------------------------------------
 
-# 列印單一檔案的問題；hook 模式略過待辦標記
+# 列印單一檔案的問題；hook 模式略過待辦標記；須先執行 load_headings
 validate_file() {
   local file="$1" mode="$2" kind code name problem
 
@@ -625,6 +656,7 @@ do_validate() {
     shift
   fi
   [ $# -ge 1 ] || usage_error "未指定檔案。"
+  load_headings
   for file in "$@"; do
     problems+="$(validate_file "$(relative_path "$file")" "$mode")"
     [ -n "$problems" ] && problems+=$'\n'
@@ -653,6 +685,7 @@ do_annotate() {
   esac
   [ -f "$file" ] || fail "檔案不存在：$file"
   heading_of "$file" >/dev/null || fail "缺少一級標題：$file"
+  load_headings
   for name in "$@"; do
     name="$(trim "$name")"
     problem="$(dependency_problem "$name" "$kind")"
@@ -698,6 +731,7 @@ do_hook() {
     "$MEMORY_REL"/constitution/*.md|"$MEMORY_REL"/guideline/*.md|"$MEMORY_REL"/convention/*.md|"$MEMORY_REL"/knowledge/*.md) ;;
     *) return 0 ;;
   esac
+  load_headings
   problems="$(validate_file "$path" hook)"
   if [ -n "$problems" ]; then
     printf '預存格式檢查未通過，請修正：\n%s\n' "$problems" >&2
