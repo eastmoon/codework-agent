@@ -1,6 +1,6 @@
 ## 需求規格
 
-使用 `/software-design:speckit-spec`，依據需求描述與 `glossary.md`，遵循專案採用的需求指南與規格書規約，新增或修訂單次變更的 `NNN/spec.md` 草稿，並將待確認的問題列於 `questions.md`；於提出新的變更需求，或修訂尚未併入主線的 `spec.md` 時使用。
+使用 `/software-design:speckit-spec`，依據需求描述、`glossary.md` 與現行需求 `spec-overview.md`，遵循專案採用的需求指南與規格書規約，新增或修訂單次變更的 `NNN/spec.md` 草稿，並將待確認的問題列於 `questions.md`；於提出新的變更需求，或修訂尚未併入主線的 `spec.md` 時使用。
 
 ```markdown
 /software-design:speckit-spec
@@ -34,7 +34,13 @@
 
   - 未提供時採用專案已收錄的需求指南；已收錄多份時會詢問。
   - 修訂既有的 `spec.md` 時沿用該文件的做法，不能更換。
-+ 章節、欄位與識別碼依規格書規約，本技能不另備樣板。專案沒有對應的規約時，會叫用 `/agentic-engineering:workkit-select-preset` 補收錄，經確認後寫入 `.claude/memory/`；取消時不產出文件。
++ 章節、欄位與識別碼依規格書規約，本技能不另備樣板。專案沒有對應的規約時，會叫用 `/agentic-engineering:workkit-select-preset` 補收錄，經確認後寫入 `.claude/memory/`；取消時不產出文件。定稿時使用的需求總覽規約一併收錄。
++ 與現行需求比對 : 讀取與需求目錄同層的 `spec-overview.md`，例如 `docs/spec-overview.md`，不逐份查閱其他變更的 `spec.md`；檔案不存在時表示尚無現行需求。
+  - 修改既有需求時沿用原識別碼，例如 `001/BR-01`，並於 `spec.md` 寫出修改後的完整內容；使用者故事與驗收情境使用本次變更的識別碼。
+  - 移除既有需求時，於變更影響寫明；請於需求描述明確說明要修改或移除哪些需求。
+  - 與現行需求衝突而沒有說明如何取代時，列為確認前必答的問題，不自行選擇。
+  - 本技能不修改 `spec-overview.md`，於 `/software-design:speckit-spec-clarify` 定稿時整合。
+  - 其他變更已確認而尚未整合時停止，並列出整合的指令。
 + 輸出文件已存在時，以舊版內容為基礎並覆寫，未提及且未受影響的條目保留不變：
 
   | 狀態 | 處理方式 |

@@ -101,7 +101,7 @@
 | 職責 | `arch-overview.md` 系統範圍的職責與不負責的事項 | `spec.md` 系統邊界的 In-Scope 與 Out-of-Scope |
 | 外部互動 | `arch-overview.md` 的參與者、外部系統與外部互動 | `spec.md` 的 External Actors & Interfaces，以及外部系統持有的資料 |
 | 型態 | `arch-overview.md` 子系統清單的型態 | `spec.md` 的約束條件，以及參與者使用系統的方式 |
-| 品質基準 | `arch-spec.md` 的部署單元，以及業務規則與品質約束中的量化指標 | `spec.md` 的量化指標 |
+| 品質基準 | `arch-spec.md` 的部署單元，以及需求追蹤引用的量化指標，門檻值見 `spec-overview.md` | `spec.md` 的量化指標 |
 
 依序判定，符合第一條即採用；每個超出的內容各為一項，多條需求因同一原因超出時合併：
 

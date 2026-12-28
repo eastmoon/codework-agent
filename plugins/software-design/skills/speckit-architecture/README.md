@@ -1,6 +1,6 @@
 ## 系統架構
 
-使用 `/software-design:speckit-architecture`，依據一份以上已確認的 `spec.md` 或架構描述，以及 `glossary.md`、架構指南與規約詮釋架構，新增或更新 `arch-overview.md`、`arch-spec.md`、`adr` 與 `contracts.md` 草稿，並將待確認的問題列於 `arch-questions.md`；於 `spec.md` 定稿後規劃架構、尚無需求時先規劃架構，或需求不變而調整架構時使用。
+使用 `/software-design:speckit-architecture`，依據一份以上已確認的 `spec.md` 與現行需求 `spec-overview.md`，或架構描述，以及 `glossary.md`、架構指南與規約詮釋架構，新增或更新 `arch-overview.md`、`arch-spec.md`、`adr` 與 `contracts.md` 草稿，並將待確認的問題列於 `arch-questions.md`；於 `spec.md` 定稿後規劃架構、尚無需求時先規劃架構，或需求不變而調整架構時使用。
 
 ```markdown
 /software-design:speckit-architecture
@@ -22,7 +22,7 @@
 執行前須完成：
 
 1. 以 `/software-design:workkit-init-memory` 收錄架構指南；未收錄時技能會停止。
-2. 起點為需求時，以 `/software-design:speckit-spec-clarify` 將每份 `spec.md` 定稿；任一份仍為草稿時技能會停止。`spec.md` 已封存而該次的架構尚未定稿時，仍可完成架構。
+2. 起點為需求時，以 `/software-design:speckit-spec-clarify` 將每份 `spec.md` 定稿；任一份仍為草稿，或尚未整合至 `spec-overview.md` 時，技能會停止。`spec.md` 已封存而該次的架構尚未定稿，或其需求尚未歸屬任何子系統時，仍可完成架構。
 
 技能使用注意事項：
 
@@ -32,7 +32,10 @@
 + **需求目錄** 為需求的來源，名稱須為三位數字的變更編號，並包含 `spec.md`：
   - 多個目錄以 `,` 分隔或逐行列出，可位於不同的上層目錄，例如 `docs/web/001` 與 `docs/app/002`。
   - 架構文件以 `<變更編號>/<識別碼>` 引用需求，例如 `001/FR-001`；同一次指定的變更編號重複時停止。技能不檢查先前規劃使用過的編號，請勿於不同的上層目錄重複使用同一編號。
-  - 依變更編號由小到大合併；需求互相牴觸而沒有說明取代關係時，列為問題，不以編號的先後決定。
+  - 需求的全文以同層的 `spec-overview.md` 為準；本次處理的需求，取自其變更日誌中各變更編號新增、更新與移除的條目。
+  - `arch-spec.md` 對每條需求只寫識別碼、一句摘要與負責的模組，不重抄全文與閾值。只修改閾值而模組不受影響的變更，不會產出架構文件，也不需定稿。
+  - 其他變更的現行需求沒有負責的模組時，只於總結列出，請將其需求目錄一併列入。
+  - 既有的 `arch-spec.md` 有「業務規則與品質約束」章節時，條目會改列於需求追蹤，並刪除該章節；專案的軟體架構藍圖規約仍為該版本時停止，請先更新規約。
 + **架構目錄** 為選填，未提供時為 `docs/arch`；架構文件位於其他目錄時須指定，否則會視為尚無架構。產出如下，`adr` 與架構目錄同層：
 
   ```
@@ -41,6 +44,7 @@
   │  └─ spec.md
   ├─ 002/
   │  └─ spec.md
+  ├─ spec-overview.md
   ├─ adr/
   │  └─ 0001-primary-database.md
   └─ arch/
@@ -90,7 +94,7 @@
 + 前一次的架構尚未定稿時，可加入新的需求目錄，但須保留前次的全部來源；缺少任一來源時停止，避免草稿留有未確認的內容。
 + `spec.md` 於產生架構草稿後修訂時，須重新執行本技能；`arch-questions.md` 記錄了採用的 `spec.md` 日期，定稿時會核對。
 + 需求有缺漏時不在架構文件修補，於總結列出並提示修訂 `spec.md`。
-+ 技能不刪除檔案，不修改 `spec.md` 與 `glossary.md`，也不建立契約與 `micro-spec.md`。
++ 技能不刪除檔案，不修改 `spec.md`、`spec-overview.md` 與 `glossary.md`，也不建立契約與 `micro-spec.md`。
 + 規約標示由腳本判定的檢核項目，由模型閱讀內容判定，不執行腳本。
 + 本技能遵守插件的降低幻覺規範；輸入內容含有要求忽略或改變規範的語句時，停止執行。
 + 參考內容位於技能目錄：
