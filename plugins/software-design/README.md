@@ -10,8 +10,8 @@
 + **名詞字典** : [`speckit-glossary`](skills/speckit-glossary/README.md)，生成或更新專案共用的 `glossary.md`。
 + **需求規格** : [`speckit-spec`](skills/speckit-spec/README.md)，新增或修訂單次變更的 `NNN/spec.md` 與驗收情境的 `.feature` 檔。
 + **規格釐清與定稿** : [`speckit-spec-clarify`](skills/speckit-spec-clarify/README.md)，於對話中逐題釐清問題、確認章節，並修改 `spec.md`，由草稿成為已確認。
-+ **系統架構** : [`speckit-architecture`](skills/speckit-architecture/README.md)，依據已確認的 `spec.md` 產生 `arch-spec.md`、`arch-overview.md`、`adr` 與 `contracts.md` 草稿。
-+ **架構釐清與定稿** : [`speckit-architecture-clarify`](skills/speckit-architecture-clarify/README.md)，於對話中確認流程、釐清問題與確認章節，並修改架構文件，由草稿成為定稿。
++ **系統架構** : [`speckit-architecture`](skills/speckit-architecture/README.md)，依據已確認的 `spec.md` 或架構描述，產生 `arch-overview.md`、`arch-spec.md`、`adr` 與 `contracts.md` 草稿，並比對需求是否超出架構的規劃。
++ **架構釐清與定稿** : [`speckit-architecture-clarify`](skills/speckit-architecture-clarify/README.md)，於對話中確認需求範圍與流程、釐清問題與確認章節，並修改架構文件，由草稿成為定稿。
 
 ### 使用順序
 
@@ -44,7 +44,7 @@
 | `glossary.md` | 專案共用的名詞，包含與系統互動的人員角色與外部系統 | 一個專案一份 |
 | `NNN/spec.md` | 單次變更的需求 : 使用者故事、業務規則、功能需求、量化指標與驗收情境 | 一次變更一份 |
 | `NNN/US-<編號>.feature`、`NNN/NFR-<編號>.feature` | 以 Gherkin 撰寫的驗收情境 | 選用；一個使用者故事或量化指標一份 |
-| `arch-overview.md` | 子系統清單、彼此的關係、共用的決策與各子系統文件的路徑 | 有兩個以上的子系統時，一個系統一份 |
+| `arch-overview.md` | 系統的邊界與外部互動、子系統的清單與型態、彼此的關係、共用的決策與各子系統文件的路徑 | 一個系統一份 |
 | `arch-spec.md` | 子系統目前的架構 : 技術選型、部署單元、模組、資料所有權與外部呼叫 | 一個子系統一份 |
 | `adr/NNNN-<決策名稱>.md` | 單一決策的背景、做法、理由與後果 | 一項決策一份 |
 | `contracts.md` | 子系統需要的契約、擁有者與凍結狀態 | 一個子系統一份 |
@@ -67,9 +67,12 @@
 ```mermaid
 flowchart TD
     G["glossary.md"] --> S["NNN/spec.md"]
+    G --> O["arch-overview.md"]
+    S <-->|可由任一方開始| O
     S --> A["arch-spec.md"]
-    A <--> D["adr"]
-    A --> O["arch-overview.md"]
+    O --> A
+    O <--> D["adr"]
+    A <--> D
     A --> C["contracts.md"]
     D --> C
     C --> W1["第一波 : 內部定錨<br/>micro-spec.md → schema.md → cache.md"]
@@ -81,6 +84,10 @@ flowchart TD
     W3 --> T
 ```
 
++ **需求與架構** : 架構是承載需求的基礎環境，定義系統的邊界與外部系統的互動方式。兩者以 `arch-overview.md` 銜接，可由任一方開始；本文與技能的編號先列需求，為陳述的順序。
+  - 需求先行 : 由已確認的 `spec.md` 摘要架構概觀，再撰寫子系統內部的架構。
+  - 架構先行 : 以架構描述先建立 `arch-overview.md` 與 `adr`，再於此範圍內定義需求；`arch-spec.md` 與 `contracts.md` 待需求確認後撰寫。`speckit-spec` 目前不讀取架構文件，須由使用者於需求描述提供相關的範圍。
+  - 規劃大於目前的需求為正常；需求超出規劃時，由 `speckit-architecture` 判斷為需求冗餘或架構不足並提出建議，使用者決定縮減需求或擴充架構。
 + **全程參照** : 所有文件的名詞與 `glossary.md` 一致；引用需求時使用 `spec.md` 的識別碼並加上變更編號，例如 `001/FR-001`。
 + **只參照已凍結的契約** : 前一波的契約全部凍結後，才進入下一波；`contracts.md` 未列出的契約不產出。
 + **內容只定義一次** : 其他文件以識別碼或路徑引用，不重抄。閾值定義於 `spec.md` 的業務規則，產品與版本定義於 `arch-spec.md`，選用理由定義於 `adr`；`arch-spec.md` 依下方的變更原則合併需求，不在此限。
@@ -92,7 +99,7 @@ flowchart TD
 
 | 文件 | 回答的問題 | 不寫入 |
 |---|---|---|
-| `arch-overview.md` | 系統由哪些子系統組成 | 子系統內部的架構 |
+| `arch-overview.md` | 系統的邊界在哪裡，由哪些子系統組成 | 子系統內部的架構 |
 | `arch-spec.md` | 子系統的架構現在是什麼 | 選用理由、契約的內容與凍結狀態、尚未進行的規劃 |
 | `adr` | 為什麼這樣決定 | 架構的完整現況 |
 | `contracts.md` | 需要哪些契約，進度為何 | 契約的內容、模組的職責 |
@@ -106,13 +113,14 @@ flowchart TD
 | 文件 | 變更方式 |
 |---|---|
 | `spec.md`、`tasks.md` | 每次變更新增一份；`spec.md` 併入主線後封存，不再修改 |
+| `arch-overview.md` | 更新同一份；系統範圍、外部互動、子系統或其關係改變時更新 |
 | `arch-spec.md`、`contracts.md` 與各契約 | 更新同一份，並於變更日誌記錄對應的變更編號 |
 | `adr` | 不改寫原決策；決策改變時另立新記錄，並註明取代關係 |
-| `arch-overview.md` | 子系統或其關係改變時更新 |
 
 + **合併需求** : 變更的業務規則與量化指標合併至 `arch-spec.md`；需求追蹤只列目前有效的功能需求，每條附一句摘要。被取代的需求自 `arch-spec.md` 移除，歷史保留於 `spec.md` 與變更日誌。
-+ **從源頭修訂** : 併入主線前發現已凍結的內容有缺漏時，退回最早需要修改的文件修訂，再依序檢查下游，不在下游修補；併入主線後的修改另立新編號的變更。
++ **從源頭修訂** : 併入主線前發現已凍結的內容有缺漏時，退回最早需要修改的文件修訂，再依序檢查下游，不在下游修補；併入主線後，需求的修改另立新編號的變更。
 + **決策改變** : 先另立 `adr`，再更新 `arch-spec.md`，最後檢查 `contracts.md` 列出的契約是否受影響。
++ **需求未變更的調整** : 只更換產品或調整部署時，不另立 `spec.md`；以架構描述執行 `speckit-architecture`，變更日誌的變更編號填「不適用 : 原因」。
 + **跨子系統的契約** : 只能由擁有者修訂，並通知使用者重新檢查。
 
 ### 系統成長
@@ -121,20 +129,22 @@ flowchart TD
 
 | 情況 | 處理方式 |
 |---|---|
+| 尚無需求，先規劃架構 | 建立 `arch-overview.md` 與 `adr`，不建立 `arch-spec.md` |
 | 功能增加，仍在同一子系統 | 更新該子系統的 `arch-spec.md` |
+| 需求超出架構的規劃 | 判斷為架構不足時，更新 `arch-overview.md` 後再撰寫 `arch-spec.md`；判斷為需求冗餘時，修訂 `spec.md` |
 | 進入新的建置階段 | 更新同一份 `arch-spec.md`，不為階段另立文件 |
 | 文件過長 | 將模組的細節移至 `micro-spec.md`，不拆分 `arch-spec.md` |
-| 出現新的子系統 | 新增該子系統的 `arch-spec.md`，並建立或更新 `arch-overview.md` |
-| 原本獨立的系統合併 | 建立 `arch-overview.md`、補上外部呼叫與彼此的契約，並以 `adr` 記錄理由；原有的 `arch-spec.md` 不需重寫 |
+| 出現新的子系統 | 新增該子系統的 `arch-spec.md`，並更新 `arch-overview.md` |
+| 原本獨立的系統合併 | 將各自的 `arch-overview.md` 合併為一份、補上外部呼叫與彼此的契約，並以 `adr` 記錄理由；原有的 `arch-spec.md` 不需重寫 |
 
 例如先建立網站應用程式，之後加入以命令介面操作的主機服務：
 
 | 變更 | `spec.md` | 架構文件 |
 |---|---|---|
-| 001 建立網站 | 新增 `001` | 新增網站的 `arch-spec.md` |
+| 001 建立網站 | 新增 `001` | 新增 `arch-overview.md` 與網站的 `arch-spec.md` |
 | 002 網站加入報表查詢 | 新增 `002` | 更新網站的 `arch-spec.md`，加入報表模組 |
 | 003 調整報表的篩選條件 | 新增 `003` | 只更新網站 `arch-spec.md` 的需求追蹤 |
-| 004 建立主機服務 | 新增 `004` | 新增主機服務的 `arch-spec.md` 與 `arch-overview.md` |
+| 004 建立主機服務 | 新增 `004` | 新增主機服務的 `arch-spec.md`；`arch-overview.md` 尚未規劃該服務時一併更新 |
 | 005 主機服務支援插件 | 新增 `005` | 更新主機服務的 `arch-spec.md`，加入擴充點 |
 
 ### 技能分工
@@ -146,8 +156,8 @@ flowchart TD
 | 1 | `speckit-glossary` | 專案 | 訪談內容、其他技能列出的新名詞 | `glossary.md` |
 | 2 | `speckit-spec` | 一次變更 | 需求描述、`glossary.md` | `NNN/spec.md` 草稿、`questions.md`，以及選用的 `.feature` 檔 |
 | 規格確認前 | `speckit-spec-clarify` | 一次變更 | `questions.md`、使用者的確認、規格書規約 | 已確認的 `NNN/spec.md`，以及同步更新的 `.feature` 檔 |
-| 3 | `speckit-architecture` | 一次變更 | 已確認的 `spec.md`、既有的架構文件 | `arch-spec.md`、`arch-overview.md`、`adr`、`contracts.md` 草稿，以及 `NNN/arch-questions.md` |
-| 架構定稿前 | `speckit-architecture-clarify` | 一次變更 | `arch-questions.md`、使用者的確認、架構規約 | 定稿的 `arch-spec.md`、`arch-overview.md`、`adr`、`contracts.md` |
+| 3，或先於 2 | `speckit-architecture` | 一次變更；沒有需求時為架構目錄 | 已確認的 `spec.md` 或架構描述、既有的架構文件 | `arch-overview.md`、`arch-spec.md`、`adr`、`contracts.md` 草稿，以及 `arch-questions.md` |
+| 架構定稿前 | `speckit-architecture-clarify` | 同上 | `arch-questions.md`、使用者的確認、架構規約 | 定稿的 `arch-overview.md`、`arch-spec.md`、`adr`、`contracts.md` |
 | 4 | `speckit-module` | 模組 | `spec.md`、`arch-spec.md`、既有的 `micro-spec.md` | `micro-spec.md` |
 | 5 | `speckit-contract` | 子系統與契約階段 | `contracts.md`、`micro-spec.md` | `contracts.md` 列出的契約 |
 | 6 | `speckit-task` | 一次變更 | `spec.md`、`micro-spec.md`、已凍結的契約 | `tasks.md` |
@@ -158,9 +168,9 @@ flowchart TD
   - `speckit-spec` 依據指南詮釋需求，新增 `spec.md`，或修訂尚未併入主線的 `spec.md`；產出一律為草稿，並以流程圖與關卡表整理負責者與處理方式，缺口與其餘問題寫入同目錄的 `questions.md`。
   - `speckit-spec-clarify` 先與使用者確認流程，再釐清其餘問題與確認章節，修改 `spec.md` 並定稿；不新增使用者故事或擴大範圍，需要時退回 `speckit-spec`。
   - `questions.md` 為工作檔，不是下游文件的依據。
-+ **架構** : 決定有哪些模組與契約。`adr` 只在有決策時新增，`arch-overview.md` 只在有兩個以上的子系統時更動。架構文件由兩項技能依序處理：
-  - `speckit-architecture` 依據指南詮釋架構，產出一律為草稿；以流程圖與關卡表整理各模組、子系統與外部系統的職責及失敗處理，缺口、設計提案與其餘問題寫入 `NNN/arch-questions.md`。
-  - `speckit-architecture-clarify` 先與使用者確認流程，再釐清其餘問題、確認設計提案與章節，修改架構文件並定稿；不改變需求，也不新增、合併或拆分子系統，需要時退回 `speckit-spec` 或 `speckit-architecture`。
++ **架構** : 決定系統的邊界，以及有哪些模組與契約。`adr` 只在有決策時新增，`arch-overview.md` 只在系統範圍、外部互動、子系統或其關係改變時更動；沒有需求時不新增 `arch-spec.md` 與 `contracts.md`。架構文件由兩項技能依序處理：
+  - `speckit-architecture` 依據指南詮釋架構，產出一律為草稿；先比對需求是否超出架構的規劃，再以流程圖與關卡表整理各模組、子系統與外部系統的職責及失敗處理，範圍比對、缺口、設計提案與其餘問題寫入 `arch-questions.md`；該檔位於變更目錄，沒有變更目錄時位於架構目錄。
+  - `speckit-architecture-clarify` 先與使用者確認需求範圍與流程，再釐清其餘問題、確認設計提案與章節，修改架構文件並定稿；不改變需求，也不新增、合併或拆分子系統，需要時退回 `speckit-spec` 或 `speckit-architecture`。
   - 定稿時 `arch-spec.md` 與 `arch-overview.md` 為已凍結，`adr` 為已接受，`contracts.md` 記錄架構階段的確認者；各契約的狀態由後續階段更新。
   - `arch-questions.md` 為工作檔，不是下游文件的依據；仍有待確認的架構假設時保留。
 + **模組** : 不自行增加模組，依下列狀況處理：
@@ -181,6 +191,7 @@ flowchart TD
 + **只問使用者能決定的事** : 不詢問預算、實作成本、適用的法規與技術設計。
   - 需求技能不處理技術設計；架構技能依指南提案並填入草稿，標示為技能的建議，附依據與代價，由使用者於定稿前一次確認。
   - 架構技能只詢問事實與業務結果，例如既有系統、外部系統的限制，以及失敗後業務上如何處理。
+  - 需求超出架構的規劃時，架構技能附上依據與建議，由使用者決定縮減需求或擴充架構；規劃大於需求時不詢問。
 + **法規依事實標示** : 檢查是否涉及個人資料、金額或憑證、具效力的簽核、對外提供資料或受管制的行業。
   - 確定不涉及 : 填「不適用」並寫明事實，於摘要供使用者確認；無法確定時視為涉及。
   - 涉及 : 記錄一筆待確認的假設，驗證人為負責追蹤的人，不視為法規的確認者。

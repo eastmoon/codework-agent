@@ -177,6 +177,6 @@ $ARGUMENTS
 + 列出 {{GLOSSARY_REFERENCES}} 的路徑；為空時註明未參考規約與指南，格式依技能的樣板。
 + 列出由術語翻譯、未經使用者提供的英文對應，供使用者確認。
 + 若 {{GLOSSARY_PENDING}} 不為空 → 逐一列出未寫入的內容與缺少的資訊。
-+ 若 {{GLOSSARY_BOUNDARY}} 不為空 → 逐一列出，並說明單次變更的範圍寫於 `spec.md`，子系統的職責寫於 `arch-spec.md`，有兩個以上的子系統時，整個系統的範圍寫於 `arch-overview.md`。
++ 若 {{GLOSSARY_BOUNDARY}} 不為空 → 逐一列出，並說明單次變更的範圍寫於 `spec.md`，整個系統的範圍寫於 `arch-overview.md`，子系統的職責寫於 `arch-spec.md`。
 + 若有名詞改名、移除或改寫定義 → 提醒使用者檢查使用該名詞的 `spec.md` 與其他規格文件；已封存的 `spec.md` 不修改。
 + 輸出 `✅ 執行完畢`
