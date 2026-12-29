@@ -1,6 +1,6 @@
 ---
 name: "workkit-init-memory"
-description: 詢問專案採用的需求、架構、契約與資料模型做法，並叫用 agentic-engineering 的 workkit-select-preset，將對應的預存指南與其依據的憲章、知識收錄至專案記憶；於專案開始撰寫需求與規格文件前，或變更採用的做法時使用；需已執行 agentic-engineering 的 workkit-init-project；僅更新已收錄的預存時改用 workkit-select-preset。
+description: 詢問專案採用的需求撰寫方法與架構風格，並叫用 agentic-engineering 的 workkit-select-preset，將對應的預存指南與其依據的憲章、知識收錄至專案記憶；於專案開始撰寫需求與規格文件前，或變更採用的做法時使用；資料模型與契約的指南由 speckit-architecture 依需求判定，不於此詢問；需已執行 agentic-engineering 的 workkit-init-project；僅更新已收錄的預存時改用 workkit-select-preset。
 allowed-tools: Read, AskUserQuestion, Skill(agentic-engineering:workkit-select-preset)
 user-invocable: true
 disable-model-invocation: true
@@ -19,7 +19,7 @@ $ARGUMENTS
 ```
 
 + 如果輸入不為空，在繼續操作之前，**必須** 考慮使用者輸入。
-+ INIT_GUIDELINES : 為 {{ARGUMENTS}} 中的 **指南**，以 `,` 分隔的選項名稱或識別
++ INIT_GUIDELINES : 為 {{ARGUMENTS}} 中的 **指南**，以 `,` 分隔的選項名稱，或預存指南的識別 `guideline/<代號>`
   - 若 {{INIT_GUIDELINES}} 為空 → 於步驟 2 詢問
 + INIT_DEFINITION_PATH : `${CLAUDE_PROJECT_DIR}/.claude/memory/definition/guideline.md`，專案的指南定義
 + INIT_OPTIONS_PATH : `${CLAUDE_SKILL_DIR}/references/options.md`，詢問項目與對應的預存識別
@@ -40,6 +40,8 @@ $ARGUMENTS
     + 不以路徑讀取其他插件的目錄。
   - 由使用者決定
     + 只收錄使用者選擇的做法，不自行增加；使用者詢問差異時，依 {{INIT_OPTIONS_PATH}} 的說明回答。
+  - 只詢問需求與架構
+    + 資料模型、介面風格與契約標準須待架構決定，不詢問，也不建議先行收錄；使用者詢問時，說明由 `speckit-architecture` 提案並於定稿後列出所需的文獻，已決定的做法可寫入該技能的 **架構描述**。
 
 ---
 
@@ -70,8 +72,10 @@ $ARGUMENTS
 ### 2. 詢問採用的做法
 
 + INIT_REFS : 本次收錄的預存識別。
-+ {{INIT_GUIDELINES}} 不為空 → 逐一對應至 {{INIT_OPTIONS_PATH}} 中名稱或識別相同的選項。
-  - 若任一項無法對應 → 停止進程 → 列印 `⛔ 指南不存在。`，並列出該項與可用的選項。
++ {{INIT_GUIDELINES}} 不為空 → 逐一對應，不詢問：
+  - 名稱或識別與 {{INIT_OPTIONS_PATH}} 的選項相同 → 採用該選項的識別。
+  - 其他格式為 `guideline/<代號>` 的識別 → 原樣採用，是否存在由 **選用預存** 檢查。
+  - 其餘 → 停止進程 → 列印 `⛔ 指南不存在。`，列出該項與可用的選項，並說明其他指南須以識別指定。
 + {{INIT_GUIDELINES}} 為空 → 依 {{INIT_OPTIONS_PATH}} 的順序詢問所有項目，每個項目可複選，並提供「不採用」；已於 {{INIT_SELECTED}} 的選項註明「已選用」。
   - 將選擇的選項轉換為識別；「不採用」不加入任何識別。
 + 若 {{INIT_REFS}} 為空 → 停止進程 → 列印 `⛔ 未選擇任何做法。`
@@ -90,5 +94,6 @@ $ARGUMENTS
 ### 4. 總結
 
 + 列出本次選用的做法，以及 **選用預存** 回報的結果。
++ 說明資料模型與契約的指南由 `speckit-architecture` 依需求判定，並於架構定稿後列出，目前不需收錄。
 + 若 **選用預存** 已停止或使用者取消 → 說明未完成的原因，不輸出完成訊息。
 + 輸出 `✅ 執行完畢`

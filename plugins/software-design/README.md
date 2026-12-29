@@ -1,12 +1,12 @@
 ## 軟體設計插件
 
-本插件負責需求規劃階段：將需求整理為邏輯正確、內容已確認的規格文件，並引導專案選用需求、系統架構、契約與資料模型的指南。軟體生命週期的事項由另外的插件 `speckit-sdlc-*` 負責。
+本插件負責需求規劃階段：將需求整理為邏輯正確、內容已確認的規格文件，並引導專案選用需求與系統架構的指南，再依架構決定資料模型與契約的指南。軟體生命週期的事項由另外的插件 `speckit-sdlc-*` 負責。
 
 本插件依賴 `agentic-engineering`：安裝本插件時自動一併安裝並啟用；`agentic-engineering` 缺少或停用時，本插件不會載入。
 
 ### 技能一覽
 
-+ **記憶初始化** : [`workkit-init-memory`](skills/workkit-init-memory/README.md)，詢問專案採用的做法，取得對應的指南與其依據的憲章、知識。
++ **記憶初始化** : [`workkit-init-memory`](skills/workkit-init-memory/README.md)，詢問專案採用的需求撰寫方法與架構風格，取得對應的指南與其依據的憲章、知識。
 + **名詞字典** : [`speckit-glossary`](skills/speckit-glossary/README.md)，生成或更新專案共用的 `glossary.md`。
 + **需求規格** : [`speckit-spec`](skills/speckit-spec/README.md)，新增或修訂單次變更的 `NNN/spec.md` 與驗收情境的 `.feature` 檔。
 + **規格釐清與定稿** : [`speckit-spec-clarify`](skills/speckit-spec-clarify/README.md)，於對話中逐題釐清問題、確認章節，並修改 `spec.md`，由草稿成為已確認，同時將變更整合至現行需求 `spec-overview.md`。
@@ -16,8 +16,8 @@
 ### 使用順序
 
 1. `/agentic-engineering:workkit-init-project` : 建立專案架構與記憶定義。
-2. `/software-design:workkit-init-memory` : 選擇採用的做法，複製對應的指南與其依據的憲章、知識，並勾選記憶定義。
-3. 執行文件生成技能 : 所需的規約於首次使用時補收錄，見「規約的補收錄」。
+2. `/software-design:workkit-init-memory` : 選擇需求撰寫方法與架構風格，複製對應的指南與其依據的憲章、知識，並勾選記憶定義。
+3. 執行文件生成技能 : 其餘的指南與規約，於能夠決定後的首次使用時補收錄，見「文獻的取得」。
 4. 插件更新後，以 `/agentic-engineering:workkit-select-preset` 更新已收錄的文獻。
 
 ### 既有專案的銜接
@@ -27,6 +27,8 @@
 1. 以 `/agentic-engineering:workkit-select-preset` 更新已收錄的規約，使規格書規約與軟體架構藍圖規約改以 `spec-overview.md` 為現行需求的來源；再以 **預存** 指定 `convention/specification-requirements-overview`，收錄需求總覽規約。
 2. 依變更編號由小到大，對每個已確認或已封存的需求目錄執行 `/software-design:speckit-spec-clarify`；技能只整合現行需求，不修改 `spec.md`。
 3. 既有的 `arch-spec.md` 於下一次執行 `/software-design:speckit-architecture` 時，將「業務規則與品質約束」的條目改列於需求追蹤，只保留識別碼、摘要與負責的模組。舊版放在需求目錄的 `arch-questions.md` 不會讀取，其中仍需要的答覆須於執行時以架構描述提供。
+
+先前於初始化選擇了 API、資料模型或其他介面指南的專案，已收錄的文獻不受影響，但不代表已決定採用；要沿用時，於執行 `/software-design:speckit-architecture` 時寫入架構描述。既有的 `arch-spec.md` 於下一次更新時，補列各子系統的介面風格與契約標準。
 
 ### 階段範圍
 
@@ -65,7 +67,7 @@
 | `ui-spec.md` | 畫面的目的、資料來源、操作邏輯與狀態 | 依 `contracts.md` |
 | `tasks.md` | 依使用者故事拆解的工作項 | 一次變更一份 |
 
-+ **副檔名** : Markdown 格式的文件一律標示 `.md`；`api-spec` 與 `event-spec` 不是 Markdown 格式，為文件代號，實際檔名依採用的標準決定，例如 OpenAPI 的 `.yaml`、gRPC 的 `.proto`。
++ **副檔名** : Markdown 格式的文件一律標示 `.md`；`api-spec` 與 `event-spec` 不是 Markdown 格式，為文件代號，副檔名依採用的標準決定，例如 OpenAPI 的 `.yaml`、gRPC 的 `.proto`。
 + **驗收情境** : 採用 Agile BDD 且專案已收錄 Gherkin 語法規約時，另存為 `spec.md` 同目錄的 `.feature` 檔，`spec.md` 以情境關聯表列出識別碼、類別、業務規則與檔案；其餘情況寫在 `spec.md`。`.feature` 檔為 `spec.md` 的一部分，一併修訂與封存；需要情境內容的下游文件，經由關聯表讀取。
 + **子系統** : 能獨立部署、擁有自己的資料，並只透過契約與其他部分溝通的單位。前端與後端使用不同技術，不構成拆分子系統的理由。
 
@@ -148,7 +150,7 @@ flowchart TD
   - 還原與歷史由版本控制處理；整合後請以版本控制檢視差異。
 + **歸屬需求** : `arch-spec.md` 的需求追蹤只列目前有效的業務規則、功能需求與量化指標，每條寫識別碼、一句摘要與負責的模組；移除的需求一併移除。
 + **從源頭修訂** : 併入主線前發現已凍結的內容有缺漏時，退回最早需要修改的文件修訂，再依序檢查下游，不在下游修補；併入主線後，需求的修改另立新編號的變更。
-+ **決策改變** : 先另立 `adr`，再更新 `arch-spec.md`，最後檢查 `contracts.md` 列出的契約是否受影響。
++ **決策改變** : 先另立 `adr`，再更新 `arch-spec.md`，最後檢查 `contracts.md` 列出的契約是否受影響。儲存類型、介面風格或契約標準改變時，受影響的契約改用對應的指南與規約，見「文獻的取得」。
 + **需求未變更的調整** : 只更換產品或調整部署時，不另立 `spec.md`；以架構描述執行 `speckit-architecture`，變更日誌的變更編號填「不適用 : 原因」。
 + **跨子系統的契約** : 只能由擁有者修訂，並通知使用者重新檢查。
 
@@ -204,6 +206,7 @@ flowchart TD
   - `speckit-architecture-clarify` 先與使用者確認需求範圍與流程，再釐清其餘問題、確認設計提案與章節，修改架構文件並定稿；不改變需求，也不新增、合併或拆分子系統，需要時退回 `speckit-spec` 或 `speckit-architecture`。
   - 定稿時 `arch-spec.md` 與 `arch-overview.md` 為已凍結，`adr` 為已接受，`contracts.md` 記錄架構階段的確認者；各契約的狀態由後續階段更新。
   - `arch-questions.md` 為工作檔，不是下游文件的依據；仍有待確認的架構假設時保留。
+  - 儲存類型、介面風格與契約標準屬於技術設計，由 `speckit-architecture` 依[選項清單](skills/speckit-architecture/references/technology-options.md)提案，並列出後續契約需要的指南與規約；`speckit-architecture-clarify` 於定稿後列出確定的項目與收錄的指令。兩項技能只列出，不收錄，由 `speckit-module` 與 `speckit-contract` 於首次使用時補收錄；這兩項技能提供前，由使用者執行列出的指令。
 + **模組** : 不自行增加模組，依下列狀況處理：
   - `arch-spec.md` 已列出而沒有 `micro-spec.md` 時，產生。
   - 兩者都有，且本次需求對應到該模組時，更新。
@@ -248,7 +251,7 @@ flowchart TD
 | 指南或憲章 | 依什麼原則與方法寫 |
 | 規約 | 章節、欄位、格式與檢核項目 |
 
-各產出文件對應的指南與規約如下；指南依專案採用的做法擇定，例如需求指南為 Agile BDD、Use Case 或 RFC 規格書，規約隨指南與採用的工具、標準擇定：
+各產出文件對應的指南與規約如下；同一類指南有多種做法時，每份產出文件採用其中一種，例如需求指南為 Agile BDD、Use Case 或 RFC 規格書，API 指南為 RESTful、gRPC 或 GraphQL；六角架構指南可與部署形態的架構指南搭配。規約隨指南與採用的工具、標準擇定；各文獻由誰決定、何時收錄，見「文獻的取得」：
 
 | 產出文件 | 指南 | 規約 |
 |---|---|---|
@@ -271,30 +274,64 @@ flowchart TD
 
 + **優先順序** : 規約與指南規範同一事項時，以規約為準；標示 `NON-NEGOTIABLE` 的條目只能加嚴，不得放寬。
 + **分階段滿足** : 規約要求的內容屬於軟體生命週期時，欄位不留空，填「不適用 : 由軟體生命週期評估」；標示 `NON-NEGOTIABLE` 的條目不得以此延後，仍須完成本階段的識別與記錄。
-+ **缺少文獻** : 缺少指南時停止；缺少規約時，依「規約的補收錄」處理。皆不以自身知識補寫。
++ **缺少文獻** : 缺少需求指南或架構指南時停止；缺少其他指南或規約時，依「文獻的取得」補收錄。皆不以自身知識補寫。
 + **章節來源** : 文件生成技能不另備樣板，使用規約提供的空白骨架，使章節結構只有一個來源。
 + **寫入技能** : 技能執行時不讀取本文件；實作文件生成技能時，須將對應的指南、規約與上述規則寫入該技能的 `SKILL.md`。
-+ **對應來源** : 指南與規約的搭配由 `docs/guidance/specification-driven-document.md` 決定；該文件修改時，同步修改上表。
++ **對應來源** : 指南與規約的搭配由 `docs/guidance/specification-driven-document.md` 決定；該文件修改時，同步修改上表與選項清單。
 
-### 規約的補收錄
+### 文獻的取得
 
-指南代表專案採用的做法，由使用者於 `workkit-init-memory` 選擇；規約依指南與 `arch-spec.md` 決定的工具、標準擇定，初始化時尚無法確定，因此由文件生成技能於執行時補收錄。不預先收錄全部規約：規約依賴指南，全部收錄會一併帶入未採用的指南，使技能無法判斷專案的做法。
+指南與規約於能夠決定時才收錄，時機依各文獻的決定條件區分，不依其為指南或規約區分：
 
-文件生成技能於產出前依下列步驟取得規約：
+| 文獻 | 何時能夠決定 | 如何決定 | 收錄者 |
+|---|---|---|---|
+| 需求指南、架構指南 | 撰寫對應的文件前 | 使用者選擇 | `workkit-init-memory` |
+| 關聯式與 NoSQL 資料建模指南、API 指南、CLI 指南、事件契約指南 | 架構定稿 | `contracts.md` 決定是否需要，`arch-spec.md` 決定採用哪一種；由架構技能提案，使用者於定稿時確認 | `speckit-contract` |
+| 模組微型規格指南、任務拆解指南 | 產出對應的文件時 | 只有一種做法，不需選擇 | `speckit-module`、`speckit-task` |
+| 規約 | 對應的指南已決定；取決於工具或標準者，另待 `arch-spec.md` 決定 | 依「文獻運用」的對應表；仍有多份可選時，詢問使用者 | 產出該文件的技能 |
+| Gherkin 語法規約 | 撰寫採用 Agile BDD 的需求時 | 選用，詢問使用者 | `speckit-spec` |
 
-1. **確認指南** : 產出文件需要指南而專案沒有時，停止並提示執行 `/software-design:workkit-init-memory`；不得以收錄規約的方式帶入指南。沒有對應指南的產出文件略過此步驟。
-2. **決定規約** : 依專案已有的指南與上表，列出所需的規約。有多份可選時，依 `arch-spec.md` 決定；仍無法決定時，詢問使用者。
-3. **檢查專案** : 規約已存在於 `.claude/memory/convention/` 時，直接使用。
-4. **補收錄** : 規約不存在時，叫用 `/agentic-engineering:workkit-select-preset` 以 `只補缺少` 模式收錄所需的規約，不更新其他已收錄的文獻；由該技能取得使用者的確認。
-   - 沒有該規約的預存 → 停止，並提示以 `/agentic-engineering:wf-convention` 生成。
++ **不於初始化時全部選定** : 初始化早於需求與架構的確認，無法判斷是否需要快取、事件或命令列介面；初始化以專案為單位，也無法表達各子系統採用不同的介面風格。預先收錄未採用的文獻，會使技能無法判斷專案的做法。
++ **已知的限制** : 組織規定的資料庫、介面風格或契約標準，於執行 `speckit-architecture` 時寫入架構描述，由架構採用並記錄；不需先收錄指南。
++ **判定與收錄分開** : 架構文件不依資料模型與契約的指南撰寫，且提案於定稿前可能改變；已收錄的文獻不會自動移除，因此定稿後才由使用該文獻的技能收錄。
++ **必要與選用** : 契約列於 `contracts.md` 後，對應的指南與規約即為必要，不詢問是否引入；Gherkin 語法規約為選用，未引入時驗收情境寫在 `spec.md`。
+
+#### 選項清單
+
+「有哪些做法可選」與「子系統選了什麼」分開記錄：
+
+| 項目 | 內容 | 位置 | 何時增補 |
+|---|---|---|---|
+| 選項清單 | 各契約可採用的儲存類型、介面風格與契約標準，以及適用條件、指南與規約 | [`technology-options.md`](skills/speckit-architecture/references/technology-options.md)，所有專案共用 | 產出新的指南與規約後 |
+| 技術選型 | 子系統採用的產品、儲存類型、介面風格與契約標準 | 各子系統的 `arch-spec.md`，理由寫於 `adr` | 每次架構決策 |
+
++ **依清單判定** : 技能不寫死可選的做法；依序採用使用者於架構描述指定者、既有的架構、清單中符合適用條件者。清單的排列不代表優先順序。
++ **增補** : 既有的契約類型增加新的格式時，先產出指南與規約並收錄為 `agentic-engineering` 的預存，再於清單加一列，不需修改技能的步驟。
++ **列入條件** : 只列已有指南的做法，不列產品；規約尚無預存者於清單標示，產出契約前須先生成。
++ **專案自行生成的做法** : 不寫入清單，插件更新時會被覆蓋；於架構描述寫明做法，以及指南與規約的識別；識別由架構技能記錄於對應的 `adr`，供後續技能讀取。
++ **全新的契約類型** : 不能只增補清單；須先修改契約清單規約限定的文件類型，以及契約的波次與觸發條件。
+
+#### 取得的步驟
+
+文件生成技能於產出前依下列步驟取得文獻：
+
+1. **確認指南** : 依上表決定所需的指南；沒有對應指南的產出文件略過此步驟。
+   - 缺少需求指南或架構指南 → 停止，並提示執行 `/software-design:workkit-init-memory`。
+   - 資料模型與契約的指南，依該子系統的 `contracts.md` 與 `arch-spec.md` 決定；專案已收錄多份同類指南時，只採用該子系統決定的一份。
+     + 架構未定稿 → 停止，並提示以 `speckit-architecture-clarify` 定稿。
+     + 架構已定稿，但沒有決定儲存類型或介面風格 → 停止，並退回 `speckit-architecture`。
+2. **決定規約** : 依所需的指南與「文獻運用」的對應表，列出所需的規約。有多份可選時，依 `arch-spec.md` 決定；仍無法決定時，詢問使用者。
+3. **檢查專案** : 所需的指南與規約已存在於 `.claude/memory/` 時，直接使用。
+4. **補收錄** : 有缺少時，叫用 `/agentic-engineering:workkit-select-preset` 以 `只補缺少` 模式，一次收錄所需的指南與規約，不更新其他已收錄的文獻；由該技能取得使用者的確認。不得以收錄規約的方式帶入未採用的指南。
+   - 沒有對應的預存 → 停止，並提示以 `/agentic-engineering:wf-guideline` 或 `/agentic-engineering:wf-convention` 生成。
    - 使用者取消 → 停止，不產出文件。
    - 需求總覽規約由 `speckit-spec` 與規格書規約一併收錄，供 `speckit-spec-clarify` 定稿時使用；`speckit-spec-clarify` 發現未收錄時停止，並列出收錄的指令。
    - Gherkin 語法規約為選用；`speckit-spec` 以 BDD 新增變更而專案未收錄時，詢問使用者是否引入，同意後才收錄，不引入時不停止。也可由使用者以 `/agentic-engineering:workkit-select-preset` 收錄。
-5. **讀取規約** : 收錄完成後，自專案的 `.claude/memory/` 讀取，不讀取插件內的預存。
+5. **讀取文獻** : 收錄完成後，自專案的 `.claude/memory/` 讀取，不讀取插件內的預存。
 
 ### 記憶
 
-+ **不自帶記憶** : 憲章、知識、指南與規約由 `agentic-engineering` 的預存提供；本插件僅於技能的 [`references/options.md`](skills/workkit-init-memory/references/options.md) 記錄選項對應的識別。
-+ **專案記憶優先** : 文件生成技能參考專案的 `.claude/memory/`，不讀取插件內的預存；專案缺少所需的文獻時，依「文獻運用」處理。
-+ **收錄方式** : 指南以 `/software-design:workkit-init-memory` 收錄，其依據的憲章與知識一併帶入；規約由文件生成技能於首次使用時補收錄，也可自行以 `/agentic-engineering:workkit-select-preset` 指定。
++ **不自帶記憶** : 憲章、知識、指南與規約由 `agentic-engineering` 的預存提供；本插件只記錄選項對應的識別：需求與架構的做法見 [`options.md`](skills/workkit-init-memory/references/options.md)，資料模型與契約的做法見 [`technology-options.md`](skills/speckit-architecture/references/technology-options.md)。
++ **專案記憶優先** : 文件生成技能參考專案的 `.claude/memory/`，不讀取插件內的預存；專案缺少所需的文獻時，依「文獻的取得」處理。
++ **收錄方式** : 需求指南與架構指南以 `/software-design:workkit-init-memory` 收錄；其他指南與規約由文件生成技能於首次使用時補收錄，也可自行以 `/agentic-engineering:workkit-select-preset` 指定。文獻依據的憲章與知識一併帶入。
 + **讀取順序** : 讀取產出文件對應的指南與規約；兩者未涵蓋或條目需要仲裁時，才讀取其依據的憲章。沒有指南的產出文件，直接讀取規約與其依據的憲章。知識已轉寫為指南與規約的內容，產出時不另行讀取。

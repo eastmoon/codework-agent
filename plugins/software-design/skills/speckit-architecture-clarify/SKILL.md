@@ -34,6 +34,7 @@ $ARGUMENTS
   - 若 {{CLARIFY_VERIFIER}} 為空 → 於第一次需要填寫時詢問，不從 git、作業系統帳號或其他文件推測
 + CLARIFY_FORMAT_PATH : `${CLAUDE_PLUGIN_ROOT}/skills/speckit-architecture/templates/arch-questions.md`，流程與待確認清單的寫法
 + CLARIFY_SCOPE_PATH : `${CLAUDE_PLUGIN_ROOT}/skills/speckit-architecture/references/contract-scope.md`，子系統、契約與需求範圍的判定規則
++ CLARIFY_OPTIONS_PATH : `${CLAUDE_PLUGIN_ROOT}/skills/speckit-architecture/references/technology-options.md`，儲存類型、介面風格與契約標準的選項清單，以及各選項對應的指南與規約
 + CLARIFY_RULES_PATH : `${CLAUDE_SKILL_DIR}/rules.md`，技能內附的審查規則
 + CLARIFY_SKILL_NAME : `${CLAUDE_SKILL_DIR}` 的最後一層目錄名稱，轉為小寫，`a-z`、`0-9` 以外的字元改為 `-`，並去除首尾的 `-`
 + CLARIFY_CACHE_DIR : `${CLAUDE_PROJECT_DIR}/.claude/cache/{{CLARIFY_SKILL_NAME}}`，路徑分隔符號統一為 `/`
@@ -127,6 +128,26 @@ $ARGUMENTS
 + 輸出文件 : {{CLARIFY_GLOSSARY_PATH}}
 ```
 
+**收錄文獻** : 只列 {{CLARIFY_NEXT_REFS}} 中可收錄的識別；於產出契約前執行
+
+```
+/agentic-engineering:workkit-select-preset
++ 預存 : <可收錄的識別，以 , 分隔>
++ 模式 : 只補缺少
+```
+
+**生成指南** : 執行前須於 `.claude/memory/definition/guideline.md` 填寫指南的描述，輸出文件為須先生成的指南路徑
+
+```
+/agentic-engineering:wf-guideline
+```
+
+**生成規約** : 執行前須於 `.claude/memory/definition/convention.md` 填寫規約的描述，輸出文件為須先生成的規約路徑；規約取材自指南，須先收錄或生成對應的指南
+
+```
+/agentic-engineering:wf-convention
+```
+
 **接續審查** : **驗證人** 為選填
 
 ```
@@ -159,7 +180,8 @@ $ARGUMENTS
 + 不改變需求，也不重新拆分
   - `spec.md` 與 `spec-overview.md` 為唯讀；答覆涉及需求時列出，由 `speckit-spec` 修訂。
   - 新增、合併或拆分子系統由 `speckit-architecture` 處理；子系統內的模組、依賴、契約與決策可依答覆修改。
-  - 章節、欄位、識別碼與寫法依規約；規約未規範的事項依指南；契約範圍依 {{CLARIFY_SCOPE_PATH}}。不放寬規約，未通過檢核不得定稿。
+  - 章節、欄位、識別碼與寫法依規約；規約未規範的事項依指南；契約範圍依 {{CLARIFY_SCOPE_PATH}}；儲存類型、介面風格與契約標準依 {{CLARIFY_OPTIONS_PATH}}。不放寬規約，未通過檢核不得定稿。
++ 只列出後續產出契約時需要的指南與規約，不收錄，也不讀取其內容。
 + 不修改名詞字典；發現未收錄的名詞時只列出，由 `speckit-glossary` 寫入。
 + 流程圖與關卡表只用於對話與 `arch-questions.md`，不寫入架構文件。
 + 修改先寫入修正快取，於完成或使用者停止時一次覆寫原始文件。
@@ -171,7 +193,7 @@ $ARGUMENTS
 
 ### 1. 載入文件與規則
 
-+ 讀取 `{{CLARIFY_QUESTIONS_PATH}}`、`{{CLARIFY_GLOSSARY_PATH}}`、`{{CLARIFY_FORMAT_PATH}}`、`{{CLARIFY_SCOPE_PATH}}` 與 `{{CLARIFY_RULES_PATH}}`。
++ 讀取 `{{CLARIFY_QUESTIONS_PATH}}`、`{{CLARIFY_GLOSSARY_PATH}}`、`{{CLARIFY_FORMAT_PATH}}`、`{{CLARIFY_SCOPE_PATH}}`、`{{CLARIFY_OPTIONS_PATH}}` 與 `{{CLARIFY_RULES_PATH}}`。
   - 若 `arch-questions.md` 沒有「產出文件」、「流程確認」、「確認前必答」與「可延後」二級標題 → 停止進程 → 列印 `⛔ arch-questions.md 的格式無法辨識。`
 + CLARIFY_DOCUMENTS : 「產出文件」列出的全部文件，包含待取代的 `adr`
   - 任一檔案不存在 → 停止進程 → 列印 `⛔ 產出文件列出的檔案不存在。` 與檔案路徑，並列印後續指令 **產生草稿**
@@ -424,6 +446,10 @@ $ARGUMENTS
 + 若有須重新劃分的事項 → 逐一列出，並列印後續指令 **修訂架構**；完成後再列印後續指令 **接續審查**
 + 狀態為草稿且沒有須重新劃分的事項時，列出定稿前須完成的項目：未確認的範圍比對、流程的缺口、未答覆的必答問題、未確認的設計提案與章節、`<待填 :` 欄位，以及紀錄中未通過的檢核，說明可接續，並列印後續指令 **接續審查**；與其他後續指令同時列印時排在最後
 + 狀態為定稿時，說明定稿只代表內容經過確認，不代表核准執行，並列出保留的架構假設與其驗證人、延後的檢核項目，以及 `contracts.md` 第一波的契約；起點為架構描述時，改為說明尚未建立 `arch-spec.md` 的子系統，待需求提出後以 `speckit-architecture` 撰寫；沒有待確認的架構假設，也沒有下項尚未補回的答覆時，說明 `arch-questions.md` 可由使用者刪除，否則保留至證實與補回為止
++ CLARIFY_NEXT_REFS : 狀態為定稿時，後續產出契約需要的指南與規約，依 {{CLARIFY_OPTIONS_PATH}} 第 5 節由本次定稿的 `contracts.md` 與 `arch-spec.md` 取得，並以 `Glob` 檢查專案是否已收錄；沒有 `contracts.md` 時為空
++ 若 {{CLARIFY_NEXT_REFS}} 不為空 → 依子系統列出契約、採用的做法、指南與規約，以及已收錄、可收錄或須先生成；說明列入契約清單後即為必要，須於產出該契約前備妥，並依下列情形列印後續指令，沒有該類項目時略過：
+  - 可收錄 → **收錄文獻**
+  - 須先生成 → 指南為 **生成指南**，規約為 **生成規約**
 + 狀態為定稿，且「已處理」有註明「須補回需求」而 `spec-overview.md` 仍未規定的答覆時 → 逐一列出識別碼、答覆與對應的假設，說明答覆目前只有架構階段的紀錄，須補回需求文件，可立即修訂或併入下一次變更，並列印後續指令 **修訂規格**；**需求描述** 填入這些答覆，`spec.md` 已封存或已併入主線時，輸出文件保留為 `<新的需求目錄>/spec.md`
 + 若有名詞字典未收錄的名詞 → 逐一列出，並列印後續指令 **收錄新名詞**
 + 若有依規則 R11 記錄的事項 → 逐一列出提供軟體生命週期參考的資訊與 `spec.md` 缺少的安全規則，並說明未寫入架構文件；缺少安全規則時，另列印後續指令 **修訂規格**
