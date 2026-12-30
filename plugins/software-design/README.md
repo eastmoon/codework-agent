@@ -13,6 +13,10 @@
 + **規格釐清與定稿** : [`speckit-spec-clarify`](skills/speckit-spec-clarify/README.md)，於對話中逐題釐清問題、確認章節，並修改 `spec.md`，由草稿成為已確認，同時將變更整合至現行需求 `spec-overview.md`。
 + **系統架構** : [`speckit-architecture`](skills/speckit-architecture/README.md)，依據已確認的 `spec.md` 與 `spec-overview.md`，或架構描述，產生 `arch-overview.md`、`arch-spec.md`、`adr` 與 `contracts.md` 草稿，並比對需求是否超出架構的規劃。
 + **架構釐清與定稿** : [`speckit-architecture-clarify`](skills/speckit-architecture-clarify/README.md)，於對話中確認需求範圍與流程、釐清問題與確認章節，並修改架構文件，由草稿成為定稿。
++ **模組微型規格** : [`speckit-design-module`](skills/speckit-design-module/README.md)，依據已定稿的架構與現行需求，新增或更新各模組的 `micro-spec.md` 草稿，並列出待確認問題。
++ **契約** : [`speckit-design-contract`](skills/speckit-design-contract/README.md)，依據 `micro-spec.md` 與已凍結的契約，分階段新增或更新 `contracts.md` 列出的契約草稿，並列出待確認問題。
++ **設計釐清與凍結** : [`speckit-design-clarify`](skills/speckit-design-clarify/README.md)，於對話中釐清問題、確認設計提案，並核對子系統一個波次的契約，由草稿成為已凍結。
++ **任務清單** : [`speckit-task`](skills/speckit-task/README.md)，依據已確認的 `spec.md` 與已凍結的契約，將單次變更拆解為 `tasks.md`，可依子系統分批。
 
 ### 使用順序
 
@@ -128,9 +132,9 @@ flowchart TD
 
 | 目錄 | 內容 | 預設 |
 |---|---|---|
-| 需求目錄 | `spec.md`、`questions.md` 與 `.feature` 檔；一次變更一個，名稱為三位數字的變更編號 | 沒有預設，例如 `docs/001` |
+| 需求目錄 | `spec.md`、`questions.md`、`.feature` 檔與 `tasks.md`；一次變更一個，名稱為三位數字的變更編號 | 沒有預設，例如 `docs/001` |
 | 需求目錄的上層 | `spec-overview.md`，與各次變更的需求目錄同層 | 依需求目錄，例如 `docs/spec-overview.md` |
-| 架構目錄 | `arch-overview.md`、`arch-questions.md`，以及各子系統的目錄 | `docs/arch` |
+| 架構目錄 | `arch-overview.md`、`arch-questions.md`，以及各子系統的目錄；子系統的目錄包含 `arch-spec.md`、`contracts.md`、各契約與 `design-questions.md` | `docs/arch` |
 | `adr` | 決策記錄，與架構目錄同層 | `docs/adr` |
 
 ### 變更原則
@@ -183,7 +187,7 @@ flowchart TD
 
 ### 技能分工
 
-文件生成技能依上下游切分，每項技能只寫入自己負責的文件；`spec.md` 與架構文件各由產生草稿與定稿的兩項技能先後寫入。目前已提供 `speckit-sdd-prompt`、`speckit-glossary`、`speckit-spec`、`speckit-spec-clarify`、`speckit-architecture` 與 `speckit-architecture-clarify`，其餘為規劃中的分工：
+文件生成技能依上下游切分，每項技能只寫入自己負責的文件；`spec.md`、架構文件與契約，各由產生草稿與定稿的技能先後寫入。目前已提供 `speckit-sdd-prompt`、`speckit-glossary`、`speckit-spec`、`speckit-spec-clarify`、`speckit-architecture`、`speckit-architecture-clarify`、`speckit-design-module`、`speckit-design-contract`、`speckit-design-clarify` 與 `speckit-task`：
 
 | 順序 | 技能 | 指定單位 | 主要依據 | 產出 |
 |---|---|---|---|---|
@@ -193,10 +197,10 @@ flowchart TD
 | 規格確認前 | `speckit-spec-clarify` | 一次變更 | `questions.md`、使用者的確認、規格書規約、需求總覽規約 | 已確認的 `NNN/spec.md`、同步更新的 `.feature` 檔，以及整合後的 `spec-overview.md` |
 | 3，或先於 2 | `speckit-architecture` | 架構目錄，可包含多次變更的需求 | 一份以上已確認的 `spec.md` 與 `spec-overview.md`，或架構描述、既有的架構文件 | `arch-overview.md`、`arch-spec.md`、`adr`、`contracts.md` 草稿，以及 `arch-questions.md` |
 | 架構定稿前 | `speckit-architecture-clarify` | 同上 | `arch-questions.md`、使用者的確認、架構規約 | 定稿的 `arch-overview.md`、`arch-spec.md`、`adr`、`contracts.md` |
-| 4 | `speckit-module` | 模組 | `spec-overview.md`、`arch-spec.md`、既有的 `micro-spec.md` | `micro-spec.md` |
-| 5 | `speckit-contract` | 子系統與契約階段 | `contracts.md`、`micro-spec.md` | `contracts.md` 列出的契約 |
-| 6 | `speckit-task` | 一次變更 | `spec.md`、`micro-spec.md`、已凍結的契約 | `tasks.md` |
-| 凍結前 | `speckit-review` | 階段或文件 | 規約與凍結條件 | 檢核結果 |
+| 4 | `speckit-design-module` | 子系統的模組，未指定時為受影響的全部 | `spec-overview.md`、`arch-spec.md`、既有的 `micro-spec.md` | `micro-spec.md` 草稿、`design-questions.md` |
+| 5，每個階段一次 | `speckit-design-contract` | 一個子系統的一個階段 | `contracts.md`、`micro-spec.md`、前一階段已凍結的契約 | `contracts.md` 列出的契約草稿、`design-questions.md` |
+| 每一波凍結前 | `speckit-design-clarify` | 一個子系統的一個波次 | `design-questions.md`、使用者的確認、各契約的規約 | 已凍結的契約，以及 `contracts.md` 的狀態與確認者 |
+| 6 | `speckit-task` | 一次變更，可指定子系統 | `spec.md`、`micro-spec.md`、已凍結的契約 | `tasks.md` |
 
 + **規劃分類** : 只搬移並標示原有的內容，不補寫需求，也不決定技術；切分變更只由本技能負責。提示詞配合其他技能的輸入，其他技能不依賴提示詞與對照表；需求已清楚時，可直接由 `speckit-glossary` 開始。
 + **字典** : 其他技能發現新名詞時只列出，由 `speckit-glossary` 寫入。
@@ -209,14 +213,18 @@ flowchart TD
   - `speckit-architecture-clarify` 先與使用者確認需求範圍與流程，再釐清其餘問題、確認設計提案與章節，修改架構文件並定稿；不改變需求，也不新增、合併或拆分子系統，需要時退回 `speckit-spec` 或 `speckit-architecture`。
   - 定稿時 `arch-spec.md` 與 `arch-overview.md` 為已凍結，`adr` 為已接受，`contracts.md` 記錄架構階段的確認者；各契約的狀態由後續階段更新。
   - `arch-questions.md` 為工作檔，不是下游文件的依據；仍有待確認的架構假設時保留。
-  - 儲存類型、介面風格與契約標準屬於技術設計，由 `speckit-architecture` 依[選項清單](skills/speckit-architecture/references/technology-options.md)提案，並列出後續契約需要的指南與規約；`speckit-architecture-clarify` 於定稿後列出確定的項目與收錄的指令。兩項技能只列出，不收錄，由 `speckit-module` 與 `speckit-contract` 於首次使用時補收錄；這兩項技能提供前，由使用者執行列出的指令。
+  - 儲存類型、介面風格與契約標準屬於技術設計，由 `speckit-architecture` 依[選項清單](skills/speckit-architecture/references/technology-options.md)提案，並列出後續契約需要的指南與規約；`speckit-architecture-clarify` 於定稿後列出確定的項目與收錄的指令。兩項技能只列出，不收錄，由 `speckit-design-module` 與 `speckit-design-contract` 於首次使用時補收錄。
++ **指定子系統** : 契約以子系統為單位，一份契約可包含多個模組的項目，以 `<模組>.<操作>` 指回模組。產生契約與凍結時每次處理一個子系統；模組與任務可不指定，此時處理受影響的全部子系統。
 + **模組** : 不自行增加模組，依下列狀況處理：
   - `arch-spec.md` 已列出而沒有 `micro-spec.md` 時，產生。
   - 兩者都有，且本次需求對應到該模組時，更新。
   - 需求找不到負責的模組時，停止並退回 `speckit-architecture`。
 + **契約** : 每次只處理一個階段，依序為 儲存（`schema.md`、`cache.md`）、對外介面（`api-spec`、`event-spec`、`cli-spec.md`、`ai-spec.md`、`consumption.md`）、畫面（`ui-spec.md`）；前一階段凍結後才進入下一階段。可指定模組以標示本次受影響的範圍，不覆寫其他模組的內容。
-+ **任務** : 描述應執行的內容，並以識別碼與路徑關聯來源文件，不重抄來源的內容。
-+ **檢核** : 檢查名詞、需求追蹤、來源操作、跨文件一致與未填內容，只回報結果；是否凍結由人員決定，確認後才更新 `contracts.md` 的狀態。
++ **凍結** : 模組與契約的技能產出一律為草稿，由 `speckit-design-clarify` 釐清並凍結：
+  - 設計提案、只有使用者知道的問題與上游缺漏，寫入子系統目錄的 `design-questions.md`，一個子系統一份；該檔為工作檔，不是下游文件的依據。
+  - `speckit-design-clarify` 依波次處理，第一波的 `micro-spec.md`、`schema.md` 與 `cache.md` 一起凍結。凍結前檢查名詞、需求追蹤、來源操作、跨文件一致與未填內容；使用者確認後，才更新各文件與 `contracts.md` 的狀態。
+  - 不改變需求與架構，也不修改已凍結的契約，需要時退回 `speckit-spec`、`speckit-architecture` 或產生該契約草稿的技能。
++ **任務** : 描述應執行的內容，並以識別碼與路徑關聯來源文件，不重抄來源的內容。`tasks.md` 一次變更一份；變更涉及多個子系統時，可於各子系統的契約凍結後分批拆解，寫入同一份。
 
 ### 提問原則
 
@@ -226,8 +234,8 @@ flowchart TD
   - 關卡的負責者可以是角色或系統；系統關卡只限會改變狀態的判定，例如鎖定帳號，不含欄位格式檢查。
   - 沒有流程的需求只列操作表。
 + **只問使用者能決定的事** : 不詢問預算、實作成本、適用的法規與技術設計。
-  - 需求技能不處理技術設計；架構技能依指南提案並填入草稿，標示為技能的建議，附依據與代價，由使用者於定稿前一次確認。
-  - 架構技能只詢問事實與業務結果，例如既有系統、外部系統的限制，以及失敗後業務上如何處理。
+  - 需求技能不處理技術設計；架構、模組與契約的技能依指南提案並填入草稿，標示為技能的建議，附依據與代價，由使用者於定稿前一次確認。
+  - 架構技能只詢問事實與業務結果，例如既有系統、外部系統的限制，以及失敗後業務上如何處理；模組與契約的技能只詢問事實，業務結果沒有規定時退回需求。
   - 需求超出架構的規劃時，架構技能附上依據與建議，由使用者決定縮減需求或擴充架構；規劃大於需求時不詢問。
 + **法規依事實標示** : 檢查是否涉及個人資料、金額或憑證、具效力的簽核、對外提供資料或受管制的行業。
   - 確定不涉及 : 填「不適用」並寫明事實，於摘要供使用者確認；無法確定時視為涉及。
@@ -242,7 +250,7 @@ flowchart TD
 
 + **文件生成技能** : 依三層文獻（憲章、指南、規約）撰寫規格文件，適用下列規則。
 + **輔助技能** : 將上游內容整理成供後續技能使用的文件，以三層文獻為選用的參考：專案已收錄對應的規約與指南時遵循，未收錄時不停止，格式依技能的樣板。目前為 `speckit-glossary`，產出 `glossary.md`；以及 `speckit-sdd-prompt`，產出提示詞與對照表，沒有對應的規約與指南。
-+ **審核技能** : 與使用者確認並修改既有的規格文件，不重新詮釋需求或重新劃分子系統；確認的方式依技能內附的規則，文件的寫法依專案已收錄的規約與指南，未收錄時停止。目前為 `speckit-spec-clarify` 與 `speckit-architecture-clarify`。
++ **審核技能** : 與使用者確認並修改既有的規格文件，不重新詮釋需求，也不重新劃分子系統與模組；確認的方式依技能內附的規則，文件的寫法依專案已收錄的規約與指南，未收錄時停止。目前為 `speckit-spec-clarify`、`speckit-architecture-clarify` 與 `speckit-design-clarify`。
 
 文件生成技能依下列規則生成產出文件：
 
@@ -289,8 +297,8 @@ flowchart TD
 | 文獻 | 何時能夠決定 | 如何決定 | 收錄者 |
 |---|---|---|---|
 | 需求指南、架構指南 | 撰寫對應的文件前 | 使用者選擇 | `workkit-init-memory` |
-| 關聯式與 NoSQL 資料建模指南、API 指南、CLI 指南、事件契約指南 | 架構定稿 | `contracts.md` 決定是否需要，`arch-spec.md` 決定採用哪一種；由架構技能提案，使用者於定稿時確認 | `speckit-contract` |
-| 模組微型規格指南、任務拆解指南 | 產出對應的文件時 | 只有一種做法，不需選擇 | `speckit-module`、`speckit-task` |
+| 關聯式與 NoSQL 資料建模指南、API 指南、CLI 指南、事件契約指南 | 架構定稿 | `contracts.md` 決定是否需要，`arch-spec.md` 決定採用哪一種；由架構技能提案，使用者於定稿時確認 | `speckit-design-contract` |
+| 模組微型規格指南、任務拆解指南 | 產出對應的文件時 | 只有一種做法，不需選擇 | `speckit-design-module`、`speckit-task` |
 | 規約 | 對應的指南已決定；取決於工具或標準者，另待 `arch-spec.md` 決定 | 依「文獻運用」的對應表；仍有多份可選時，詢問使用者 | 產出該文件的技能 |
 | Gherkin 語法規約 | 撰寫採用 Agile BDD 的需求時 | 選用，詢問使用者 | `speckit-spec` |
 
