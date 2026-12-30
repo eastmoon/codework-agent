@@ -52,8 +52,8 @@
 
 ```
 /software-design:speckit-sdd-prompt
-+ 說明文件 : docs/notes/requirements-to-specification-driven-document-prompts/remote-login-cli/plan/README.md
-+ 文件目錄 : docs/notes/requirements-to-specification-driven-document-prompts/remote-login-cli/result
++ 說明文件 : docs/notes/requirements-to-specification-driven-document-prompts-demo/remote-login-cli/plan/README.md
++ 文件目錄 : docs/notes/requirements-to-specification-driven-document-prompts-demo/remote-login-cli/result
 ```
 
 + 說明文件不接受目錄；其他專案須逐一列出 `plan/` 內的檔案，以 `,` 分隔。

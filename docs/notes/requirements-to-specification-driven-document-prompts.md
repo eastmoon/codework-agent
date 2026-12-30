@@ -2,7 +2,7 @@
 
 專案開始時，使用者的規劃通常較粗略，並把需求與架構混寫在一起；大型專案常以 `README.md` 規劃方向，再將細節寫入 `docs`，將實作規劃寫入 `app` 或 `src`。這些內容無法直接交給規格驅動的技能使用。本文說明如何將粗略的規劃分類為清楚的提示詞，再由 `software-design` 插件的技能產出規格與架構文件。以下以「說明文件」統稱這些規劃。
 
-本文為設計概念，分類由 `software-design` 插件的 `speckit-sdd-prompt` 執行；尚未定案的事項列於 07。文件的分層與執行步驟見[規格驅動文件](specification-driven-document.md)，四個專案的規劃與執行方式見[範例](requirements-to-specification-driven-document-prompts/README.md)。
+本文為設計概念，分類由 `software-design` 插件的 `speckit-sdd-prompt` 執行；尚未定案的事項列於 07。文件的分層與執行步驟見[規格驅動文件](specification-driven-document.md)，四個專案的規劃與執行方式見[範例](requirements-to-specification-driven-document-prompts-demo/README.md)。
 
 ---
 
