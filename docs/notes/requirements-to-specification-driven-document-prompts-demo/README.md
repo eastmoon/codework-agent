@@ -58,7 +58,9 @@
 
 + 說明文件不接受目錄；其他專案須逐一列出 `plan/` 內的檔案，以 `,` 分隔。
 + 執行後會列印名詞與規格技能的完整指令，依序執行；規格全部定稿後，複製 `architecture-prompt.md` 的全文執行架構技能。`speckit-spec` 與 `speckit-architecture` 需要專案已收錄對應的指南，沒有時先執行 `workkit-init-memory`。
-+ 本機已有 `result/` 時，視為填補既有的提示詞；要從頭驗證時，先移除該專案的 `result/`。
++ 本機已有 `result/` 時，視為填補既有的提示詞；要從頭驗證時，先移除該專案的 `result/`，並另外保留其中的 `decisions.md`。
++ 原文尚未決定的項目，使用技能說明的[產出推薦決策](../../../plugins/software-design/skills/speckit-sdd-prompt/README.md#產出推薦決策)整理與確認；原規劃填該專案的 `plan/`，文件目錄填上列的路徑。
++ 要一次完成名詞、規格與架構文件時，使用技能說明的[自動執行後續技能](../../../plugins/software-design/skills/speckit-sdd-prompt/README.md#自動執行後續技能)；文件目錄填上列的路徑，插件目錄填 `plugins/software-design`。建議先以變更次數最少的 `remote-login-cli` 執行。
 
 ### 驗證的重點
 
