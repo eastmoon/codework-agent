@@ -7,6 +7,7 @@
 ### 技能一覽
 
 + **記憶初始化** : [`workkit-init-memory`](skills/workkit-init-memory/README.md)，詢問專案採用的需求撰寫方法與架構風格，取得對應的指南與其依據的憲章、知識。
++ **規劃分類** : [`speckit-sdd-prompt`](skills/speckit-sdd-prompt/README.md)，將需求與架構混寫的粗略規劃，分類為名詞、規格與架構的提示詞，並依可閉環運行的邏輯切分變更。
 + **名詞字典** : [`speckit-glossary`](skills/speckit-glossary/README.md)，生成或更新專案共用的 `glossary.md`。
 + **需求規格** : [`speckit-spec`](skills/speckit-spec/README.md)，新增或修訂單次變更的 `NNN/spec.md` 與驗收情境的 `.feature` 檔。
 + **規格釐清與定稿** : [`speckit-spec-clarify`](skills/speckit-spec-clarify/README.md)，於對話中逐題釐清問題、確認章節，並修改 `spec.md`，由草稿成為已確認，同時將變更整合至現行需求 `spec-overview.md`。
@@ -182,10 +183,11 @@ flowchart TD
 
 ### 技能分工
 
-文件生成技能依上下游切分，每項技能只寫入自己負責的文件；`spec.md` 與架構文件各由產生草稿與定稿的兩項技能先後寫入。目前已提供 `speckit-glossary`、`speckit-spec`、`speckit-spec-clarify`、`speckit-architecture` 與 `speckit-architecture-clarify`，其餘為規劃中的分工：
+文件生成技能依上下游切分，每項技能只寫入自己負責的文件；`spec.md` 與架構文件各由產生草稿與定稿的兩項技能先後寫入。目前已提供 `speckit-sdd-prompt`、`speckit-glossary`、`speckit-spec`、`speckit-spec-clarify`、`speckit-architecture` 與 `speckit-architecture-clarify`，其餘為規劃中的分工：
 
 | 順序 | 技能 | 指定單位 | 主要依據 | 產出 |
 |---|---|---|---|---|
+| 1 之前，選用 | `speckit-sdd-prompt` | 一份規劃 | 說明文件、規劃描述；再次執行時另比對 `spec.md` 與 `questions.md` | 名詞、規格與架構的提示詞，以及對照表 |
 | 1 | `speckit-glossary` | 專案 | 訪談內容、其他技能列出的新名詞 | `glossary.md` |
 | 2 | `speckit-spec` | 一次變更 | 需求描述、`glossary.md`、`spec-overview.md` | `NNN/spec.md` 草稿、`questions.md`，以及選用的 `.feature` 檔 |
 | 規格確認前 | `speckit-spec-clarify` | 一次變更 | `questions.md`、使用者的確認、規格書規約、需求總覽規約 | 已確認的 `NNN/spec.md`、同步更新的 `.feature` 檔，以及整合後的 `spec-overview.md` |
@@ -196,6 +198,7 @@ flowchart TD
 | 6 | `speckit-task` | 一次變更 | `spec.md`、`micro-spec.md`、已凍結的契約 | `tasks.md` |
 | 凍結前 | `speckit-review` | 階段或文件 | 規約與凍結條件 | 檢核結果 |
 
++ **規劃分類** : 只搬移並標示原有的內容，不補寫需求，也不決定技術；切分變更只由本技能負責。提示詞配合其他技能的輸入，其他技能不依賴提示詞與對照表；需求已清楚時，可直接由 `speckit-glossary` 開始。
 + **字典** : 其他技能發現新名詞時只列出，由 `speckit-glossary` 寫入。
 + **規格** : `spec.md` 由兩項技能依序處理，已封存者皆不修改：
   - `speckit-spec` 依據指南詮釋需求，新增 `spec.md`，或修訂尚未併入主線的 `spec.md`；產出一律為草稿，並以流程圖與關卡表整理負責者與處理方式，缺口與其餘問題寫入同目錄的 `questions.md`。撰寫時與 `spec-overview.md` 的現行需求比對衝突，但不修改該檔。
@@ -238,7 +241,7 @@ flowchart TD
 本插件撰寫與審核文件的技能分為三類：
 
 + **文件生成技能** : 依三層文獻（憲章、指南、規約）撰寫規格文件，適用下列規則。
-+ **輔助技能** : 將上游內容整理成供後續技能使用的文件，以三層文獻為選用的參考：專案已收錄對應的規約與指南時遵循，未收錄時不停止，格式依技能的樣板。目前為 `speckit-glossary`，產出 `glossary.md`。
++ **輔助技能** : 將上游內容整理成供後續技能使用的文件，以三層文獻為選用的參考：專案已收錄對應的規約與指南時遵循，未收錄時不停止，格式依技能的樣板。目前為 `speckit-glossary`，產出 `glossary.md`；以及 `speckit-sdd-prompt`，產出提示詞與對照表，沒有對應的規約與指南。
 + **審核技能** : 與使用者確認並修改既有的規格文件，不重新詮釋需求或重新劃分子系統；確認的方式依技能內附的規則，文件的寫法依專案已收錄的規約與指南，未收錄時停止。目前為 `speckit-spec-clarify` 與 `speckit-architecture-clarify`。
 
 文件生成技能依下列規則生成產出文件：
